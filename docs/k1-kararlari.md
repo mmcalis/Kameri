@@ -15,7 +15,7 @@
 
 | Sorumlu | Gözden geçirilecek çıktı | Gerçek sonuç, karar veya bekleyen konu |
 |---|---|---|
-| Mustafa | Dokuz ekran ve iki onay penceresi, T07 PR #4'ün durumu, HSV örnek sayısı ve eşik kararı | Dokuz ekran ve iki onay penceresi hazır. PR #4 açık. Kenan onayladı, Alihan’ın incelemesi bekleniyor. HSV denemesinde [X]/[N] fotoğraf eşleşti. [Eşik kararın.] |
+| Mustafa | Dokuz ekran ve iki onay penceresi, T07 PR #4'ün durumu, HSV örnek sayısı ve eşik kararı | Dokuz ekran ve iki onay penceresi hazır. PR #4 açık. Kenan onayladı, Alihan’ın incelemesi bekleniyor. HSV denemesinde 6 fotoğrafın 5’i beklediğim kategoriyle eşleşti. Başlangıç eşiklerini korudum. |
 | Alihan · T08 | Yerel veritabanındaki `anilar`, `albumler`, `album_anilari` ve `temizlik_onerileri` tabloları. Manuel albüm ile anı arasındaki ilişki | anilar, albumler, album_anilari ve temizlik_onerileri tabloları ile albüm–anı ilişkisinin uygulama durumu için Alihan’ın teyidi bekleniyor. |
 | Alihan · T09 | Firebase kullanıcıları, gönderiler, yorumlar, beğeniler ve fotoğraf depolama kararı. Paylaşımda not ve konum tercihi | Firebase kullanıcı, gönderi, yorum ve beğeni yapısı ile fotoğrafların depolanacağı yer için Alihan’ın teyidi bekleniyor. |
 | Kenan · T10 | Üç görsel API denemesinin süre, kota ve maliyet karşılaştırması. Seçilen sağlayıcı veya açık kalan engel | Gemini, Replicate ve Stability karşılaştırması ana dala eklendi. Gemini birincil aday, çevrimdışı veya kota dolduğunda yerel filtre yedek çözüm olarak önerildi. Gerçek örnek dönüşüm sonuçlarının teyidi bekleniyor. |

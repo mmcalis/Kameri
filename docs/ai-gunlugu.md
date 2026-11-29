@@ -16,8 +16,6 @@
 
 ## 29 Kasım 2026 — Muhammet Mustafa Çalış — HSV renk denemesi ve K1
 
-## 29 Kasım 2026 — Muhammet Mustafa Çalış — HSV renk denemesi ve K1
-
 - Araç ve amaç — ChatGPT’den renk testini çalıştırma, Logcat çıktısını yorumlama ve ölçümleri tabloya aktarma konusunda yardım aldım.
 - Doğrudan kullandığım çıktı — RenkEsigiDenemesiTest sınıfını, HSV ölçüm tablosunu ve sonuçları açıklamak için hazırlanan metin taslağını kullandım.
 - Kendi yaptığım çalışma — Altı fotoğraf seçtim ve testi Android emülatöründe çalıştırdım. Her fotoğrafın dosya adını, baskın rengini, HSV değerlerini ve çıkan kategoriyi docs/hsv-denemesi.md dosyasına kaydettim.
