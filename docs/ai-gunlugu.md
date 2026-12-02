@@ -21,3 +21,11 @@
 - Kendi yaptığım işlemler ve değişiklikler — 4 tablonun alanlarını ve tiplerini belirledim; entity sınıflarını, `AniDao` ve `AppDatabase` (Singleton) sınıflarını yazdım.
 - Doğrulama — Ctrl+F9 ile hatasız derlendi, uygulama emülatörde açıldı.
 
+## 2 Aralık 2026 — Muhammet Mustafa Çalış 
+
+T12 tema ve gezinme:
+- Araç ve amaç — Kameri’nin Figma taslaklarındaki dört ana sekmeyi Java/XML uygulamasına taşımak için ChatGPT’den yardım aldım.
+- Doğrudan kullandığım çıktı — Açık ve koyu tema kaynaklarını, alt menüyü, gezinme grafiğini ve ekranları bağlayan Java kodunu kullandım.
+- Kendi yaptığım çalışma — T12 değişikliklerini çalışma dalıma uyguladım. Uygulamayı Android Studio’da derleyip sekmeleri ve Anı ekle geçişini emülatörde denedim.
+- Doğrulama — Medium Phone API 37.0 üzerinde dört sekme açıldı. Anı ekle ekranından hem üstteki okla hem Android’in geri hareketiyle Galeri’ye döndüm. Ekranı döndürünce Harita seçili kaldı. Açık ve koyu temada yazıları ve seçili sekmeyi kontrol ettim.
+

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@id/galeri" android:icon="@drawable/ic_galeri" android:title="@string/sekme_galeri" />
+    <item android:id="@id/albumler" android:icon="@drawable/ic_albumler" android:title="@string/sekme_albumler" />
+    <item android:id="@id/harita" android:icon="@drawable/ic_harita" android:title="@string/sekme_harita" />
+    <item android:id="@id/akis" android:icon="@drawable/ic_akis" android:title="@string/sekme_akis" />
+</menu>
