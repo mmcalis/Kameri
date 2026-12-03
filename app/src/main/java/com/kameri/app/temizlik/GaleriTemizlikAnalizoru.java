@@ -13,7 +13,7 @@ public class GaleriTemizlikAnalizoru {
 
     // Bulaniklik esik degeri: Bu degerin altindaki varyanslar "bulanik" kabul edilir.
     // Gercek cihaz testlerinde fotograflara gore (orn. 80.0 - 150.0 arasi) ince ayar yapilabilir.
-    public static final double BULANIKLIK_ESIGI = 100.0;
+    public static final double BULANIKLIK_ESIGI = 350.0;
 
     // Hiz ve bellek (RAM) tasarrufu icin analiz oncesi goruntu bu boyuta kucultulur.
     private static final int ANALIZ_BOYUTU = 256;
