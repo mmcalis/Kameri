@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:gravity="center_horizontal">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Galeri Temizleme (Ö6)"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnFotoSec"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Galeriden Fotoğraf Seç ve Analiz Et" />
+
+    <ImageView
+        android:id="@+id/imgOnizleme"
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:layout_marginTop="16dp"
+        android:background="#E0E0E0"
+        android:scaleType="centerCrop"
+        android:contentDescription="Seçilen fotoğraf önizlemesi" />
+
+    <TextView
+        android:id="@+id/txtSonuc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Analiz için bir fotoğraf seçin."
+        android:textSize="16sp"
+        android:gravity="center" />
+
+    <LinearLayout
+        android:id="@+id/layoutKararButonlari"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/btnTut"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:text="Tut" />
+
+        <Button
+            android:id="@+id/btnSil"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:backgroundTint="#D32F2F"
+            android:text="Sil" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/txtVeritabaniOzeti"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Veritabanında bekleyen öneri: 0"
+        android:textSize="14sp"
+        android:textColor="#666666"
+        android:gravity="center" />
+
+</LinearLayout>
