@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/kameri_gezinme"
+    app:startDestination="@id/galeri">
+
+    <fragment
+        android:id="@+id/galeri"
+        android:name="com.kameri.app.ui.BolumFragment"
+        android:label="@string/sekme_galeri">
+        <argument android:name="simge" android:defaultValue="@drawable/ic_galeri" app:argType="reference" />
+        <argument android:name="baslik" android:defaultValue="@string/galeri_bos_baslik" app:argType="reference" />
+        <argument android:name="aciklama" android:defaultValue="@string/galeri_bos_aciklama" app:argType="reference" />
+        <argument android:name="aniEklenebilir" android:defaultValue="true" app:argType="boolean" />
+        <action android:id="@+id/galeriden_ani_ekle" app:destination="@id/ani_ekle_ekrani" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/albumler"
+        android:name="com.kameri.app.ui.BolumFragment"
+        android:label="@string/sekme_albumler">
+        <argument android:name="simge" android:defaultValue="@drawable/ic_albumler" app:argType="reference" />
+        <argument android:name="baslik" android:defaultValue="@string/albumler_bos_baslik" app:argType="reference" />
+        <argument android:name="aciklama" android:defaultValue="@string/albumler_bos_aciklama" app:argType="reference" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/harita"
+        android:name="com.kameri.app.ui.BolumFragment"
+        android:label="@string/sekme_harita">
+        <argument android:name="simge" android:defaultValue="@drawable/ic_harita" app:argType="reference" />
+        <argument android:name="baslik" android:defaultValue="@string/harita_bos_baslik" app:argType="reference" />
+        <argument android:name="aciklama" android:defaultValue="@string/harita_bos_aciklama" app:argType="reference" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/akis"
+        android:name="com.kameri.app.ui.BolumFragment"
+        android:label="@string/sekme_akis">
+        <argument android:name="simge" android:defaultValue="@drawable/ic_akis" app:argType="reference" />
+        <argument android:name="baslik" android:defaultValue="@string/akis_bos_baslik" app:argType="reference" />
+        <argument android:name="aciklama" android:defaultValue="@string/akis_bos_aciklama" app:argType="reference" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/ani_ekle_ekrani"
+        android:name="com.kameri.app.ui.BolumFragment"
+        android:label="@string/ani_ekle">
+        <argument android:name="simge" android:defaultValue="@drawable/ic_ekle" app:argType="reference" />
+        <argument android:name="baslik" android:defaultValue="@string/ani_ekle_baslik" app:argType="reference" />
+        <argument android:name="aciklama" android:defaultValue="@string/ani_ekle_aciklama" app:argType="reference" />
+    </fragment>
+</navigation>

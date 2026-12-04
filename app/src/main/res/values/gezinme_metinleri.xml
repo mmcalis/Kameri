@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sekme_galeri">Galeri</string>
+    <string name="sekme_albumler">Albümler</string>
+    <string name="sekme_harita">Harita</string>
+    <string name="sekme_akis">Akış</string>
+    <string name="ani_ekle">Anı ekle</string>
+    <string name="galeri_bos_baslik">İlk anını ekle</string>
+    <string name="galeri_bos_aciklama">Fotoğrafların ve onlara yazdığın notlar burada görünecek.</string>
+    <string name="albumler_bos_baslik">Henüz albüm yok</string>
+    <string name="albumler_bos_aciklama">Oluşturduğun albümler burada görünecek.</string>
+    <string name="harita_bos_baslik">Konumlu anı yok</string>
+    <string name="harita_bos_aciklama">Konum eklediğin anıları haritada görebileceksin.</string>
+    <string name="akis_bos_baslik">Henüz paylaşım yok</string>
+    <string name="akis_bos_aciklama">Paylaşılan anılar burada görünecek.</string>
+    <string name="ani_ekle_baslik">Fotoğraf ekleme</string>
+    <string name="ani_ekle_aciklama">Kamera ve galeriden seçim bu ekranda yer alacak.</string>
+</resources>
