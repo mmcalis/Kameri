@@ -39,14 +39,5 @@
             android:maxWidth="340dp"
             android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="?attr/colorOnSurfaceVariant" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/ani_ekle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/ani_ekle"
-            android:visibility="gone"
-            app:icon="@drawable/ic_ekle" />
     </LinearLayout>
 </ScrollView>

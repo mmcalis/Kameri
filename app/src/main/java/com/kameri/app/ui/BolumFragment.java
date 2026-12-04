@@ -6,8 +6,6 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
 
 import com.kameri.app.R;
 import com.kameri.app.databinding.FragmentBolumBinding;
@@ -27,16 +25,5 @@ public class BolumFragment extends Fragment {
         binding.simge.setImageResource(args.getInt("simge"));
         binding.bolumBasligi.setText(args.getInt("baslik"));
         binding.aciklama.setText(args.getInt("aciklama"));
-
-        if (args.getBoolean("aniEklenebilir")) {
-            binding.aniEkle.setVisibility(View.VISIBLE);
-            binding.aniEkle.setOnClickListener(button -> {
-                NavController controller = NavHostFragment.findNavController(this);
-                if (controller.getCurrentDestination() != null
-                        && controller.getCurrentDestination().getId() == R.id.galeri) {
-                    controller.navigate(R.id.galeriden_ani_ekle);
-                }
-            });
-        }
     }
 }

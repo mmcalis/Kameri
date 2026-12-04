@@ -1,12 +1,5 @@
 # Yapay zekâ kullanım günlüğü
 
-## 2 Aralık 2026 — Muhammet Mustafa Çalış — T12 tema ve gezinme
-
-- Araç ve amaç — Kameri’nin Figma taslaklarındaki dört ana sekmeyi Java/XML uygulamasına taşımak için ChatGPT’den yardım aldım.
-- Doğrudan kullandığım çıktı — Açık ve koyu tema kaynaklarını, alt menüyü, gezinme grafiğini ve ekranları bağlayan Java kodunu kullandım.
-- Kendi yaptığım çalışma — T12 değişikliklerini çalışma dalıma uyguladım. Uygulamayı Android Studio’da derleyip sekmeleri ve Anı ekle geçişini emülatörde denedim.
-- Doğrulama — Medium Phone API 37.0 üzerinde dört sekme açıldı. Anı ekle ekranından hem üstteki okla hem Android’in geri hareketiyle Galeri’ye döndüm. Ekranı döndürünce Harita seçili kaldı. Açık ve koyu temada yazıları ve seçili sekmeyi kontrol ettim.
-
 ## 26 Kasım 2026 — Muhammet Mustafa Çalış
 
 - Araç ve amaç — ChatGPT ile Java/XML proje iskeletini hazırlama.
@@ -37,10 +30,28 @@
 - Kendi yaptığım işlemler ve değişiklikler - Sınıfı projenin `com.kameri.app.temizlik` paket yapısına yerleştirdim, algoritma mantığını ve eşik değerini inceledim.
 - Doğrulama - Dosyanın paket yapısıyla uyumlu şekilde eklendiği ve yeni `feature/` dalında commit edildiği doğrulandı.
 
+
+## 2 Aralık 2026 — Muhammet Mustafa Çalış — T12 tema ve gezinme
+
+- Araç ve amaç — Kameri’nin Figma taslaklarındaki dört ana sekmeyi Java/XML uygulamasına taşımak için ChatGPT’den yardım aldım.
+- Doğrudan kullandığım çıktı — Açık ve koyu tema kaynaklarını, alt menüyü, gezinme grafiğini ve ekranları bağlayan Java kodunu kullandım.
+- Kendi yaptığım çalışma — T12 değişikliklerini çalışma dalıma uyguladım. Uygulamayı Android Studio’da derleyip sekmeleri ve Anı ekle geçişini emülatörde denedim.
+- Doğrulama — Medium Phone API 37.0 üzerinde dört sekme açıldı. Anı ekle ekranından hem üstteki okla hem Android’in geri hareketiyle Galeri’ye döndüm. Ekranı döndürünce Harita seçili kaldı. Açık ve koyu temada yazıları ve seçili sekmeyi kontrol ettim.
+
+
 ## 3 Aralık 2026 - Kenan Berk Eriş (Ö6 Temizlik Ekranı ve Room Entegrasyonu)
 
 - Araç ve amaç - Gemini ile `TemizlikOnerisiDao` arayüzü, `activity_temizlik.xml` ekran tasarımı ve `TemizlikActivity.java` kodunun oluşturulması.
 - Doğrudan kullandığı çıktı - Room DAO sorgu şablonu (`ekle`, `bekleyenOnerileriGetir`, `durumGuncelle`, `uriVarMi`) ve `AlertDialog` onaylı karar mekanizması.
 - Kendi yaptığı işlemler ve değişiklikler - `AppDatabase` bağlantısını yaptım, emülatörde gerçek fotoğraflarla test ettim; yüksek kontrastlı bulanık fotoğraflar için `BULANIKLIK_ESIGI` değerini `350.0` olarak kalibre ettim ve ham skoru kullanıcı için `%0–100` netlik yüzdesine çevirdim.
 - Doğrulama - Emülatörde fotoğraf seçimi, bulanıklık tespiti, onaylı silme ve Room veritabanı sayaç güncellemesi canlı olarak test edilip doğrulandı.
+
+
+## 4 Aralık 2026 — Muhammet Mustafa Çalış — T13 ana galeri
+
+- Araç ve amaç — ChatGPT ile ana galeri arayüzünün hazırlanması, Room veritabanındaki anıların listelenmesi ve duygu rozetlerinin oluşturulması.
+- Doğrudan kullandığım çıktı — Java/XML galeri kodu, RecyclerView adaptörü, Room sorgusu, renkli duygu rozetleri ve yerel önizleme kodu.
+- Kendi yaptığım çalışma — T12 dalını güncelledim. T13 çalışma dalını oluşturdum, galeri kodlarını projeye uyguladım ve emülatörde denedim. Geçici önizleme değişikliklerini geri aldım.
+- Doğrulama — Medium Phone API 37.0 üzerinde altı fotoğrafın iki sütunda gösterildiğini, beş farklı duygu rozetini ve etiketsiz kartı kontrol ettim. Açık ve koyu temayı, ekran döndürmeyi, Anı Ekle ve Temizlik ekranlarına geçişleri denedim.
+- Bekleyen çalışma — Kamera, anı kaydetme ve anı detay ekranlarının ekip çalışmalarına bağlanması.
 

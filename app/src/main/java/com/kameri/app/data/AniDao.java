@@ -1,5 +1,6 @@
 package com.kameri.app.data;
 
+import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
@@ -18,6 +19,10 @@ public interface AniDao {
     void sil(Ani ani);
     @Query("SELECT * FROM anilar ORDER BY olusturmaTarihi DESC")
     List<Ani> tumunuGetir();
+
+    @Query("SELECT * FROM anilar ORDER BY olusturmaTarihi DESC, id DESC")
+    LiveData<List<Ani>> galeriyiIzle();
+
     @Query("SELECT * FROM anilar WHERE id = :id")
     Ani idIleGetir(long id);
 
