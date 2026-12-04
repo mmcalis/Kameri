@@ -1,6 +1,8 @@
 package com.kameri.app;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
@@ -14,6 +16,7 @@ import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
 import com.kameri.app.databinding.ActivityMainBinding;
+import com.kameri.app.ui.TemizlikActivity;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -41,9 +44,18 @@ public class MainActivity extends AppCompatActivity {
                 R.id.galeri, R.id.albumler, R.id.harita, R.id.akis).build();
         NavigationUI.setupWithNavController(binding.ustCubuk, controller, anaSekmeler);
         NavigationUI.setupWithNavController(binding.altMenu, controller);
+
+        MenuItem temizlik = binding.ustCubuk.getMenu().add(R.string.galeri_temizlik);
+        temizlik.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        temizlik.setOnMenuItemClickListener(item -> {
+            startActivity(new Intent(this, TemizlikActivity.class));
+            return true;
+        });
+
         controller.addOnDestinationChangedListener((nav, hedef, args) -> {
             boolean anaSekme = binding.altMenu.getMenu().findItem(hedef.getId()) != null;
             binding.altMenu.setVisibility(anaSekme ? View.VISIBLE : View.GONE);
+            temizlik.setVisible(hedef.getId() == R.id.galeri);
         });
     }
 }
