@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="galeri_arama">Not veya duygu ara</string>
+    <string name="galeri_aramayi_temizle">Aramayı temizle</string>
+    <string name="arama_bos_baslik">Eşleşen anı bulunamadı</string>
+    <string name="arama_bos_aciklama">Başka bir not veya duygu dene. Tüm anılarını görmek için aramayı temizle.</string>
+</resources>

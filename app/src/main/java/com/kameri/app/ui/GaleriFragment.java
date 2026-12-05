@@ -1,6 +1,8 @@
 package com.kameri.app.ui;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -11,8 +13,11 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.kameri.app.R;
+import com.kameri.app.data.Ani;
 import com.kameri.app.data.AppDatabase;
 import com.kameri.app.databinding.FragmentGaleriBinding;
+
+import java.util.List;
 
 public class GaleriFragment extends Fragment {
 
@@ -25,12 +30,9 @@ public class GaleriFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         FragmentGaleriBinding binding = FragmentGaleriBinding.bind(view);
         GaleriAdapter adapter = new GaleriAdapter();
+        GaleriArama arama = new GaleriArama();
         binding.fotograflar.setLayoutManager(new GridLayoutManager(requireContext(), 2));
         binding.fotograflar.setAdapter(adapter);
-
-        binding.bosGaleri.simge.setImageResource(R.drawable.ic_galeri);
-        binding.bosGaleri.bolumBasligi.setText(R.string.galeri_bos_baslik);
-        binding.bosGaleri.aciklama.setText(R.string.galeri_bos_aciklama);
 
         binding.aniEkle.setOnClickListener(button -> {
             NavController controller = NavHostFragment.findNavController(this);
@@ -40,12 +42,41 @@ public class GaleriFragment extends Fragment {
             }
         });
 
+        binding.aramaMetni.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                goster(binding, adapter, arama);
+            }
+        });
+
         AppDatabase.getInstance(requireContext()).aniDao().galeriyiIzle()
                 .observe(getViewLifecycleOwner(), anilar -> {
-                    boolean bos = anilar == null || anilar.isEmpty();
-                    binding.bosGaleri.getRoot().setVisibility(bos ? View.VISIBLE : View.GONE);
-                    binding.fotograflar.setVisibility(bos ? View.GONE : View.VISIBLE);
-                    adapter.submitList(anilar);
+                    arama.guncelle(anilar);
+                    goster(binding, adapter, arama);
                 });
+    }
+
+    private static void goster(FragmentGaleriBinding binding, GaleriAdapter adapter,
+                               GaleriArama arama) {
+        List<Ani> sonuc = arama.ara(binding.aramaMetni.getText());
+        boolean bos = sonuc.isEmpty();
+        if (bos) {
+            boolean ilkAcilis = arama.galeriBos();
+            binding.bosGaleri.simge.setImageResource(ilkAcilis
+                    ? R.drawable.ic_galeri : R.drawable.ic_galeri_ara);
+            binding.bosGaleri.bolumBasligi.setText(ilkAcilis
+                    ? R.string.galeri_bos_baslik : R.string.arama_bos_baslik);
+            binding.bosGaleri.aciklama.setText(ilkAcilis
+                    ? R.string.galeri_bos_aciklama : R.string.arama_bos_aciklama);
+        }
+        binding.bosGaleri.getRoot().setVisibility(bos ? View.VISIBLE : View.GONE);
+        binding.fotograflar.setVisibility(bos ? View.GONE : View.VISIBLE);
+        adapter.submitList(sonuc);
     }
 }
