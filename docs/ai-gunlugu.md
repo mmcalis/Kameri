@@ -55,3 +55,12 @@
 - Doğrulama — Medium Phone API 37.0 üzerinde altı fotoğrafın iki sütunda gösterildiğini, beş farklı duygu rozetini ve etiketsiz kartı kontrol ettim. Açık ve koyu temayı, ekran döndürmeyi, Anı Ekle ve Temizlik ekranlarına geçişleri denedim.
 - Bekleyen çalışma — Kamera, anı kaydetme ve anı detay ekranlarının ekip çalışmalarına bağlanması.
 
+
+## 5 Aralık 2026 — Muhammet Mustafa Çalış — T14 galeri araması
+
+- Araç ve amaç — Galeride not ve duyguya göre arama eklemek için ChatGPT’den destek aldım.
+- Doğrudan kullandığım çıktı — Java arama sınıfını, galeri ekranı değişikliklerini, XML kaynaklarını, birim testlerini ve geçici önizleme kodunu kullandım.
+- Kendi yaptığım çalışma — T14 dalını açtım, değişiklikleri uyguladım, örnek kayıtlarla sonuçları karşılaştırdım ve geçici önizlemeyi geri aldım.
+- Doğrulama — 10 birim testi geçti. Medium Phone API 37.0 üzerinde “Palandöken” ve “palandoken” aynı etiketsiz anıyı, “Huzurlu” ilk anıyı, “gunes” iki anıyı gösterdi. Eşleşmeyen aramayı temizlediğimde altı kart geri geldi. Ekran döndürmeyi, iki temayı ve normal uygulamaya dönüşü kontrol ettim.
+- Bekleyen çalışma — Ekip ekranları birleştiğinde gerçek bir anı ekleyip not ve duygu değişikliklerinin arama sonuçlarına yansımasını birlikte deneyeceğiz.
+
