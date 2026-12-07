@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- T15 + Ö2: Anı ekleme formu metinleri (Baran Alihan Değer) -->
+<resources>
+    <string name="ani_formu_baslik">Yeni anı</string>
+    <string name="ani_formu_onizleme">Seçilen fotoğrafın önizlemesi</string>
+    <string name="ani_formu_kamera">Fotoğraf çek</string>
+    <string name="ani_formu_galeri">Galeriden seç</string>
+    <string name="ani_formu_duygu">Bu anı sana ne hissettiriyor?</string>
+    <string name="ani_formu_not">Not ekle (isteğe bağlı)</string>
+    <string name="ani_formu_kaydet">Kaydet</string>
+    <string name="ani_formu_kaydediliyor">Kaydediliyor…</string>
+    <string name="ani_formu_kaydedildi">Anı kaydedildi</string>
+    <string name="ani_formu_hata_kaydet">Anı kaydedilemedi, tekrar dene</string>
+    <string name="ani_formu_hata_kamera">Bu cihazda kamera uygulaması bulunamadı</string>
+    <string name="ani_formu_gecici_giris">Anı ekle (geçici giriş)</string>
+
+    <!-- Duygu etiketleri: veritabanına bu metinler yazılır, galerideki rozet renkleri bunlara göre seçilir -->
+    <string name="duygu_mutlu">Mutlu</string>
+    <string name="duygu_huzurlu">Huzurlu</string>
+    <string name="duygu_heyecanli">Heyecanlı</string>
+    <string name="duygu_nostaljik">Nostaljik</string>
+    <string name="duygu_melankolik">Melankolik</string>
+</resources>

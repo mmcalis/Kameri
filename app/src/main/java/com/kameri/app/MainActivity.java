@@ -1,5 +1,6 @@
 package com.kameri.app;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -8,6 +9,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.kameri.app.databinding.ActivityMainBinding;
+import com.kameri.app.ui.AniEkleActivity;
 public class MainActivity extends AppCompatActivity {
 
     @Override
@@ -21,5 +23,9 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        // GEÇİCİ (T15): T12 sekmeleri gelince "Ekle" sekmesine taşınacak
+        binding.btnGeciciAniEkle.setOnClickListener(v ->
+                startActivity(new Intent(this, AniEkleActivity.class)));
     }
 }
