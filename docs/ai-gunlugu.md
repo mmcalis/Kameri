@@ -22,6 +22,12 @@
 - Kendi yaptığım işlemler ve değişiklikler — 4 tablonun alanlarını ve tiplerini belirledim; entity sınıflarını, `AniDao` ve `AppDatabase` (Singleton) sınıflarını yazdım.
 - Doğrulama — Ctrl+F9 ile hatasız derlendi, uygulama emülatörde açıldı.
 
+## 1 Aralık 2026 — Baran Alihan Değer
+
+- Araç ve amaç — Claude ile T09 Firebase kurulumu ve Gradle ayarları.
+- Doğrudan kullandığım çıktı — Gradle'daki Firebase satırları ve `docs/firebase-yapisi.md` notu.
+- Kendi yaptığım işlemler ve değişiklikler — Firebase projesini açtım, Android uygulamasını kaydettim, Authentication ve Firestore'u etkinleştirdim; Storage ücretli olduğu için fotoğrafları Firestore'da Base64 saklama kararını verdim.
+- Doğrulama — Gradle sync ve derleme hatasız tamamlandı.
 
 ## 28 Kasım 2026 - Kenan Berk Eriş (Ö6 Prototip)
 
