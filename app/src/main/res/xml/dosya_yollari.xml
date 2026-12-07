@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider: kamera uygulamasına geçici dosya adresi vermek için (T15) -->
+<paths>
+    <cache-path
+        name="kamera"
+        path="kamera/" />
+</paths>

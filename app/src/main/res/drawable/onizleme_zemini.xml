@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Anı ekleme ekranında fotoğraf seçilmeden önce görünen kesik çizgili kutu -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="16dp" />
+    <solid android:color="#14808080" />
+    <stroke
+        android:width="2dp"
+        android:color="#66808080"
+        android:dashWidth="8dp"
+        android:dashGap="6dp" />
+</shape>
