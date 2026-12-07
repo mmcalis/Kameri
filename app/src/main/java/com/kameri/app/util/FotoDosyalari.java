@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.Uri;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 import androidx.core.content.FileProvider;
 
@@ -73,6 +74,22 @@ public final class FotoDosyalari {
             throw e;
         }
         return hedef.getAbsolutePath();
+    }
+
+    /**
+     * T16 - Anı silinince fotoğrafını da siler. Güvenlik için sadece uygulamanın kendi
+     * "anilar" klasöründeki dosyalara dokunur; başka bir yol gelirse hiçbir şey yapmaz.
+     */
+    public static void aniFotografiniSil(@NonNull Context context, @Nullable String yol) {
+        if (yol == null) {
+            return;
+        }
+        File dosya = new File(yol);
+        File klasor = new File(context.getFilesDir(), ANI_KLASORU);
+        if (klasor.equals(dosya.getParentFile())) {
+            //noinspection ResultOfMethodCallIgnored
+            dosya.delete();
+        }
     }
 
     /** Kamera için açılan geçici dosyaları temizler (kopyalandıktan sonra gerek kalmaz). */

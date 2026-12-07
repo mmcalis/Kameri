@@ -35,6 +35,11 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <activity
+            android:name=".ui.AniDetayActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- T15: kameranın çektiği fotoğrafı yazacağı geçici dosyayı paylaşmak için -->
         <provider
             android:name="androidx.core.content.FileProvider"
