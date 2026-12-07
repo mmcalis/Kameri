@@ -1,5 +1,8 @@
 package com.kameri.app.ui;
 
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
+
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Rect;
@@ -100,8 +103,8 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
 
     private void fotografiYukle(Uri uri) {
         executor.execute(() -> {
-            try (InputStream is = getContentResolver().openInputStream(uri)) {
-                Bitmap bitmap = BitmapFactory.decodeStream(is);
+            try {
+                Bitmap bitmap = guvenliBitmapYukle(uri, 1280);
                 if (bitmap == null) {
                     runOnUiThread(() -> Toast.makeText(this, "Fotoğraf okunamadı.", Toast.LENGTH_SHORT).show());
                     return;
@@ -113,12 +116,31 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
                     binding.btnUret.setEnabled(true);
                     binding.seekBarKarsilastir.setEnabled(false);
                     binding.txtHavaDurumu.setText("Şehri seçip butona basın.");
-                    binding.txtPrompt.setText("Gemini AI görseli analiz edip bugünkü hava durumuna göre dönüştürecek.");
+                    binding.txtPrompt.setText("AI görseli analiz edip bugünkü hava durumuna göre dönüştürecek.");
                 });
             } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "Hata: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> Toast.makeText(this, "Fotoğraf yüklenemedi: " + e.getMessage(), Toast.LENGTH_SHORT).show());
             }
         });
+    }
+
+    private Bitmap guvenliBitmapYukle(Uri uri, int maxKenar) throws Exception {
+        BitmapFactory.Options secenekler = new BitmapFactory.Options();
+        secenekler.inJustDecodeBounds = true;
+        try (InputStream is = getContentResolver().openInputStream(uri)) {
+            BitmapFactory.decodeStream(is, null, secenekler);
+        }
+
+        int ornekOrani = 1;
+        while ((secenekler.outWidth / ornekOrani) > maxKenar || (secenekler.outHeight / ornekOrani) > maxKenar) {
+            ornekOrani *= 2;
+        }
+
+        BitmapFactory.Options yuklemeSecenekleri = new BitmapFactory.Options();
+        yuklemeSecenekleri.inSampleSize = ornekOrani;
+        try (InputStream is = getContentResolver().openInputStream(uri)) {
+            return BitmapFactory.decodeStream(is, null, yuklemeSecenekleri);
+        }
     }
 
     private void bugunkuHaliniUret(String sehir) {
@@ -162,12 +184,22 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
                     }
                     binding.btnUret.setEnabled(true);
                 });
-            } catch (Exception e) {
-                runOnUiThread(() -> {
-                    binding.txtPrompt.setText("Hata:\n" + e.getMessage());
-                    binding.btnUret.setEnabled(true);
-                });
-            }
+            }  catch (UnknownHostException e) {
+            runOnUiThread(() -> {
+                binding.txtPrompt.setText("İnternet bağlantısı bulunamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.");
+                binding.btnUret.setEnabled(true);
+            });
+        } catch (SocketTimeoutException e) {
+            runOnUiThread(() -> {
+                binding.txtPrompt.setText("Sunucu yanıt vermedi (zaman aşımı). Lütfen tekrar deneyin.");
+                binding.btnUret.setEnabled(true);
+            });
+        } catch (Exception e) {
+            runOnUiThread(() -> {
+                binding.txtPrompt.setText("Hata:\n" + e.getMessage());
+                binding.btnUret.setEnabled(true);
+            });
+        }
         });
     }
 

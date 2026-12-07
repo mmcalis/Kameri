@@ -37,3 +37,10 @@
 - Kendi yaptığı işlemler ve değişiklikler - `AppDatabase` bağlantısını yaptım, emülatörde gerçek fotoğraflarla test ettim; yüksek kontrastlı bulanık fotoğraflar için `BULANIKLIK_ESIGI` değerini `350.0` olarak kalibre ettim ve ham skoru kullanıcı için `%0–100` netlik yüzdesine çevirdim.
 - Doğrulama - Emülatörde fotoğraf seçimi, bulanıklık tespiti, onaylı silme ve Room veritabanı sayaç güncellemesi canlı olarak test edilip doğrulandı.
 
+### 3. Hafta — Ö4: Fotoğrafın Bugünkü Hâli & Before/After Altyapısı (Üye 3)
+- **Arayüz ve Before/After Karşılaştırma:** `activity_ai_bugunku_hal.xml` ve `AiBugunkuHalActivity.java` oluşturuldu. `SeekBar` ve `setClipBounds` kullanılarak orijinal ve dönüştürülmüş görseller arasında canlı kaydırmalı karşılaştırma eklendi.
+- **Şehir Seçici İyileştirmesi:** Yazım hatalarından kaynaklanan yanlış konum eşleşmelerini önlemek için serbest metin kutusu yerine 81 il ve büyük dünya şehirlerini içeren `AutoCompleteTextView` yapısına geçildi.
+- **Canlı Hava Durumu Entegrasyonu:** `HavaDurumuServisi.java` ile Open-Meteo Geocoding ve Forecast API üzerinden ücretsiz, anahtarsız anlık sıcaklık ve hava durumu verisi çekildi.
+- **Güvenli API Anahtarı Yönetimi:** `local.properties` ve `build.gradle.kts` (`BuildConfig.GEMINI_API_KEY`) üzerinden API anahtarı GitHub'a sızdırılmadan projeye bağlandı.
+- **Bellek ve Hata Yönetimi:** Yüksek çözünürlüklü fotoğraflarda bellek taşmasını (OOM) önlemek için `inSampleSize` ile ölçekli yükleme ve ağ kesintileri için kullanıcı dostu Türkçe hata mesajları eklendi.
+- **Not (AI Modeli):** Gemini ücretsiz katmanda doğrudan görsel üretim modelinin (`gemini-2.5-flash-preview-image`) `limit: 0` kota sınırına takıldığı tespit edildi; ekip kararıyla ücretsiz Vision analizi + hibrit dönüşüm veya alternatif görsel API entegrasyonu değerlendirilecek.
