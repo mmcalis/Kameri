@@ -7,6 +7,8 @@ if (localPropertiesFile.exists()) {
 }
 val geminiApiKey = localProperties.getProperty("GEMINI_API_KEY") ?: ""
 
+val hfApiToken = localProperties.getProperty("HF_API_TOKEN") ?: ""
+
 plugins {
     alias(libs.plugins.android.application)
 }
@@ -28,8 +30,10 @@ android {
         versionName = "1.0"
 
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
+        buildConfigField("String", "HF_API_TOKEN", "\"$hfApiToken\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
     }
 
     buildTypes {

@@ -1,7 +1,6 @@
 package com.kameri.app.util;
 
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.util.Base64;
 
 import com.kameri.app.BuildConfig;
@@ -17,6 +16,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Calendar;
 
 public class GeminiGorselServisi {
 
@@ -38,21 +38,25 @@ public class GeminiGorselServisi {
             throw new Exception("GEMINI_API_KEY tanımlı değil.");
         }
 
-        // Gorseli hizli gonderim icin makul boyuta kucult (max 1024px)
-        Bitmap kucukBitmap = boyutlandir(orijinal, 1024);
+        int saat = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        boolean geceMi = (saat < 6 || saat >= 19);
+        String vakit = geceMi ? "gece (saat " + saat + ":00)" : "gündüz (saat " + saat + ":00)";
+
+        Bitmap kucukBitmap = boyutlandir(orijinal, 768);
         String base64Gorsel = bitmapToBase64(kucukBitmap);
 
-        String prompt = "Analyze this image first. "
-                + "If this image is a famous painting, artwork, illustration, screenshot, meme, or an indoor-only scene/portrait where outdoor weather transformation does not make sense, "
-                + "DO NOT generate an image. Instead, reply ONLY with a short, polite Turkish explanation starting with 'UYGUN_DEGIL:' explaining why weather transformation was skipped. "
-                + "Otherwise, if it is a real outdoor photo or a scene where weather/atmosphere can realistically be seen, "
-                + "transform this photo to realistically reflect today's current weather in " + hava.sehirAdi
-                + " (" + hava.sicaklik + "°C, " + hava.aciklama + "). "
-                + "Add realistic weather elements (such as snow on surfaces/ground if snowy/freezing, rain/wet surfaces if rainy, clouds or warm sunlight if clear) "
-                + "while keeping the exact buildings, landscape, people, and composition unchanged. "
-                + "Also provide a 1-sentence Turkish summary of what you changed.";
+        String prompt = "Bu görseli analiz et. Kullanıcı bu fotoğrafın " + hava.sehirAdi
+                + " şehrindeki şu anki (" + vakit + ", " + hava.sicaklik + "°C, " + hava.aciklama
+                + ") hava durumuna göre nasıl görüneceğini görmek istiyor.\n"
+                + "Kurallar:\n"
+                + "1. Eğer bu görsel ünlü bir tablo, sanat eseri, çizim/illüstrasyon, ekran görüntüsü, meme veya dış hava durumunun anlamlı olmadığı kapalı mekan/stüdyo portresi ise uygun=false döndür ve aciklama alanında kibarca neden uygun olmadığını Türkçe açıkla.\n"
+                + "2. Eğer gerçek bir dış mekan fotoğrafı, manzara, sokak veya hava atmosferinin anlamlı olduğu bir sahne ise uygun=true döndür.\n"
+                + "3. aciklama alanında fotoğrafın içeriğini ve şu anki vakit + hava durumuna göre sahnenin nasıl değişeceğini 2 kısa Türkçe cümleyle anlat.\n"
+                + "4. efektKategorisi için sadece şu 5 değerden en uygun olanını seç: "
+                + "\"Karlı / Kış\", \"Güneşli / Yaz\", \"Yağmurlu / Kapalı\", \"Gece / Loş\", \"Sonbahar / Nostaljik\".\n"
+                + "Yanıtı SADECE şu JSON formatında ver: "
+                + "{\"uygun\": true, \"aciklama\": \"...\", \"efektKategorisi\": \"...\"}";
 
-        // Gemini REST API JSON govdesi
         JSONObject textPart = new JSONObject();
         textPart.put("text", prompt);
 
@@ -73,23 +77,19 @@ public class GeminiGorselServisi {
         JSONArray contents = new JSONArray();
         contents.put(content);
 
-        JSONArray modalities = new JSONArray();
-        modalities.put("TEXT");
-        modalities.put("IMAGE");
-
         JSONObject genConfig = new JSONObject();
-        genConfig.put("responseModalities", modalities);
+        genConfig.put("responseMimeType", "application/json");
 
         JSONObject requestBody = new JSONObject();
         requestBody.put("contents", contents);
         requestBody.put("generationConfig", genConfig);
 
-        String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=" + apiKey;
+        String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey;
         HttpURLConnection conn = (HttpURLConnection) new URL(endpoint).openConnection();
         conn.setRequestMethod("POST");
         conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-        conn.setConnectTimeout(20000);
-        conn.setReadTimeout(60000);
+        conn.setConnectTimeout(15000);
+        conn.setReadTimeout(30000);
         conn.setDoOutput(true);
 
         try (OutputStream os = conn.getOutputStream()) {
@@ -115,10 +115,10 @@ public class GeminiGorselServisi {
             throw new Exception("Gemini API Hatası (" + statusCode + "): " + responseSb);
         }
 
-        return yanitiCozumle(responseSb.toString());
+        return yanitiCozumle(responseSb.toString(), orijinal, hava, geceMi);
     }
 
-    private static AiSonuc yanitiCozumle(String jsonStr) throws Exception {
+    private static AiSonuc yanitiCozumle(String jsonStr, Bitmap orijinal, HavaDurumuServisi.HavaBilgisi hava, boolean geceMi) throws Exception {
         JSONObject root = new JSONObject(jsonStr);
         JSONArray candidates = root.optJSONArray("candidates");
         if (candidates == null || candidates.length() == 0) {
@@ -127,39 +127,32 @@ public class GeminiGorselServisi {
 
         JSONObject content = candidates.getJSONObject(0).optJSONObject("content");
         JSONArray parts = content != null ? content.optJSONArray("parts") : null;
-        if (parts == null) {
+        if (parts == null || parts.length() == 0) {
             throw new Exception("Yanıt içeriği boş.");
         }
 
-        Bitmap uretilenGorsel = null;
-        StringBuilder metin = new StringBuilder();
-
-        for (int i = 0; i < parts.length(); i++) {
-            JSONObject part = parts.getJSONObject(i);
-            if (part.has("text")) {
-                metin.append(part.getString("text")).append("\n");
-            }
-            JSONObject inline = part.optJSONObject("inlineData");
-            if (inline == null) {
-                inline = part.optJSONObject("inline_data");
-            }
-            if (inline != null && inline.has("data")) {
-                byte[] decoded = Base64.decode(inline.getString("data"), Base64.DEFAULT);
-                uretilenGorsel = BitmapFactory.decodeByteArray(decoded, 0, decoded.length);
-            }
+        String rawText = parts.getJSONObject(0).optString("text", "").trim();
+        if (rawText.startsWith("```")) {
+            rawText = rawText.replaceAll("^```[a-zA-Z]*\\s*", "").replaceAll("\\s*```$", "").trim();
         }
 
-        String temizMetin = metin.toString().trim();
-        if (temizMetin.startsWith("UYGUN_DEGIL:")) {
-            String aciklama = temizMetin.replace("UYGUN_DEGIL:", "").trim();
+        JSONObject analiz = new JSONObject(rawText);
+        boolean uygun = analiz.optBoolean("uygun", true);
+        String aciklama = analiz.optString("aciklama", "Analiz tamamlandı.");
+        String kategori = analiz.optString("efektKategorisi", hava.efektKategorisi);
+
+        // Canli hava verisinde kar yoksa kar yagdirma
+        String havaKucuk = hava.aciklama != null ? hava.aciklama.toLowerCase() : "";
+        if (kategori.contains("Kar") && !havaKucuk.contains("kar")) {
+            kategori = havaKucuk.contains("açık") ? "Güneşli / Yaz" : "Sonbahar / Nostaljik";
+        }
+
+        if (!uygun) {
             return new AiSonuc(null, aciklama, true);
         }
 
-        if (uretilenGorsel == null) {
-            throw new Exception(temizMetin.isEmpty() ? "Görsel üretilemedi." : temizMetin);
-        }
-
-        return new AiSonuc(uretilenGorsel, temizMetin.isEmpty() ? "Yapay zeka dönüşümü tamamlandı." : temizMetin, false);
+        Bitmap donusturulmus = BugunkuHalMotoru.yerelEfektUygula(orijinal, kategori, geceMi);
+        return new AiSonuc(donusturulmus, aciklama, false);
     }
 
     private static Bitmap boyutlandir(Bitmap kaynak, int maxKenar) {

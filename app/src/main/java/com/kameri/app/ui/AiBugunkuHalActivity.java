@@ -1,8 +1,5 @@
 package com.kameri.app.ui;
 
-import java.net.SocketTimeoutException;
-import java.net.UnknownHostException;
-
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Rect;
@@ -24,6 +21,8 @@ import com.kameri.app.util.GeminiGorselServisi;
 import com.kameri.app.util.HavaDurumuServisi;
 
 import java.io.InputStream;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -67,7 +66,6 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
             return insets;
         });
 
-        // Sehir otomatik tamamlama listesini bagla
         ArrayAdapter<String> sehirAdapter = new ArrayAdapter<>(
                 this,
                 android.R.layout.simple_dropdown_item_1line,
@@ -152,7 +150,6 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
 
         executor.execute(() -> {
             try {
-                // 1. Open-Meteo'dan anlik hava durumunu cek
                 HavaDurumuServisi.HavaBilgisi hava = HavaDurumuServisi.guncelHavaGetir(sehir);
 
                 String havaOzeti = String.format(
@@ -163,10 +160,9 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
 
                 runOnUiThread(() -> {
                     binding.txtHavaDurumu.setText(havaOzeti);
-                    binding.txtPrompt.setText("2/2: Gemini AI fotoğrafı analiz ediyor ve dönüştürüyor (10-15 sn sürebilir)...");
+                    binding.txtPrompt.setText("2/2: Gemini AI fotoğrafı analiz ediyor...");
                 });
 
-                // 2. Gercek Gemini AI ile analiz ve gorsel donusumu
                 GeminiGorselServisi.AiSonuc sonuc = GeminiGorselServisi.gorselDonustur(secilenBitmap, hava);
 
                 runOnUiThread(() -> {
@@ -184,22 +180,22 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
                     }
                     binding.btnUret.setEnabled(true);
                 });
-            }  catch (UnknownHostException e) {
-            runOnUiThread(() -> {
-                binding.txtPrompt.setText("İnternet bağlantısı bulunamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.");
-                binding.btnUret.setEnabled(true);
-            });
-        } catch (SocketTimeoutException e) {
-            runOnUiThread(() -> {
-                binding.txtPrompt.setText("Sunucu yanıt vermedi (zaman aşımı). Lütfen tekrar deneyin.");
-                binding.btnUret.setEnabled(true);
-            });
-        } catch (Exception e) {
-            runOnUiThread(() -> {
-                binding.txtPrompt.setText("Hata:\n" + e.getMessage());
-                binding.btnUret.setEnabled(true);
-            });
-        }
+            } catch (UnknownHostException e) {
+                runOnUiThread(() -> {
+                    binding.txtPrompt.setText("İnternet bağlantısı bulunamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.");
+                    binding.btnUret.setEnabled(true);
+                });
+            } catch (SocketTimeoutException e) {
+                runOnUiThread(() -> {
+                    binding.txtPrompt.setText("Sunucu yanıt vermedi (zaman aşımı). Lütfen tekrar deneyin.");
+                    binding.btnUret.setEnabled(true);
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    binding.txtPrompt.setText("Hata:\n" + e.getMessage());
+                    binding.btnUret.setEnabled(true);
+                });
+            }
         });
     }
 
@@ -208,7 +204,8 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
         int yukseklik = binding.imgSonra.getHeight();
         if (genislik > 0 && yukseklik > 0) {
             int kesimX = (genislik * yuzde) / 100;
-            binding.imgSonra.setClipBounds(new Rect(0, 0, kesimX, yukseklik));
+            // Sol taraf Once (Orijinal), sag taraf Sonra (Bugun)
+            binding.imgSonra.setClipBounds(new Rect(kesimX, 0, genislik, yukseklik));
         }
     }
 
