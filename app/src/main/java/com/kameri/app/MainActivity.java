@@ -21,6 +21,6 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        startActivity(new android.content.Intent(this, com.kameri.app.ui.AiBugunkuHalActivity.class));
+
     }
 }
