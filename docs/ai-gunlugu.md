@@ -64,3 +64,24 @@
 - Doğrulama — 10 birim testi geçti. Medium Phone API 37.0 üzerinde “Palandöken” ve “palandoken” aynı etiketsiz anıyı, “Huzurlu” ilk anıyı, “gunes” iki anıyı gösterdi. Eşleşmeyen aramayı temizlediğimde altı kart geri geldi. Ekran döndürmeyi, iki temayı ve normal uygulamaya dönüşü kontrol ettim.
 - Bekleyen çalışma — Ekip ekranları birleştiğinde gerçek bir anı ekleyip not ve duygu değişikliklerinin arama sonuçlarına yansımasını birlikte deneyeceğiz.
 
+## 7 Aralık 2026 — Baran Alihan Değer (T15 Kamera + Ö2 Duygu/Not + Anı kaydetme)
+
+- Araç ve amaç — Claude ile anı ekleme ekranının (fotoğraf çek / galeriden seç, duygu ve not formu, Room'a kaydetme) yazılması.
+- Doğrudan kullandığım çıktı — `AniEkleActivity`, `FotoDosyalari` yardımcı sınıfı, `activity_ani_ekle.xml` tasarımı, FileProvider ayarı (`dosya_yollari.xml`, manifest) ve ana ekrandaki geçici giriş butonu.
+- Kendi yaptığım işlemler ve değişiklikler — Ekranı Android Studio sihirbazıyla oluşturdum, ViewBinding ve buton yapısını inceledim; duygu etiketlerini Mustafa'nın galeri rozet renkleriyle (Mutlu, Huzurlu, Heyecanlı, Nostaljik, Melankolik) aynı tuttum; metin adlarını T12 ile çakışmayacak şekilde `ani_formu_` önekiyle ayırdım.
+- Doğrulama — `assembleDebug` hatasız derlendi; emülatörde fotoğraf çekme → önizleme → duygu + not → Kaydet akışı denendi; fotoğrafın `files/anilar` klasörüne kopyalandığı ve Room `anilar` tablosuna kaydın yazıldığı kontrol edildi.
+
+## 8 Aralık 2026 — Baran Alihan Değer (T16 Anı CRUD: detay, güncelle, sil)
+
+- Araç ve amaç — Claude ile anı detay ekranının (tek anıyı görüntüleme, duygu/not güncelleme, onaylı silme) yazılması.
+- Doğrudan kullandığım çıktı — `AniDetayActivity`, `activity_ani_detay.xml`, `FotoDosyalari.aniFotografiniSil` ve ana ekrandaki geçici "Son anıyı aç" butonu.
+- Kendi yaptığım işlemler ve değişiklikler — CRUD'un hangi parçasının bende, hangisinin Mustafa'nın galerisinde (listeleme) olduğunu belirledim; galeriden açılış için `AniDetayActivity.ac(context, id)` kısayolunu istedim; T08'de yazdığım `AniDao.guncelle/sil` metotlarının kullanıldığını kontrol ettim.
+- Doğrulama — `assembleDebug` hatasız derlendi; emülatörde kayıtlı anı açıldı, duygu Mutlu→Nostaljik ve not değiştirilip Room'da güncellendiği, silme sonrası satırın ve fotoğraf dosyasının kaldırıldığı kontrol edildi.
+
+## 11 Aralık 2026 — K2 galeri ve anı bağlantısı — Muhammet Mustafa Çalış
+
+- Araç ve amaç — T14 galerisi ile Alihan’ın anı ekleme ve detay çalışmalarını bağlamak için ChatGPT kullandım.
+- Doğrudan kullandığım çıktı — Sürüm kontrollü birleştirme betiği, ekran bağlantıları, geri düğmeleri ve deneme adımları.
+- Kendi çalışmam — Ayrı dalda birleşimi uyguladım, dosyaları inceledim ve emülatörde gerçek kayıtlarla denedim. Kamera, kayıt ve detay işlemlerinin temel kodu Baran Alihan Değer’e ait.
+- Doğrulama — Galeriden kayıt, not ve duygu araması, detay, güncelleme, silmeden vazgeçme, onaylı silme, yeniden açılış, Room tablosu ve dosya temizliği geçti. Kamera sonucunu #19’da belirttim.
+- Takip — Birleşik sürümün ekip incelemesi ve ana dala alınması.

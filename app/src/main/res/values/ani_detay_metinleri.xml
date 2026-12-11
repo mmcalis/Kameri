@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- T16: Anı detay ekranı metinleri (Baran Alihan Değer) -->
+<resources>
+    <string name="ani_detay_foto">Anı fotoğrafı</string>
+    <string name="ani_detay_duygu">Duygu</string>
+    <string name="ani_detay_not">Not</string>
+    <string name="ani_detay_guncelle">Değişiklikleri kaydet</string>
+    <string name="ani_detay_sil">Anıyı sil</string>
+    <string name="ani_detay_guncellendi">Değişiklikler kaydedildi</string>
+    <string name="ani_detay_silindi">Anı silindi</string>
+    <string name="ani_detay_bulunamadi">Anı bulunamadı</string>
+    <string name="ani_detay_hata">İşlem yapılamadı, tekrar dene</string>
+    <string name="ani_detay_sil_baslik">Anı silinsin mi?</string>
+    <string name="ani_detay_sil_mesaj">Bu işlem geri alınamaz. Anının fotoğrafı da uygulamadan silinecek.</string>
+    <string name="ani_detay_sil_onay">Sil</string>
+    <string name="ani_detay_vazgec">Vazgeç</string>
+    <string name="ani_detay_gecici_giris">Son anıyı aç (geçici giriş)</string>
+    <string name="ani_detay_hic_ani_yok">Henüz kayıtlı anı yok</string>
+</resources>

@@ -65,6 +65,8 @@ final class GaleriAdapter extends ListAdapter<Ani, GaleriAdapter.AniTutucu> {
 
         void goster(Ani ani) {
             Context context = itemView.getContext();
+            // Arama sonucu değişse de dokunulan anının Room kimliğini gönder.
+            itemView.setOnClickListener(v -> AniDetayActivity.ac(v.getContext(), ani.id));
             String yol = ani.fotoYolu;
             if (yol != null && !yol.isEmpty() && Uri.parse(yol).getScheme() == null
                     && !new File(yol).isAbsolute()) {
