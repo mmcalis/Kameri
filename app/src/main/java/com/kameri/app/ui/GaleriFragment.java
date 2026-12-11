@@ -13,6 +13,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.kameri.app.R;
+import com.kameri.app.renk.RenkAnalizi;
 import com.kameri.app.data.Ani;
 import com.kameri.app.data.AppDatabase;
 import com.kameri.app.databinding.FragmentGaleriBinding;
@@ -55,6 +56,7 @@ public class GaleriFragment extends Fragment {
             }
         });
 
+        RenkAnalizi.eksikleriTamamla(requireContext());
         AppDatabase.getInstance(requireContext()).aniDao().galeriyiIzle()
                 .observe(getViewLifecycleOwner(), anilar -> {
                     arama.guncelle(anilar);

@@ -85,3 +85,11 @@
 - Kendi çalışmam — Ayrı dalda birleşimi uyguladım, dosyaları inceledim ve emülatörde gerçek kayıtlarla denedim. Kamera, kayıt ve detay işlemlerinin temel kodu Baran Alihan Değer’e ait.
 - Doğrulama — Galeriden kayıt, not ve duygu araması, detay, güncelleme, silmeden vazgeçme, onaylı silme, yeniden açılış, Room tablosu ve dosya temizliği geçti. Kamera sonucunu #19’da belirttim.
 - Takip — Birleşik sürümün ekip incelemesi ve ana dala alınması.
+
+## 11 Aralık 2026 — Ö1 renk analizi — Muhammet Mustafa Çalış
+
+- Araç ve amaç — İlk haftanın HSV denemesini gerçek anı ekleme ve detay ekranlarına taşımak için ChatGPT kullandım.
+- Doğrudan kullandığım çıktı — Palette analizi, eşik sınıfı, renk önizlemesi, Room güncellemesi ve testler.
+- Kendi çalışmam — Değişiklikleri uyguladım. Örnekleri emülatöre aktardım, renkleri karşılaştırdım ve kaydedilen veriyi inceledim.
+- Doğrulama — [geçen sayı]/5 örnek. Yeniden açılış, eski kayıt ve not değişikliği sonucu [yaz]. Cihaz testleri [yaz]. Gerçek fotoğraf gözlemim [yaz].
+- Takip — T19’da renk ve metin filtresini birlikte deneyeceğim.
