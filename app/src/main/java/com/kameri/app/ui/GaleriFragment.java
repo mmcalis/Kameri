@@ -13,6 +13,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.kameri.app.R;
+import com.kameri.app.renk.RenkKurali;
 import com.kameri.app.renk.RenkAnalizi;
 import com.kameri.app.data.Ani;
 import com.kameri.app.data.AppDatabase;
@@ -56,6 +57,9 @@ public class GaleriFragment extends Fragment {
             }
         });
 
+        binding.renkSecimi.setOnCheckedStateChangeListener((group, ids) ->
+                goster(binding, adapter, arama));
+
         RenkAnalizi.eksikleriTamamla(requireContext());
         AppDatabase.getInstance(requireContext()).aniDao().galeriyiIzle()
                 .observe(getViewLifecycleOwner(), anilar -> {
@@ -64,9 +68,20 @@ public class GaleriFragment extends Fragment {
                 });
     }
 
+    @Nullable
+    private static String kategori(int secim) {
+        if (secim == R.id.filtre_sicak) return RenkKurali.SICAK;
+        if (secim == R.id.filtre_soguk) return RenkKurali.SOGUK;
+        if (secim == R.id.filtre_doga) return RenkKurali.DOGA;
+        if (secim == R.id.filtre_pastel) return RenkKurali.PASTEL;
+        if (secim == R.id.filtre_monokrom) return RenkKurali.MONOKROM;
+        return null;
+    }
+
     private static void goster(FragmentGaleriBinding binding, GaleriAdapter adapter,
                                GaleriArama arama) {
-        List<Ani> sonuc = arama.ara(binding.aramaMetni.getText());
+        List<Ani> sonuc = arama.ara(binding.aramaMetni.getText(),
+                kategori(binding.renkSecimi.getCheckedChipId()));
         boolean bos = sonuc.isEmpty();
         if (bos) {
             boolean ilkAcilis = arama.galeriBos();

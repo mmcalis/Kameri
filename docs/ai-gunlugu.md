@@ -93,3 +93,11 @@
 - Kendi çalışmam — Değişiklikleri uyguladım. Örnekleri emülatöre aktardım, renkleri karşılaştırdım ve kaydedilen veriyi inceledim.
 - Doğrulama — [geçen sayı]/5 örnek. Yeniden açılış, eski kayıt ve not değişikliği sonucu [yaz]. Cihaz testleri [yaz]. Gerçek fotoğraf gözlemim [yaz].
 - Takip — T19’da renk ve metin filtresini birlikte deneyeceğim.
+
+## 12 Aralık 2026 — T19 galeri renk filtresi — Muhammet Mustafa Çalış
+
+- Araç ve amaç — Renk filtresini not ve duygu aramasıyla birleştirmek için ChatGPT kullandım.
+- Doğrudan kullandığım çıktı — XML renk seçenekleri, galeri bağlantısı, birlikte filtreleme ve dört yeni birim testi.
+- Kendi çalışmam — Yamayı uyguladım, beş örnekle beklenen ve gerçek sonuçları karşılaştırdım.
+- Doğrulama — kis aramasıyla iki kış örneğini gördüm. Soğuk seçilince Kış gölü kaldı. Huzurlu ve Doğa ile yeşil kayıt geldi. Boş sonuç, döndürme ve iki tema sonucu geçti.
+- Takip — Ö5 albümleri ve ortak sürüm denemesi.
