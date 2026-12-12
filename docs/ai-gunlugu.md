@@ -101,3 +101,11 @@
 - Kendi çalışmam — Yamayı uyguladım, beş örnekle beklenen ve gerçek sonuçları karşılaştırdım.
 - Doğrulama — kis aramasıyla iki kış örneğini gördüm. Soğuk seçilince Kış gölü kaldı. Huzurlu ve Doğa ile yeşil kayıt geldi. Boş sonuç, döndürme ve iki tema sonucu geçti.
 - Takip — Ö5 albümleri ve ortak sürüm denemesi.
+
+## 12 Aralık 2026 — Ö5 albüm başlangıcı — Muhammet Mustafa Çalış
+
+- Araç ve amaç — Manuel ve otomatik albümler için ChatGPT kullandım.
+- Doğrudan kullandığım çıktı — Room albüm işlemleri, albüm ekranı, gruplama kuralları ve test sınıfları.
+- Kendi çalışmam — Ayrı dalda kodu uyguladım ve manuel albüm akışını örnek anılarla denedim.
+- Doğrulama — Oluşturma, ad değiştirme, üye ekleme ve çıkarma, yeniden açılış ve albüm silme sonucu geçti. Cihaz testleri (AlbumDaoCihazTest 2/2) ve 23 yerel test geçti.
+- Bekleyen — Otomatik grupları ve T20 ile gelen gerçek şehir bilgisini doğrulayacağım.
