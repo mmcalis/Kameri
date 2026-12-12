@@ -33,6 +33,68 @@
             android:saveEnabled="true" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <HorizontalScrollView
+        android:id="@+id/filtre_kaydirma"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="horizontal"
+        android:clipToPadding="false"
+        android:paddingStart="15dp"
+        android:paddingEnd="15dp">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/renk_secimi"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:checkedChip="@id/filtre_tumu"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/filtre_tumu"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filtre_tumu" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/filtre_sicak"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filtre_sicak" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/filtre_soguk"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filtre_soguk" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/filtre_doga"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filtre_doga" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/filtre_pastel"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filtre_pastel" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/filtre_monokrom"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filtre_monokrom" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

@@ -43,9 +43,14 @@ final class GaleriArama {
     }
 
     List<Ani> ara(CharSequence metin) {
+        return ara(metin, null);
+    }
+
+    List<Ani> ara(CharSequence metin, String kategori) {
         String sorgu = sadelestir(metin);
         List<Ani> sonuc = new ArrayList<>();
         for (Kayit kayit : kayitlar) {
+            if (kategori != null && !kategori.equals(kayit.ani.renkKategorisi)) continue;
             if (sorgu.isEmpty() || kayit.not.contains(sorgu) || kayit.duygu.contains(sorgu)) {
                 sonuc.add(kayit.ani);
             }

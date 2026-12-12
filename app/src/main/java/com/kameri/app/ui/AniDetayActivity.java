@@ -87,6 +87,11 @@ public class AniDetayActivity extends AppCompatActivity {
         // Android tarafından zaten geri yükleniyor; o yüzden formu sadece ilk açılışta dolduruyoruz.
         boolean formuDoldur = savedInstanceState == null;
         aniyiYukle(aniId, formuDoldur);
+        aniDao.detayiIzle(aniId).observe(this, ani -> {
+            if (ani != null) {
+                RenkGosterimi.yaz(binding.renkBilgisi, ani.baskinRenkHex, ani.renkKategorisi);
+            }
+        });
     }
 
     // ---------- R: Oku ----------
@@ -182,7 +187,10 @@ public class AniDetayActivity extends AppCompatActivity {
         Context uygulama = getApplicationContext();
         AppExecutors.runInBackground(() -> {
             try {
-                aniDao.guncelle(ani);
+                // Renk ve konum gibi sonradan gelen alanları eski değerlerle ezme.
+                if (aniDao.notVeDuyguYaz(ani.id, ani.notMetni, ani.duyguEtiketi) != 1) {
+                    throw new IllegalStateException("Anı bulunamadı");
+                }
                 AppExecutors.runOnMain(() -> {
                     Toast.makeText(uygulama, R.string.ani_detay_guncellendi, Toast.LENGTH_SHORT).show();
                     if (!isDestroyed()) {

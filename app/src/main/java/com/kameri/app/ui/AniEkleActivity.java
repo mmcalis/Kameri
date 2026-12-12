@@ -24,6 +24,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.bumptech.glide.Glide;
 import com.google.android.material.chip.Chip;
 import com.kameri.app.R;
+import com.kameri.app.renk.RenkAnalizi;
 import com.kameri.app.data.Ani;
 import com.kameri.app.data.AppDatabase;
 import com.kameri.app.databinding.ActivityAniEkleBinding;
@@ -50,6 +51,9 @@ public class AniEkleActivity extends AppCompatActivity {
     /** Önizlemede gösterilen ve kaydedilecek fotoğraf. Seçilmediyse null. */
     @Nullable
     private Uri secilenFoto;
+    @Nullable
+    private RenkAnalizi secilenRenk;
+    private int secimNo;
 
     /** Kameraya verdiğimiz geçici dosyanın adresi (çekim bitene kadar tutulur). */
     @Nullable
@@ -132,7 +136,23 @@ public class AniEkleActivity extends AppCompatActivity {
     private void fotografiGoster(@NonNull Uri uri) {
         secilenFoto = uri;
         Glide.with(this).load(uri).centerCrop().into(binding.imgOnizleme);
-        binding.btnKaydet.setEnabled(true);
+        int buSecim = ++secimNo;
+        secilenRenk = null;
+        binding.btnKaydet.setEnabled(false);
+        binding.renkBilgisi.setVisibility(View.VISIBLE);
+        binding.renkBilgisi.setCompoundDrawablesRelative(null, null, null, null);
+        binding.renkBilgisi.setText(R.string.renk_hesaplaniyor);
+        Context uygulama = getApplicationContext();
+        AppExecutors.runInBackground(() -> {
+            RenkAnalizi renk = RenkAnalizi.oku(uygulama, uri);
+            AppExecutors.runOnMain(() -> {
+                if (buSecim != secimNo || isDestroyed() || isFinishing()) return;
+                secilenRenk = renk;
+                RenkGosterimi.yaz(binding.renkBilgisi,
+                        renk == null ? null : renk.hex, renk == null ? null : renk.kategori);
+                binding.btnKaydet.setEnabled(true);
+            });
+        });
     }
 
     /** Seçili duygu çipinin metnini döndürür; seçim yoksa null. */
@@ -166,6 +186,7 @@ public class AniEkleActivity extends AppCompatActivity {
         // Arka plan thread'ine sadece ihtiyacı olan değerleri veriyoruz
         Context uygulama = getApplicationContext();
         Uri kaynak = secilenFoto;
+        RenkAnalizi renk = secilenRenk;
         String duygu = secilenDuygu();
         String not = girilenNot();
 
@@ -176,7 +197,10 @@ public class AniEkleActivity extends AppCompatActivity {
                 ani.duyguEtiketi = duygu;
                 ani.notMetni = not;
                 ani.olusturmaTarihi = System.currentTimeMillis();
-                // Renk (Ö1), konum (T20) ve hava (Ö3) sonraki görevlerde doldurulacak
+                if (renk != null) {
+                    ani.baskinRenkHex = renk.hex;
+                    ani.renkKategorisi = renk.kategori;
+                }
 
                 AppDatabase.getInstance(uygulama).aniDao().ekle(ani);
                 FotoDosyalari.kameraGecicileriniSil(uygulama);
