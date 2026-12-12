@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="album_turleri">
+        <item>Manuel</item>
+        <item>Renk</item>
+        <item>Duygu</item>
+        <item>Şehir</item>
+        <item>Ay</item>
+    </string-array>
+    <string name="album_tur_sec">Albüm türü seç</string>
+    <string name="album_tur_dugme">Tür · %1$s ▾</string>
+    <string name="album_sec">Albüm seç</string>
+    <string name="album_sec_dugme">%1$s · %2$d anı ▾</string>
+    <string name="album_yeni">+ Albüm oluştur</string>
+    <string name="album_ad">Albüm adı</string>
+    <string name="album_duzenle">Adı değiştir</string>
+    <string name="album_uyeler">Anı ekle / çıkar</string>
+    <string name="album_sil">Albümü sil</string>
+    <string name="album_sil_uyari">“%1$s” albümü silinsin mi? Anıların galeride kalacak.</string>
+    <string name="album_iptal">Vazgeç</string>
+    <string name="album_kaydet">Kaydet</string>
+    <string name="album_ad_hata">Boş olmayan, diğerlerinden farklı bir ad gir.</string>
+    <string name="album_hata">Değişiklik kaydedilemedi. Albümü yeniden kontrol et.</string>
+    <string name="album_ilk">İlk albümünü oluştur veya Tür düğmesinden otomatik albümleri seç.</string>
+    <string name="album_ani_yok">Önce Galeri ekranından bir anı ekle.</string>
+    <string name="album_uye_yok">Anı ekle / çıkar ile bu albüme fotoğraf seç.</string>
+    <string name="album_otomatik_bos">Bu türde bilgi içeren bir anı kaydettiğinde albüm burada oluşacak.</string>
+    <string name="album_sehir_bos">Şehir bilgisi olan bir anı kaydedildiğinde burada görünecek.</string>
+    <string name="album_yardim">Tür düğmesinden gruplamayı, albüm adından görmek istediğin albümü seç.</string>
+</resources>

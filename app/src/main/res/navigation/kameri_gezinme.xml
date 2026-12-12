@@ -13,12 +13,8 @@
 
     <fragment
         android:id="@+id/albumler"
-        android:name="com.kameri.app.ui.BolumFragment"
-        android:label="@string/sekme_albumler">
-        <argument android:name="simge" android:defaultValue="@drawable/ic_albumler" app:argType="reference" />
-        <argument android:name="baslik" android:defaultValue="@string/albumler_bos_baslik" app:argType="reference" />
-        <argument android:name="aciklama" android:defaultValue="@string/albumler_bos_aciklama" app:argType="reference" />
-    </fragment>
+        android:name="com.kameri.app.ui.AlbumlerFragment"
+        android:label="@string/sekme_albumler" />
 
     <fragment
         android:id="@+id/harita"
