@@ -109,3 +109,10 @@
 - Kendi çalışmam — Ayrı dalda kodu uyguladım ve manuel albüm akışını örnek anılarla denedim.
 - Doğrulama — Oluşturma, ad değiştirme, üye ekleme ve çıkarma, yeniden açılış ve albüm silme sonucu geçti. Cihaz testleri (AlbumDaoCihazTest 2/2) ve 23 yerel test geçti.
 - Bekleyen — Otomatik grupları ve T20 ile gelen gerçek şehir bilgisini doğrulayacağım.
+
+## 13 Aralık 2026 — Muhammet Mustafa Çalış — Ö5 doğrulaması
+
+- Araç ve amaç — ChatGPT ile hazırlanan albüm deneme planını kullandım.
+- Kendi çalışmam — Renk, duygu, şehir ve ay gruplarını inceledim. Üyelik değişikliğini ve silme davranışını karşılaştırdım.
+- Sonuç — Renk geçti (5/5), duygu geçti (Yayla Huzurlu -> Mutlu -> Huzurlu), şehir T20 henüz bu dalda olmadığı için boş durumda çökmeden açıldı, ay geçti (2026-12), silme geçti (iki albüme bağlı geçici anı silinince iki üyelik de kalktı; döndürme ve açık/koyu tema geçti).
+- Bekleyen veya yaptığım düzeltme — Alihan’ın T20 konumAdi biçimiyle gerçek şehir grubu doğrulaması ve ekip dallarıyla K3 ortak sürüm kontrolü bekleniyor.
