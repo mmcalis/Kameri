@@ -91,7 +91,7 @@
 - Araç ve amaç — İlk haftanın HSV denemesini gerçek anı ekleme ve detay ekranlarına taşımak için ChatGPT kullandım.
 - Doğrudan kullandığım çıktı — Palette analizi, eşik sınıfı, renk önizlemesi, Room güncellemesi ve testler.
 - Kendi çalışmam — Değişiklikleri uyguladım. Örnekleri emülatöre aktardım, renkleri karşılaştırdım ve kaydedilen veriyi inceledim.
-- Doğrulama — [geçen sayı]/5 örnek. Yeniden açılış, eski kayıt ve not değişikliği sonucu [yaz]. Cihaz testleri [yaz]. Gerçek fotoğraf gözlemim [yaz].
+- Doğrulama — 5/5 örnek geçti (Doğa #28A040, Sıcak #E04020, Soğuk #0068C0, Pastel #F0C8D8, Monokrom #808080). Yeniden açılışta renk bilgisi korundu; eski kayıt tamamlaması (cihaz testi verileri sıfırladığı için) ve not değişikliği sonrası renk koruması bu turda ayrıca denenmedi. Cihaz testleri (RenkAnaliziCihazTest) geçti. Gerçek fotoğraf gözlemi bu turda yapılmadı, yalnızca 5 tek renk örneği doğrulandı.
 - Takip — T19’da renk ve metin filtresini birlikte deneyeceğim.
 
 ## 12 Aralık 2026 — T19 galeri renk filtresi — Muhammet Mustafa Çalış
