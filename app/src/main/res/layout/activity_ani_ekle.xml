@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- T15 + Ö2: Anı ekleme ekranı (fotoğraf, duygu, not) -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    tools:context=".ui.AniEkleActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <ImageButton
+            android:id="@+id/geri_don"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/ani_geri"
+            android:src="@drawable/ic_ani_geri" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="@string/ani_formu_baslik"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+        <!-- Seçilen / çekilen fotoğrafın önizlemesi -->
+        <ImageView
+            android:id="@+id/imgOnizleme"
+            android:layout_width="match_parent"
+            android:layout_height="300dp"
+            android:background="@drawable/onizleme_zemini"
+            android:contentDescription="@string/ani_formu_onizleme"
+            android:scaleType="centerCrop" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnKamera"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="@string/ani_formu_kamera" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGaleri"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="@string/ani_formu_galeri" />
+        </LinearLayout>
+
+        <!-- Ö2: Duygu seçimi (tek seçim). Metinler galerideki rozet renkleriyle aynı. -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/ani_formu_duygu"
+            android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/grupDuygu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMutlu"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_mutlu" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipHuzurlu"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_huzurlu" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipHeyecanli"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_heyecanli" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipNostaljik"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_nostaljik" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMelankolik"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_melankolik" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- Ö2: Not alanı -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/katmanNot"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:hint="@string/ani_formu_not"
+            app:counterEnabled="true"
+            app:counterMaxLength="500">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etNot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLength="500"
+                android:minLines="3" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Fotoğraf seçilene kadar kapalı; Java'da açılıyor -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnKaydet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:enabled="false"
+            android:text="@string/ani_formu_kaydet" />
+    </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

@@ -6,12 +6,8 @@
 
     <fragment
         android:id="@+id/galeri"
-        android:name="com.kameri.app.ui.BolumFragment"
+        android:name="com.kameri.app.ui.GaleriFragment"
         android:label="@string/sekme_galeri">
-        <argument android:name="simge" android:defaultValue="@drawable/ic_galeri" app:argType="reference" />
-        <argument android:name="baslik" android:defaultValue="@string/galeri_bos_baslik" app:argType="reference" />
-        <argument android:name="aciklama" android:defaultValue="@string/galeri_bos_aciklama" app:argType="reference" />
-        <argument android:name="aniEklenebilir" android:defaultValue="true" app:argType="boolean" />
         <action android:id="@+id/galeriden_ani_ekle" app:destination="@id/ani_ekle_ekrani" />
     </fragment>
 
@@ -38,14 +34,10 @@
         android:name="com.kameri.app.ui.AkisFragment"
         android:label="@string/sekme_akis" />
 
-    <fragment
+    <activity
         android:id="@+id/ani_ekle_ekrani"
-        android:name="com.kameri.app.ui.BolumFragment"
-        android:label="@string/ani_ekle">
-        <argument android:name="simge" android:defaultValue="@drawable/ic_ekle" app:argType="reference" />
-        <argument android:name="baslik" android:defaultValue="@string/ani_ekle_baslik" app:argType="reference" />
-        <argument android:name="aciklama" android:defaultValue="@string/ani_ekle_aciklama" app:argType="reference" />
-    </fragment>
+        android:name="com.kameri.app.ui.AniEkleActivity"
+        android:label="@string/ani_ekle" />
 
     <fragment
         android:id="@+id/giris_profil_ekrani"

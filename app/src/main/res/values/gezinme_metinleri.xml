@@ -5,6 +5,8 @@
     <string name="sekme_harita">Harita</string>
     <string name="sekme_akis">Akış</string>
     <string name="ani_ekle">Anı ekle</string>
+    <string name="galeri_temizlik">Temizlik</string>
+    <string name="ani_fotografi">Anı fotoğrafı</string>
     <string name="galeri_bos_baslik">İlk anını ekle</string>
     <string name="galeri_bos_aciklama">Fotoğrafların ve onlara yazdığın notlar burada görünecek.</string>
     <string name="albumler_bos_baslik">Henüz albüm yok</string>
