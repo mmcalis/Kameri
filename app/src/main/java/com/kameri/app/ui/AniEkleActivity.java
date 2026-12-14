@@ -36,10 +36,11 @@ import com.kameri.app.data.AppDatabase;
 import com.kameri.app.databinding.ActivityAniEkleBinding;
 import com.kameri.app.util.AppExecutors;
 import com.kameri.app.util.FotoDosyalari;
+import com.kameri.app.util.HavaServisi;
 import com.kameri.app.util.SehirBulucu;
 
 /**
- * T15 + Ö2 + T16 (ekleme) + T20 (konum) - Anı ekleme ekranı (Baran Alihan Değer).
+ * T15 + Ö2 + T16 (ekleme) + T20 (konum) + Ö3 (hava) - Anı ekleme ekranı (Baran Alihan Değer).
  *
  * Akış: fotoğraf çek / galeriden seç → önizle → duygu ve not gir → Kaydet.
  * Kaydet'te fotoğraf uygulama klasörüne kopyalanır ve Room'a yeni bir Ani yazılır.
@@ -56,6 +57,7 @@ public class AniEkleActivity extends AppCompatActivity {
     private static final String ANAHTAR_BOYLAM = "boylam";
     private static final String ANAHTAR_KONUM_ADI = "konum_adi";
     private static final String ANAHTAR_KONUM_YAZISI = "konum_yazisi";
+    private static final String ANAHTAR_HAVA = "hava";
 
     // XML'deki tüm elemanlara bu nesne üzerinden ulaşıyoruz (binding.btnKamera gibi)
     private ActivityAniEkleBinding binding;
@@ -75,6 +77,10 @@ public class AniEkleActivity extends AppCompatActivity {
     private Double boylam;
     @Nullable
     private String konumAdi;
+
+    /** Ö3: kayıt anındaki hava ("12°C · Parçalı Bulutlu"). Konum yoksa null. */
+    @Nullable
+    private String hava;
 
     /** Ekran kapanırsa süren konum isteğini iptal etmek için. */
     @Nullable
@@ -142,6 +148,7 @@ public class AniEkleActivity extends AppCompatActivity {
             }
             konumAdi = savedInstanceState.getString(ANAHTAR_KONUM_ADI);
             binding.txtKonum.setText(savedInstanceState.getCharSequence(ANAHTAR_KONUM_YAZISI));
+            havayiGoster(savedInstanceState.getString(ANAHTAR_HAVA));
         } else if (konumIzniVar()) {
             konumuAl();
         } else {
@@ -168,6 +175,7 @@ public class AniEkleActivity extends AppCompatActivity {
             }
             outState.putString(ANAHTAR_KONUM_ADI, konumAdi);
             outState.putCharSequence(ANAHTAR_KONUM_YAZISI, binding.txtKonum.getText());
+            outState.putString(ANAHTAR_HAVA, hava);
         }
     }
 
@@ -211,7 +219,7 @@ public class AniEkleActivity extends AppCompatActivity {
                 });
     }
 
-    /** Konumu saklar ve şehir adını arka planda bulup ekrana yazar. */
+    /** Konumu saklar; şehir adını ve anlık havayı arka planda bulup ekrana yazar. */
     private void konumGeldi(@Nullable Location konum) {
         if (konum == null) {
             binding.txtKonum.setText(R.string.konum_bulunamadi);
@@ -225,6 +233,7 @@ public class AniEkleActivity extends AppCompatActivity {
         Context uygulama = getApplicationContext();
         AppExecutors.runInBackground(() -> {
             String yerAdi = SehirBulucu.yerAdiBul(uygulama, bulunanEnlem, bulunanBoylam);
+            String bulunanHava = HavaServisi.anlikHava(bulunanEnlem, bulunanBoylam);
             AppExecutors.runOnMain(() -> {
                 if (isDestroyed()) {
                     return;
@@ -235,8 +244,16 @@ public class AniEkleActivity extends AppCompatActivity {
                 } else {
                     binding.txtKonum.setText(R.string.konum_sehir_yok);
                 }
+                havayiGoster(bulunanHava);
             });
         });
+    }
+
+    /** Ö3: havayı saklar; bulunduysa konumun altında gösterir. */
+    private void havayiGoster(@Nullable String bulunanHava) {
+        hava = bulunanHava;
+        binding.txtHava.setVisibility(bulunanHava != null ? View.VISIBLE : View.GONE);
+        binding.txtHava.setText(bulunanHava);
     }
 
     private void galeriAc() {
@@ -298,6 +315,7 @@ public class AniEkleActivity extends AppCompatActivity {
         Double kayitEnlem = enlem;
         Double kayitBoylam = boylam;
         String kayitKonumAdi = konumAdi;
+        String kayitHava = hava;
 
         AppExecutors.runInBackground(() -> {
             try {
@@ -309,7 +327,8 @@ public class AniEkleActivity extends AppCompatActivity {
                 ani.enlem = kayitEnlem;
                 ani.boylam = kayitBoylam;
                 ani.konumAdi = kayitKonumAdi;
-                // Renk (Ö1) ve hava (Ö3) sonraki görevlerde doldurulacak
+                ani.cekildigiHava = kayitHava;
+                // Renk (Ö1) Mustafa'nın görevinde doldurulacak
 
                 AppDatabase.getInstance(uygulama).aniDao().ekle(ani);
                 FotoDosyalari.kameraGecicileriniSil(uygulama);
