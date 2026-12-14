@@ -35,12 +35,8 @@
 
     <fragment
         android:id="@+id/akis"
-        android:name="com.kameri.app.ui.BolumFragment"
-        android:label="@string/sekme_akis">
-        <argument android:name="simge" android:defaultValue="@drawable/ic_akis" app:argType="reference" />
-        <argument android:name="baslik" android:defaultValue="@string/akis_bos_baslik" app:argType="reference" />
-        <argument android:name="aciklama" android:defaultValue="@string/akis_bos_aciklama" app:argType="reference" />
-    </fragment>
+        android:name="com.kameri.app.ui.AkisFragment"
+        android:label="@string/sekme_akis" />
 
     <fragment
         android:id="@+id/ani_ekle_ekrani"
@@ -50,4 +46,9 @@
         <argument android:name="baslik" android:defaultValue="@string/ani_ekle_baslik" app:argType="reference" />
         <argument android:name="aciklama" android:defaultValue="@string/ani_ekle_aciklama" app:argType="reference" />
     </fragment>
+
+    <fragment
+        android:id="@+id/giris_profil_ekrani"
+        android:name="com.kameri.app.ui.GirisProfilFragment"
+        android:label="Giriş / Profil" />
 </navigation>
