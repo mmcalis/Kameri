@@ -6,12 +6,8 @@
 
     <fragment
         android:id="@+id/galeri"
-        android:name="com.kameri.app.ui.BolumFragment"
+        android:name="com.kameri.app.ui.GaleriFragment"
         android:label="@string/sekme_galeri">
-        <argument android:name="simge" android:defaultValue="@drawable/ic_galeri" app:argType="reference" />
-        <argument android:name="baslik" android:defaultValue="@string/galeri_bos_baslik" app:argType="reference" />
-        <argument android:name="aciklama" android:defaultValue="@string/galeri_bos_aciklama" app:argType="reference" />
-        <argument android:name="aniEklenebilir" android:defaultValue="true" app:argType="boolean" />
         <action android:id="@+id/galeriden_ani_ekle" app:destination="@id/ani_ekle_ekrani" />
     </fragment>
 
