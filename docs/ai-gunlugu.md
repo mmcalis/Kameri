@@ -106,3 +106,11 @@
 - Doğrudan kullandığım çıktı — `HavaServisi` yardımcı sınıfı (koordinattan anlık sıcaklık ve hava kodu, Türkçe açıklama), anı ekleme ekranındaki hava satırı, detay ekranındaki "O gün vs. bugün" kartı, `ic_hava` simgesi ve `hava_metinleri.xml`.
 - Kendi yaptığım işlemler ve değişiklikler — Kenan'ın `HavaDurumuServisi` sınıfını inceledim; o şehir adıyla çalıştığı için T20'de kaydettiğimiz enlem/boylamı kullanan ayrı bir servis tercih ettim ve hava açıklamalarını onunkiyle aynı tuttum. API anahtarı gerektirmediği için repoya gizli bilgi girmedi.
 - Doğrulama — `assembleDebug` hatasız derlendi; emülatörde konum Kadıköy'e ayarlandı, formda "7°C · Parçalı Bulutlu" göründü, anı kaydedildi ve detay ekranındaki kartta "O gün" ve "Bugün" değerleri doğru geldi.
+
+
+## 15 Aralık 2026 — Baran Alihan Değer (T21 Anıyı akışa paylaşma)
+
+- Araç ve amaç — Claude ile anı detay ekranından anıyı Firestore'daki akışa (`posts`) paylaşma özelliğinin yazılması.
+- Doğrudan kullandığım çıktı — `AniPaylasici` yardımcı sınıfı (fotoğrafı 720 px'e küçültüp Base64'e çevirme, baskın renk, akış belgesi), detay ekranındaki "Akışa paylaş" butonu, onay penceresi, `ic_paylas` simgesi ve `paylasim_metinleri.xml`.
+- Kendi yaptığım işlemler ve değişiklikler — Alan adları Kenan'ın akış ekranının okuduğu alanlarla (`yazarUid`, `yazarAd`, `fotoBase64`, `baskinRenkHex`, `notMetni`, `konumAdi`, `begeniSayisi`, `tarih`) aynı tutuldu; Storage ücretli olduğu için fotoğraf Firestore'a Base64 olarak yazılıyor; giriş yapılmadan paylaşım engellendi.
+- Doğrulama — `assembleDebug` hatasız derlendi; emülatörde detay ekranında buton göründü ve giriş yapılmadan basınca uyarı verdiği kontrol edildi. Gerçek Firestore gönderimi, giriş ekranı (Kenan) birleşince giriş yapılmış hesapla denenecek.

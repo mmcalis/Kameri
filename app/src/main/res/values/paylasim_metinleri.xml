@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- T21: Anıyı akışa paylaşma metinleri (Baran Alihan Değer) -->
+<resources>
+    <string name="paylasim_buton">Akışa paylaş</string>
+    <string name="paylasim_gonderiliyor">Paylaşılıyor…</string>
+    <string name="paylasim_basarili">Anı akışta paylaşıldı</string>
+    <string name="paylasim_hata">Paylaşılamadı, internet bağlantını kontrol et</string>
+    <string name="paylasim_giris_gerekli">Paylaşmak için önce Akış sekmesinden giriş yap</string>
+    <string name="paylasim_onay_baslik">Anı akışta paylaşılsın mı?</string>
+    <string name="paylasim_onay_mesaj">Fotoğraf, not ve konum adı diğer kullanıcılara görünecek.</string>
+    <string name="paylasim_onay">Paylaş</string>
+</resources>
