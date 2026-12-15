@@ -32,7 +32,6 @@
             android:layout_height="48dp"
             android:layout_marginTop="12dp"
             android:hint="Şehir seçin (örn. Erzurum, Balıkesir)"
-            android:text="Erzurum"
             android:completionThreshold="1"
             android:inputType="textCapWords"
             android:singleLine="true" />
@@ -42,7 +41,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Güncel Havayı Çek ve Bugünkü Hâlini Üret"
+            android:text="@string/t24_canli"
+            android:enabled="false" />
+
+        <Button
+            android:id="@+id/btnYerel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/t24_yerel"
             android:enabled="false" />
 
         <TextView
@@ -51,10 +58,11 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:gravity="center"
-            android:text="Anlık hava durumu bekleniyor..."
+            android:text="@string/t24_basla"
+            android:accessibilityLiveRegion="polite"
             android:textSize="14sp"
             android:textStyle="bold"
-            android:textColor="#1565C0" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <!-- Before / After Karşılaştırma Alanı -->
         <FrameLayout
@@ -96,7 +104,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Sonra (Bugün)"
+                android:text="@string/t24_sonra"
                 android:textSize="12sp"
                 android:textColor="#666666" />
         </LinearLayout>
@@ -116,7 +124,7 @@
             android:layout_marginTop="16dp"
             android:padding="12dp"
             android:background="#F5F5F5"
-            android:text="Oluşturulan AI Prompt burada görünecek."
+            android:text="@string/t24_ipucu"
             android:textSize="13sp"
             android:textColor="#333333" />
 

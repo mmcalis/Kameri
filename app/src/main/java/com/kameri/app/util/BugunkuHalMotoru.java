@@ -187,6 +187,25 @@ public class BugunkuHalMotoru {
     }
 
     public static Bitmap yerelEfektUygula(Bitmap orijinal, String kategori, boolean geceMi, boolean karYagiyor, String havaAciklama, String sehirAdi) {
+        return isle(orijinal, kategori, geceMi, karYagiyor, havaAciklama, sehirAdi, true);
+    }
+
+    public enum Ornek { YAGMUR, KAR, BULUT, GECE }
+
+    // Elle seçilen önizleme, cihazın saatinden ve hava servisinden bağımsızdır.
+    public static Bitmap ornekUygula(Bitmap fotograf, Ornek secim) {
+        switch (secim) {
+            case YAGMUR: return isle(fotograf, "Yağmurlu", false, false, "Yağmurlu", "", false);
+            case KAR: return isle(fotograf, "Karlı", false, true, "Karlı", "", false);
+            case BULUT: return isle(fotograf, "Bulutlu", false, false, "Çok bulutlu", "", false);
+            case GECE: return isle(fotograf, "Gece", true, false, "", "", false);
+            default: throw new IllegalArgumentException();
+        }
+    }
+
+    private static Bitmap isle(Bitmap orijinal, String kategori, boolean geceMi,
+                               boolean karYagiyor, String havaAciklama, String sehirAdi,
+                               boolean sehirSaatiniKullan) {
         if (orijinal == null) return null;
 
         int genislik = orijinal.getWidth();
@@ -196,7 +215,8 @@ public class BugunkuHalMotoru {
         Calendar cal = Calendar.getInstance();
         int saat = cal.get(Calendar.HOUR_OF_DAY);
 
-        SehirVakit vakit = sehirVaktiHesapla(sehirAdi);
+        SehirVakit vakit = sehirSaatiniKullan ? sehirVaktiHesapla(sehirAdi)
+                : new SehirVakit(false, false, "");
         boolean gercekGece = geceMi || kat.contains("Gece") || vakit.geceMi;
         boolean gunBatimiMi = !gercekGece && vakit.gunBatimiMi;
 
