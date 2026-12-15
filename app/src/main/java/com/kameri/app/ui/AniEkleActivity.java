@@ -121,8 +121,9 @@ public class AniEkleActivity extends AppCompatActivity {
 
         binding = ActivityAniEkleBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        binding.geriDon.setOnClickListener(v -> finish());
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.ime());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);

@@ -2,21 +2,21 @@ package com.kameri.app;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Toast;
+import android.view.MenuItem;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import com.kameri.app.databinding.ActivityMainBinding;
-import com.kameri.app.data.Ani;
-import com.kameri.app.data.AppDatabase;
-import com.kameri.app.ui.AniDetayActivity;
-import com.kameri.app.ui.AniEkleActivity;
-import com.kameri.app.util.AppExecutors;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
+import androidx.navigation.ui.AppBarConfiguration;
+import androidx.navigation.ui.NavigationUI;
 
-import java.util.List;
+import com.kameri.app.databinding.ActivityMainBinding;
+import com.kameri.app.ui.TemizlikActivity;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -26,31 +26,36 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
+            Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            return insets.inset(safe.left, safe.top, safe.right, safe.bottom);
         });
 
-        // GEÇİCİ (T15): T12 sekmeleri gelince "Ekle" sekmesine taşınacak
-        binding.btnGeciciAniEkle.setOnClickListener(v ->
-                startActivity(new Intent(this, AniEkleActivity.class)));
+        NavHostFragment host = (NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.gezinme_alani);
+        if (host == null) {
+            throw new IllegalStateException("Ana ekranın gezinme alanı eksik.");
+        }
+        NavController controller = host.getNavController();
+        AppBarConfiguration anaSekmeler = new AppBarConfiguration.Builder(
+                R.id.galeri, R.id.albumler, R.id.harita, R.id.akis).build();
+        NavigationUI.setupWithNavController(binding.ustCubuk, controller, anaSekmeler);
+        NavigationUI.setupWithNavController(binding.altMenu, controller);
 
-        // GEÇİCİ (T16): Mustafa'nın galerisi (T13) gelince oradaki karta tıklayınca
-        // AniDetayActivity.ac(context, ani.id) çağrılacak ve bu buton silinecek
-        binding.btnGeciciSonAni.setOnClickListener(v -> sonAniyiAc());
-    }
+        MenuItem temizlik = binding.ustCubuk.getMenu().add(R.string.galeri_temizlik);
+        temizlik.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        temizlik.setOnMenuItemClickListener(item -> {
+            startActivity(new Intent(this, TemizlikActivity.class));
+            return true;
+        });
 
-    private void sonAniyiAc() {
-        AppExecutors.runInBackground(() -> {
-            List<Ani> anilar = AppDatabase.getInstance(this).aniDao().tumunuGetir();
-            AppExecutors.runOnMain(() -> {
-                if (anilar.isEmpty()) {
-                    Toast.makeText(this, R.string.ani_detay_hic_ani_yok, Toast.LENGTH_SHORT).show();
-                } else {
-                    AniDetayActivity.ac(this, anilar.get(0).id); // liste yeniden eskiye sıralı
-                }
-            });
+        controller.addOnDestinationChangedListener((nav, hedef, args) -> {
+            boolean anaSekme = binding.altMenu.getMenu().findItem(hedef.getId()) != null;
+            binding.altMenu.setVisibility(anaSekme ? View.VISIBLE : View.GONE);
+            temizlik.setVisible(hedef.getId() == R.id.galeri);
         });
     }
 }

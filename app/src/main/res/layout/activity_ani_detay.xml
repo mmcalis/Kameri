@@ -15,6 +15,14 @@
         android:orientation="vertical"
         android:padding="24dp">
 
+        <ImageButton
+            android:id="@+id/geri_don"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/ani_geri"
+            android:src="@drawable/ic_ani_geri" />
+
         <ImageView
             android:id="@+id/imgFoto"
             android:layout_width="match_parent"

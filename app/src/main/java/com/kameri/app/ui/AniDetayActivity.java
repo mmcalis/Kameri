@@ -68,8 +68,9 @@ public class AniDetayActivity extends AppCompatActivity {
 
         binding = ActivityAniDetayBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        binding.geriDon.setOnClickListener(v -> finish());
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
             Insets bosluk = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.ime());
             v.setPadding(bosluk.left, bosluk.top, bosluk.right, bosluk.bottom);
