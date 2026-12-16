@@ -1,12 +1,18 @@
 package com.kameri.app;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -15,10 +21,15 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
+import com.kameri.app.bildirim.HaftalikTemizlikBildirimi;
 import com.kameri.app.databinding.ActivityMainBinding;
 import com.kameri.app.ui.TemizlikActivity;
 
 public class MainActivity extends AppCompatActivity {
+
+    // T26: Android 13+ bildirim izni. Reddedilirse uygulama normal çalışır, sadece hatırlatıcı gelmez.
+    private final ActivityResultLauncher<String> bildirimIzni =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), verildi -> { });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,6 +37,14 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        // T26: haftalık temizlik hatırlatıcısını kur (zaten kuruluysa dokunmaz)
+        HaftalikTemizlikBildirimi.planla(this);
+        if (savedInstanceState == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            bildirimIzni.launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
