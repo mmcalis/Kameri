@@ -116,3 +116,12 @@
 - Kendi çalışmam — Renk, duygu, şehir ve ay gruplarını inceledim. Üyelik değişikliğini ve silme davranışını karşılaştırdım.
 - Sonuç — Renk geçti (5/5), duygu geçti (Yayla Huzurlu -> Mutlu -> Huzurlu), şehir T20 henüz bu dalda olmadığı için boş durumda çökmeden açıldı, ay geçti (2026-12), silme geçti (iki albüme bağlı geçici anı silinince iki üyelik de kalktı; döndürme ve açık/koyu tema geçti).
 - Bekleyen veya yaptığım düzeltme — Alihan’ın T20 konumAdi biçimiyle gerçek şehir grubu doğrulaması ve ekip dallarıyla K3 ortak sürüm kontrolü bekleniyor.
+
+## 16 Aralık 2026 — Muhammet Mustafa Çalış — SCRUM-34 ve Ö1 doğrulaması
+
+- Araç ve amaç — ChatGPT ile şehir gruplamasını T20 konum biçimiyle uyumlu hâle getirmek ve renk analizinin kalan kontrollerini tamamlamak.
+- Doğrudan kullandığım çıktı — KonumEtiketi sınıfı, albüm gruplaması değişikliği ve üç yeni birim testi.
+- Kendi çalışmam — Yamayı albüm dalına uyguladım. Eski ve yeni konum biçimlerini, aynı ilin farklı ilçelerini ve boş konum davranışını kontrol ettim.
+- Doğrulama — AlbumGruplariTest 7/7 başarılı. Gradle derlemesi ve birim testleri geçti.
+- Ö1 kontrolü — Gerçek fotoğrafta not ve duygu güncellendiğinde renk kategorisi ve HEX değeri korundu. Eski K2 kaydının renk bilgisi yeni sürümde tamamlandı. Okunamayan görsel kontrolü geçti.
+- Bekleyen — T20 ile gerçek konum kaydı ve ortak sürümde şehir gruplaması doğrulaması.

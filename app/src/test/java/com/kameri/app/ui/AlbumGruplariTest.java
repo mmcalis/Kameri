@@ -32,6 +32,29 @@ public class AlbumGruplariTest {
         assertEquals(liste, sonuc.get("Erzurum"));
     }
 
+    @Test public void ayniIlinIkiIlcesiTekAlbumOlur() {
+        a.konumAdi = "Kadıköy, İstanbul";
+        b.konumAdi = " Üsküdar,  İstanbul ";
+        Map<String, List<Ani>> sonuc = grupla(liste, SEHIR);
+        assertEquals(1, sonuc.size());
+        assertEquals(liste, sonuc.get("İstanbul"));
+        assertEquals("Kadıköy, İstanbul", a.konumAdi);
+    }
+
+    @Test public void yeniVeEskiBicimAyniIldeBirlesir() {
+        a.konumAdi = "Erzurum / Palandöken";
+        b.konumAdi = "Yakutiye, Erzurum";
+        assertEquals(liste, grupla(liste, SEHIR).get("Erzurum"));
+    }
+
+    @Test public void sehirBoskenEtiketUydurmaz() {
+        assertNull(KonumEtiketi.sehir(null));
+        assertNull(KonumEtiketi.sehir("  "));
+        assertNull(KonumEtiketi.sehir("Kadıköy,  "));
+        assertNull(KonumEtiketi.sehir("/ İlçe"));
+        assertEquals("İzmir", KonumEtiketi.sehir(" İzmir "));
+    }
+
     @Test public void ayYillariAyirirVeYeniyiOneAlir() {
         a.olusturmaTarihi = new GregorianCalendar(2025, Calendar.DECEMBER, 15).getTimeInMillis();
         b.olusturmaTarihi = new GregorianCalendar(2026, Calendar.DECEMBER, 15).getTimeInMillis();

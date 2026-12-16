@@ -29,8 +29,7 @@ final class AlbumGruplari {
                 case RENK: etiket = ani.renkKategorisi; break;
                 case DUYGU: etiket = ani.duyguEtiketi; break;
                 case SEHIR:
-                    // T20 ile paylaşılan biçim önerisi: il veya il / semt.
-                    etiket = ani.konumAdi == null ? null : ani.konumAdi.split("/", -1)[0];
+                    etiket = KonumEtiketi.sehir(ani.konumAdi);
                     break;
                 case AY:
                     etiket = ani.olusturmaTarihi > 0
