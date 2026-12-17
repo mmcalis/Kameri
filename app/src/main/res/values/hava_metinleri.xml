@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ö3: "O gün vs. bugün" hava kartı metinleri (Baran Alihan Değer) -->
+<resources>
+    <string name="hava_karti_baslik">O gün vs. bugün</string>
+    <string name="hava_o_gun">O gün</string>
+    <string name="hava_bugun">Bugün</string>
+    <string name="hava_bekleniyor">Yükleniyor…</string>
+    <string name="hava_kayit_yok">Kayıt yok</string>
+    <string name="hava_alinamadi">Alınamadı</string>
+</resources>
