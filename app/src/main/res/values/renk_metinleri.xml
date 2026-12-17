@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="renk_hesaplaniyor">Baskın renk belirleniyor…</string>
+    <string name="renk_yok">Renk bilgisi yok</string>
+    <string name="renk_bilgisi">%1$s · %2$s</string>
+</resources>
