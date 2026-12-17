@@ -101,3 +101,12 @@
 - Kendi çalışmam — Yamayı uyguladım, beş örnekle beklenen ve gerçek sonuçları karşılaştırdım.
 - Doğrulama — kis aramasıyla iki kış örneğini gördüm. Soğuk seçilince Kış gölü kaldı. Huzurlu ve Doğa ile yeşil kayıt geldi. Boş sonuç, döndürme ve iki tema sonucu geçti.
 - Takip — Ö5 albümleri ve ortak sürüm denemesi.
+
+## 17 Aralık 2026 — Muhammet Mustafa Çalış — T25 arayüz durumları
+
+- Araç ve amaç — Galeride yükleme, boş sonuç, görsel hatası ve çevrimdışı durumlarını ayırmak için ChatGPT kullandım.
+- Yararlanılan çıktı — İlk Room sonucunu bekleme, filtre temizleme, Glide ile görseli tekrar yükleme ve ağ uyarısı.
+- Uygulama ve gözlem — Ek gözlem kaydedilmedi.
+- Cihaz — pixel 5
+- Kontroller — Boş galeri — geçti • Arama ve filtre — geçti • Yükleme — geçti • Görseli yeniden deneme — geçti • Ağ kesintisi ve geri dönüş — geçti • Açık ve koyu tema — geçti.
+- Sonraki adım — Ekip incelemesi ve ortak sürüm kontrolü bekleniyor.
