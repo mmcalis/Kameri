@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- T26: Haftalık temizlik bildirimi metinleri (Baran Alihan Değer) -->
+<resources>
+    <string name="bildirim_kanal_adi">Haftalık temizlik hatırlatıcısı</string>
+    <string name="bildirim_kanal_aciklama">Haftada bir galerindeki gereksiz fotoğrafları hatırlatır</string>
+    <string name="bildirim_baslik">Haftalık galeri temizliği</string>
+    <string name="bildirim_tarama_zamani">Galerini taramanın zamanı geldi. Bulanık ve gereksiz fotoğrafları birlikte bulalım.</string>
+    <plurals name="bildirim_bekleyen_oneri">
+        <item quantity="one">Silmek isteyebileceğin %d fotoğraf seni bekliyor.</item>
+        <item quantity="other">Silmek isteyebileceğin %d fotoğraf seni bekliyor.</item>
+    </plurals>
+</resources>
