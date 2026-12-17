@@ -221,14 +221,16 @@ public class TemizlikActivity extends AppCompatActivity {
         executor.execute(() -> {
             List<TemizlikOnerisi> bekleyenler = dao.bekleyenOnerileriGetir();
             List<TemizlikOnerisi> gecerliOneriler = new ArrayList<>();
+            boolean izinVar = galeriIzniVarMi();
 
             if (bekleyenler != null) {
                 for (TemizlikOnerisi oneri : bekleyenler) {
-                    if (oneri.medyaUri != null && !oneri.medyaUri.trim().isEmpty()
-                            && GaleriTemizlikAnalizoru.uriOkunabilirMi(getContentResolver(), Uri.parse(oneri.medyaUri))) {
+                    if (oneri.medyaUri == null || oneri.medyaUri.trim().isEmpty()) {
+                        continue;
+                    }
+                    // İzin kaldırıldıysa veya geçici erişim sorunu varsa kaydı "silindi" işaretlemeden koru
+                    if (!izinVar || GaleriTemizlikAnalizoru.uriOkunabilirMi(getContentResolver(), Uri.parse(oneri.medyaUri))) {
                         gecerliOneriler.add(oneri);
-                    } else {
-                        dao.durumGuncelle(oneri.id, "silindi");
                     }
                 }
             }

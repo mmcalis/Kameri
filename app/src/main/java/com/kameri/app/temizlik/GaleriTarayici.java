@@ -156,12 +156,11 @@ public class GaleriTarayici {
         }
         for (TemizlikOnerisi oneri : bekleyenler) {
             if (oneri.medyaUri == null || oneri.medyaUri.trim().isEmpty()) {
-                dao.durumGuncelle(oneri.id, "silindi");
                 continue;
             }
             Uri uri = Uri.parse(oneri.medyaUri);
+            // İzin kaldırıldıysa veya geçici erişim hatası varsa kaydı "silindi" işaretlemeden atla
             if (!GaleriTemizlikAnalizoru.uriOkunabilirMi(resolver, uri)) {
-                dao.durumGuncelle(oneri.id, "silindi");
                 continue;
             }
 
