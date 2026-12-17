@@ -3,6 +3,16 @@
 ## 26 Kasım 2026 — Muhammet Mustafa Çalış
 
 - Araç ve amaç — ChatGPT ile Java/XML proje iskeletini hazırlama.
+
+## 28 Kasım 2026 — T07 Ekran Taslakları ve Prototip Geçişleri
+
+- **Kullanılan AI / tasarım önerisi:** Dokuz ekranı ilk aşamada sade gri kutularla (kaba taslak) çizmek; `Silme Onayı` ve `Paylaşım Onayı` pencerelerini telefon ekranı dışına ayrı birer `Frame` olarak çıkarıp `Open overlay` / `Close overlay` ile bağlamak; oturumu kapalı kullanıcı için `Paylaş → Giriş / Profil → Paylaşım Onayı` yolunu çizip diğer oturum senaryolarını akış belgesinde not olarak belirtmek.
+- **Kendi verdiğim yerleşim ve tasarım kararı:** Alt ekranlarda başlık kutusunu sağ üst köşeye konumlandırmak; alt menü düğmelerini ve harita konum işaretlerini pembe, onay kutusu düğmelerini mor renkle ayırarak tıklanabilir alanları belirginleştirmek; `Albümler` ekranında `Albüm sil` etiketini ve dört otomatik albüm kutusunun (`Renk`, `Duygu`, `Şehir`, `Ay`) yerleşimini çerçeveye sığacak şekilde düzenlemek.
+- **Figma `Present` ile denenen geçişler:**
+  - `Ana Galeri (+) → Kamera ve Anı Ekle (Kaydet) → Anı Detayı (Bugünkü hâlini gör) → AI Zaman Karşılaştırma → ←`
+  - `Ana Galeri (Huzurlu)`, `Harita (Palandöken Anısı)` ve `Albümler (Örnek fotoğraf)` üzerinden `Anı Detayı`'na geçiş ve `←` (`Back`) ile geri dönüş
+  - `Temizlik Önerileri → Seçilenleri sil` (`On tap` / `Open overlay`) → `Silme Onayı → İptal` (`Close overlay`)
+  - `Anı Detayı → Paylaş → Giriş / Profil → Giriş Yap → Paylaşım Onayı → Akışta Paylaş → Sosyal Akış` ve 4 ana ekran arası alt menü geçişleri
 - Doğrudan kullandığım çıktı — [Aynen kullandığın kod veya önerileri yaz.]
 - Kendi yaptığım işlemler ve değişiklikler — [Gerçekte uyguladığın adımları yaz.]
 - Doğrulama — [Kullandığın cihaz veya emülatör, derleme sonucu ve ekranda gördüğün yazı.]
@@ -14,6 +24,14 @@
 - Doğrudan kullandığım çıktı - `docs/ai-api-karsilastirma.md` dosyasındaki karşılaştırma tablosu taslağı ve GitHub Desktop adımları.
 - Kendi yaptığım işlemler ve değişiklikler - Depoyu klonlayıp kendi `feature/` dalımı açtım, mevcut günlük formatına uygun kaydımı ekledim ve API kriterlerini Kameri'nin Ö4 gereksinimlerine göre kontrol ettim.
 - Doğrulama - VS Code'da Markdown dosyalarının düzgün görüntülendiği ve GitHub Desktop üzerinden PR oluşturulduğu doğrulandı.
+
+## 29 Kasım 2026 — Muhammet Mustafa Çalış — HSV renk denemesi ve K1
+
+- Araç ve amaç — ChatGPT’den renk testini çalıştırma, Logcat çıktısını yorumlama ve ölçümleri tabloya aktarma konusunda yardım aldım.
+- Doğrudan kullandığım çıktı — RenkEsigiDenemesiTest sınıfını, HSV ölçüm tablosunu ve sonuçları açıklamak için hazırlanan metin taslağını kullandım.
+- Kendi yaptığım çalışma — Altı fotoğraf seçtim ve testi Android emülatöründe çalıştırdım. Her fotoğrafın dosya adını, baskın rengini, HSV değerlerini ve çıkan kategoriyi docs/hsv-denemesi.md dosyasına kaydettim.
+- Doğrulama — Altı fotoğrafın her biri için bir ölçüm satırı aldım. Açık mavi dekor fotoğrafında (images (1).jpg) baskın renk #E8F0F8, doygunluk 0.065 çıktı. Bu değer 0.12 eşiğinin altında kaldığı için test fotoğrafı Monokrom olarak sınıflandırdı. Bu ilk denemede başlangıç eşiklerini korudum.
+- K1 durumu — Kendi renk denememi tamamladım. Teknoloji, roller, kapsam ve veri modeli için ekip teyidi bekleniyor.
 
 ## 29 Kasım 2026 — Baran Alihan Değer
 
@@ -92,9 +110,63 @@
 - Doğrulama — Galeriden kayıt, not ve duygu araması, detay, güncelleme, silmeden vazgeçme, onaylı silme, yeniden açılış, Room tablosu ve dosya temizliği geçti. Kamera sonucunu #19’da belirttim.
 - Takip — Birleşik sürümün ekip incelemesi ve ana dala alınması.
 
+## 11 Aralık 2026 — Ö1 renk analizi — Muhammet Mustafa Çalış
+
+- Araç ve amaç — İlk haftanın HSV denemesini gerçek anı ekleme ve detay ekranlarına taşımak için ChatGPT kullandım.
+- Doğrudan kullandığım çıktı — Palette analizi, eşik sınıfı, renk önizlemesi, Room güncellemesi ve testler.
+- Kendi çalışmam — Değişiklikleri uyguladım. Örnekleri emülatöre aktardım, renkleri karşılaştırdım ve kaydedilen veriyi inceledim.
+- Doğrulama — [geçen sayı]/5 örnek. Yeniden açılış, eski kayıt ve not değişikliği sonucu [yaz]. Cihaz testleri [yaz]. Gerçek fotoğraf gözlemim [yaz].
+- Takip — T19’da renk ve metin filtresini birlikte deneyeceğim.
+
+## 12 Aralık 2026 — T19 galeri renk filtresi — Muhammet Mustafa Çalış
+
+- Araç ve amaç — Renk filtresini not ve duygu aramasıyla birleştirmek için ChatGPT kullandım.
+- Doğrudan kullandığım çıktı — XML renk seçenekleri, galeri bağlantısı, birlikte filtreleme ve dört yeni birim testi.
+- Kendi çalışmam — Yamayı uyguladım, beş örnekle beklenen ve gerçek sonuçları karşılaştırdım.
+- Doğrulama — kis aramasıyla iki kış örneğini gördüm. Soğuk seçilince Kış gölü kaldı. Huzurlu ve Doğa ile yeşil kayıt geldi. Boş sonuç, döndürme ve iki tema sonucu geçti.
+- Takip — Ö5 albümleri ve ortak sürüm denemesi.
+
+## 14 Aralık 2026 — Baran Alihan Değer (T20 GPS konum ve şehir adı)
+
+- Araç ve amaç — Claude ile anı ekleme ekranına konum izni, güncel konum alma ve şehir adını bulma özelliğinin eklenmesi.
+- Doğrudan kullandığım çıktı — `AniEkleActivity` içindeki konum izni (`RequestMultiplePermissions`), `LocationManagerCompat.getCurrentLocation` ile konum alma, `SehirBulucu` yardımcı sınıfı (Geocoder ile "İlçe, İl"), manifest izinleri, `ic_konum` simgesi ve konum metinleri.
+- Kendi yaptığım işlemler ve değişiklikler — Konumun kayıt sırasında `Ani` tablosundaki hazır `enlem`, `boylam`, `konumAdi` alanlarına yazılmasına karar verdim; izin verilmezse anının yine konumsuz kaydedilebilmesini istedim; ekran döndürülünce konumun tekrar sorulmamasını kontrol ettim.
+- Doğrulama — `assembleDebug` hatasız derlendi; emülatörde konum Kadıköy'e ayarlandı (`adb emu geo fix`), izin penceresi onaylandı, ekranda "Kadıköy, İstanbul" göründü; kaydedilen anının Room `anilar` tablosunda enlem 40.99, boylam 29.03 ve "Kadıköy, İstanbul" ile yazıldığı kontrol edildi.
+
+
+## 14 Aralık 2026 — Baran Alihan Değer (Ö3 "O gün vs. bugün" hava kartı)
+
+- Araç ve amaç — Claude ile Open-Meteo üzerinden anının çekildiği yerdeki havayı kaydetme ve detay ekranında bugünkü havayla karşılaştırma.
+- Doğrudan kullandığım çıktı — `HavaServisi` yardımcı sınıfı (koordinattan anlık sıcaklık ve hava kodu, Türkçe açıklama), anı ekleme ekranındaki hava satırı, detay ekranındaki "O gün vs. bugün" kartı, `ic_hava` simgesi ve `hava_metinleri.xml`.
+- Kendi yaptığım işlemler ve değişiklikler — Kenan'ın `HavaDurumuServisi` sınıfını inceledim; o şehir adıyla çalıştığı için T20'de kaydettiğimiz enlem/boylamı kullanan ayrı bir servis tercih ettim ve hava açıklamalarını onunkiyle aynı tuttum. API anahtarı gerektirmediği için repoya gizli bilgi girmedi.
+- Doğrulama — `assembleDebug` hatasız derlendi; emülatörde konum Kadıköy'e ayarlandı, formda "7°C · Parçalı Bulutlu" göründü, anı kaydedildi ve detay ekranındaki kartta "O gün" ve "Bugün" değerleri doğru geldi.
+
 ## 15 Aralık 2026 - Kenan Berk Eriş (Giriş/Profil ve Sosyal Akış Modülü)
 
 - Araç ve amaç - Gemini ile Firebase Auth ve Firestore üzerine Giriş/Kayıt/Profil (`GirisProfilFragment`) ve Sosyal Akış (`AkisFragment`, `AkisAdapter`) ekranlarının geliştirilmesi.
 - Doğrudan kullandığım çıktı - Material 3 arayüz XML'leri (`fragment_giris_profil.xml`, `fragment_akis.xml`, `item_akis_paylasim.xml`, `bottom_sheet_yorumlar.xml`, `item_yorum.xml`), vektör ikonlar, Firestore Transaction beğeni mantığı ve `Palette` baskın renk çerçeveleme taslağı.
 - Kendi yaptığım işlemler ve değişiklikler - Mevcut `MainActivity` ve `BolumFragment` yapısına dokunmadan `kameri_gezinme.xml` üzerinden akış ve profil ekranlarını bağladım; profil fotoğrafı (Base64), biyografi, şifre sıfırlama, profil fotolu/yanıtlı/toplu silmeli modern yorum paneli, Tümü/Favorilerim filtresi, arka plan iş parçacığında (`Thread`) görsel sıkıştırma ve `MediaStore` ile galeriye indirme akışlarını ekleyip test ettim.
 - Doğrulama - Medium Phone API 37.0 emülatöründe hesap oluşturma, profil fotoğrafı/biyografi güncelleme, Base64 fotoğraf paylaşımı, baskın renk pastel çerçevesi, Transaction korumalı beğeni, yorum yanıtla/sil, favori filtresi ve galeriye indirme akışları 0 derleme hatasıyla doğrulandı.
+
+## 16 Aralık 2026 — Baran Alihan Değer (T26 Haftalık temizlik bildirimi)
+
+- Araç ve amaç — Claude ile galeri temizliği için haftalık hatırlatma bildiriminin yazılması.
+- Doğrudan kullandığım çıktı — `HaftalikTemizlikBildirimi` (WorkManager ile 7 günde bir iş, bildirim kanalı, temizlik ekranını açan bildirim), `TemizlikHatirlaticiWorker` (bekleyen öneri sayısını Room'dan okur), Android 13+ bildirim izni isteği, `ic_bildirim_temizlik` simgesi ve `bildirim_metinleri.xml`.
+- Kendi yaptığım işlemler ve değişiklikler — Toplu silme Kenan'ın temizlik ekranında ("Tümünü Seç" / "Seçilenleri Sil") yapıldığı için tekrar yazılmadı; bildirim yalnızca `main`'deki `TemizlikOnerisiDao` ile çalışıyor. Bildirim izni reddedilirse uygulama normal çalışmaya devam ediyor.
+- Doğrulama — `assembleDebug` hatasız derlendi. Emülatör açılmadığı için cihazda henüz test edilmedi; izin penceresi ve bildirim emülatörde denenecek.
+
+## 17 Aralık 2026 — Muhammet Mustafa Çalış — T25 arayüz durumları
+
+- Araç ve amaç — Galeride yükleme, boş sonuç, görsel hatası ve çevrimdışı durumlarını ayırmak için ChatGPT kullandım.
+- Yararlanılan çıktı — İlk Room sonucunu bekleme, filtre temizleme, Glide ile görseli tekrar yükleme ve ağ uyarısı.
+- Uygulama ve gözlem — Ek gözlem kaydedilmedi.
+- Cihaz — pixel 5
+- Kontroller — Boş galeri — geçti • Arama ve filtre — geçti • Yükleme — geçti • Görseli yeniden deneme — geçti • Ağ kesintisi ve geri dönüş — geçti • Açık ve koyu tema — geçti.
+- Sonraki adım — Ekip incelemesi ve ortak sürüm kontrolü bekleniyor.
+
+## 17 Aralık 2026 — Baran Alihan Değer (T27 Harita görünümü)
+
+- Araç ve amaç — Claude ile harita sekmesinde konumlu anıların pin olarak gösterilmesi.
+- Doğrudan kullandığım çıktı — `fragment_harita.xml` (tam ekran harita ve "Konumlu anı yok" kartı), gezinme dosyasında Harita sekmesinin `HaritaFragment`'a bağlanması, internet izni, osmdroid bağımlılığı.
+- Kendi yaptığım işlemler ve değişiklikler — `HaritaFragment` sınıfını adım adım yazdım: OpenStreetMap ayarları, Türkiye merkezli başlangıç, `AniDao.konumlulariIzle()` sorgusu, LiveData ile pinlerin güncellenmesi ve pine dokununca `AniDetayActivity`'nin açılması. Google Maps yerine anahtar istemeyen OpenStreetMap seçildi; repo herkese açık olduğu için anahtar sızma riski yok.
+- Doğrulama — Emülatörde Harita sekmesinde Kadıköy anısının pini göründü, pine dokununca doğru anının detayı açıldı. Konumsuz anılar sorguya girmediği için pin oluşmuyor; harita konum izni istemediği için izin reddi uygulamayı etkilemiyor.

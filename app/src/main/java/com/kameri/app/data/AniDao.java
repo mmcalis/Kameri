@@ -26,4 +26,22 @@ public interface AniDao {
     @Query("SELECT * FROM anilar WHERE id = :id")
     Ani idIleGetir(long id);
 
+    @Query("SELECT * FROM anilar WHERE id = :id")
+    LiveData<Ani> detayiIzle(long id);
+
+    @Query("UPDATE anilar SET notMetni = :notMetni, duyguEtiketi = :duygu WHERE id = :id")
+    int notVeDuyguYaz(long id, String notMetni, String duygu);
+
+    @Query("SELECT * FROM anilar WHERE COALESCE(renkKategorisi, '') = '' "
+            + "OR COALESCE(baskinRenkHex, '') = ''")
+    List<Ani> rengiEksikOlanlar();
+
+    @Query("UPDATE anilar SET baskinRenkHex = :hex, renkKategorisi = :kategori "
+            + "WHERE id = :id AND fotoYolu = :yol AND "
+            + "(COALESCE(renkKategorisi, '') = '' OR COALESCE(baskinRenkHex, '') = '')")
+    int renkYaz(long id, String yol, String hex, String kategori);
+
+    // T27: Sadece konumu olan anılar (haritadaki pinler için)
+    @Query("SELECT * FROM anilar WHERE enlem IS NOT NULL AND boylam IS NOT NULL")
+    LiveData<List<Ani>> konumlulariIzle();
 }

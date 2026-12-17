@@ -20,14 +20,11 @@
         <argument android:name="aciklama" android:defaultValue="@string/albumler_bos_aciklama" app:argType="reference" />
     </fragment>
 
+    <!-- T27: Harita sekmesi artık gerçek harita ekranını açıyor -->
     <fragment
         android:id="@+id/harita"
-        android:name="com.kameri.app.ui.BolumFragment"
-        android:label="@string/sekme_harita">
-        <argument android:name="simge" android:defaultValue="@drawable/ic_harita" app:argType="reference" />
-        <argument android:name="baslik" android:defaultValue="@string/harita_bos_baslik" app:argType="reference" />
-        <argument android:name="aciklama" android:defaultValue="@string/harita_bos_aciklama" app:argType="reference" />
-    </fragment>
+        android:name="com.kameri.app.ui.HaritaFragment"
+        android:label="@string/sekme_harita" />
 
     <fragment
         android:id="@+id/akis"
