@@ -26,7 +26,14 @@ public class GeminiGorselServisi {
         public final String mesaj;
         public final boolean uygunDegil;
 
+        public final boolean yerelYedek;
+
         public AiSonuc(Bitmap gorsel, String mesaj, boolean uygunDegil) {
+            this(gorsel, mesaj, uygunDegil, false);
+        }
+
+        private AiSonuc(Bitmap gorsel, String mesaj, boolean uygunDegil, boolean yerelYedek) {
+            this.yerelYedek = yerelYedek;
             this.gorsel = gorsel;
             this.mesaj = mesaj;
             this.uygunDegil = uygunDegil;
@@ -165,15 +172,15 @@ public class GeminiGorselServisi {
             return new AiSonuc(null, aciklama, true);
         }
 
-        return efektUygulaVeDondur(orijinal, hava, kategori, geceMi, aciklama);
+        return efektUygulaVeDondur(orijinal, hava, kategori, geceMi, aciklama, false);
     }
 
     private static AiSonuc yerelYedekSonuc(Bitmap orijinal, HavaDurumuServisi.HavaBilgisi hava, boolean geceMi, String bilgi) {
         String aciklama = bilgi + " (" + hava.sehirAdi + ": " + hava.sicaklik + "°C, " + hava.aciklama + ")";
-        return efektUygulaVeDondur(orijinal, hava, hava.efektKategorisi, geceMi, aciklama);
+        return efektUygulaVeDondur(orijinal, hava, hava.efektKategorisi, geceMi, aciklama, true);
     }
 
-    private static AiSonuc efektUygulaVeDondur(Bitmap orijinal, HavaDurumuServisi.HavaBilgisi hava, String kategori, boolean geceMi, String aciklama) {
+    private static AiSonuc efektUygulaVeDondur(Bitmap orijinal, HavaDurumuServisi.HavaBilgisi hava, String kategori, boolean geceMi, String aciklama, boolean yerelYedek) {
         Locale tr = Locale.forLanguageTag("tr");
         String havaKucuk = hava.aciklama != null ? hava.aciklama.toLowerCase(tr) : "";
         boolean karYagiyor = havaKucuk.contains("kar");
@@ -197,7 +204,7 @@ public class GeminiGorselServisi {
         Bitmap donusturulmus = BugunkuHalMotoru.yerelEfektUygula(
                 orijinal, sonKategori, geceMi, karYagiyor, hava.aciklama, hava.sehirAdi
         );
-        return new AiSonuc(donusturulmus, aciklama, false);
+        return new AiSonuc(donusturulmus, aciklama, false, yerelYedek);
     }
 
     private static Bitmap boyutlandir(Bitmap kaynak, int maxKenar) {

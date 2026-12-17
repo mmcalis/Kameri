@@ -1,5 +1,11 @@
 package com.kameri.app.ui;
 
+import androidx.appcompat.app.AlertDialog;
+import com.kameri.app.R;
+import com.kameri.app.util.BugunkuHalMotoru;
+import com.kameri.app.util.BugunkuHalMotoru.Ornek;
+import java.io.File;
+
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Rect;
@@ -21,13 +27,10 @@ import com.kameri.app.util.GeminiGorselServisi;
 import com.kameri.app.util.HavaDurumuServisi;
 
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.net.SocketTimeoutException;
-import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
@@ -37,6 +40,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class AiBugunkuHalActivity extends AppCompatActivity {
+
+    static final String FOTO = "com.kameri.app.ani.foto";
+    static final String KONUM = "com.kameri.app.ani.konum";
 
     private static final String[] SEHIRLER = {
             "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Aksaray", "Amasya", "Ankara", "Antalya",
@@ -94,7 +100,24 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
                 Toast.makeText(this, "Lütfen bir şehir seçin.", Toast.LENGTH_SHORT).show();
                 return;
             }
-            bugunkuHaliniUret(sehir);
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.t24_canli)
+                    .setMessage(R.string.t24_izin)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.t24_devam, (d, i) -> bugunkuHaliniUret(sehir))
+                    .show();
+        });
+
+        binding.btnYerel.setOnClickListener(v -> {
+            if (secilenBitmap == null) return;
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.t24_yerel)
+                    .setItems(R.array.t24_secenekler, (d, i) -> {
+                        basla(R.string.t24_analiz);
+                        executor.execute(() -> ornekGoster(Ornek.values()[i], R.string.t24_el));
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
         });
 
         binding.seekBarKarsilastir.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -109,28 +132,61 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {}
         });
+        String konum = getIntent().getStringExtra(KONUM);
+        if (konum != null && savedInstanceState == null) {
+            binding.edtSehir.setText(konum.split("/", -1)[0].trim(), false);
+        }
+        String yol = getIntent().getStringExtra(FOTO);
+        if (yol != null && !yol.trim().isEmpty()) {
+            Uri uri = Uri.parse(yol);
+            if (uri.getScheme() == null) {
+                File dosya = new File(yol);
+                uri = Uri.fromFile(dosya.isAbsolute() ? dosya : new File(getFilesDir(), yol));
+            }
+            fotografiYukle(uri);
+        }
+    }
+
+    private void ekranda(Runnable adim) {
+        runOnUiThread(() -> {
+            if (!isFinishing() && !isDestroyed()) adim.run();
+        });
+    }
+
+    private void kilitle(boolean mesgul) {
+        binding.btnFotoSec.setEnabled(!mesgul);
+        binding.edtSehir.setEnabled(!mesgul);
+        binding.btnUret.setEnabled(!mesgul && secilenBitmap != null);
+        binding.btnYerel.setEnabled(!mesgul && secilenBitmap != null);
+    }
+
+    private void basla(int durum) {
+        kilitle(true);
+        binding.imgSonra.setImageDrawable(null);
+        binding.seekBarKarsilastir.setEnabled(false);
+        binding.txtHavaDurumu.setText(durum);
+        binding.txtPrompt.setText("");
     }
 
     private void fotografiYukle(Uri uri) {
+        secilenBitmap = null;
+        secilenUri = null;
+        binding.imgOnce.setImageDrawable(null);
+        basla(R.string.t24_okuma);
         executor.execute(() -> {
             try {
                 Bitmap bitmap = guvenliBitmapYukle(uri, 1280);
-                if (bitmap == null) {
-                    runOnUiThread(() -> Toast.makeText(this, "Fotoğraf okunamadı.", Toast.LENGTH_SHORT).show());
-                    return;
-                }
-                secilenBitmap = bitmap;
-                secilenUri = uri;
-                runOnUiThread(() -> {
-                    binding.imgOnce.setImageBitmap(secilenBitmap);
-                    binding.imgSonra.setImageDrawable(null);
-                    binding.btnUret.setEnabled(true);
-                    binding.seekBarKarsilastir.setEnabled(false);
-                    binding.txtHavaDurumu.setText("Şehri seçip butona basın.");
-                    binding.txtPrompt.setText("AI görseli analiz edip bugünkü hava durumuna göre dönüştürecek.");
+                if (bitmap == null) throw new java.io.IOException();
+                ekranda(() -> {
+                    secilenBitmap = bitmap;
+                    secilenUri = uri;
+                    binding.imgOnce.setImageBitmap(bitmap);
+                    binding.txtHavaDurumu.setText(R.string.t24_hazir);
+                    binding.txtPrompt.setText(R.string.t24_ipucu);
+                    kilitle(false);
                 });
             } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "Fotoğraf yüklenemedi: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                hata(R.string.t24_okunamadi);
             }
         });
     }
@@ -154,81 +210,80 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
         }
     }
 
-    private void bugunkuHaliniUret(String sehir) {
-        binding.btnUret.setEnabled(false);
-        binding.seekBarKarsilastir.setEnabled(false);
-        binding.imgSonra.setImageDrawable(null);
-        binding.txtHavaDurumu.setText(sehir + " için canlı hava durumu kontrol ediliyor...");
-        binding.txtPrompt.setText("Önbellek kontrol ediliyor...");
+    private void hata(int metin) {
+        ekranda(() -> {
+            binding.txtHavaDurumu.setText(metin);
+            binding.txtPrompt.setText(R.string.t24_ipucu);
+            kilitle(false);
+        });
+    }
 
+    private void sonuc(Bitmap gorsel, String baslik, String mesaj) {
+        ekranda(() -> {
+            binding.txtHavaDurumu.setText(baslik);
+            binding.txtPrompt.setText(mesaj);
+            binding.imgSonra.setImageBitmap(gorsel);
+            binding.seekBarKarsilastir.setEnabled(gorsel != null);
+            if (gorsel != null) {
+                binding.seekBarKarsilastir.setProgress(50);
+                binding.imgSonra.post(() -> karsilastirmaKirp(binding.seekBarKarsilastir.getProgress()));
+            }
+            kilitle(false);
+        });
+    }
+
+    private void ornekGoster(Ornek secim, int neden) {
+        try {
+            String ad = getResources().getStringArray(R.array.t24_secenekler)[secim.ordinal()];
+            sonuc(BugunkuHalMotoru.ornekUygula(secilenBitmap, secim),
+                    getString(R.string.t24_ornek, ad), getString(neden));
+        } catch (RuntimeException e) {
+            hata(R.string.t24_hata);
+        }
+    }
+
+    private void bugunkuHaliniUret(String sehir) {
+        final Uri uri = secilenUri;
+        final Bitmap kaynak = secilenBitmap;
+        if (uri == null || kaynak == null) return;
+        basla(R.string.t24_istek);
         executor.execute(() -> {
+            String anahtar = onbellekAnahtariOlustur(uri, sehir);
+            OnbellekKaydi kayit = onbellektenOku(anahtar);
+            if (kayit != null) {
+                sonuc(kayit.gorsel, kayit.havaOzeti,
+                        "Önbellekten Yüklendi (Aynı Gün)\n" + kayit.mesaj);
+                return;
+            }
+            HavaDurumuServisi.HavaBilgisi hava;
             try {
-                // 1) Aynı fotoğraf + aynı şehir + aynı gün için önbellek kontrolü
-                String onbellekAnahtari = onbellekAnahtariOlustur(secilenUri, sehir);
-                OnbellekKaydi kayit = onbellektenOku(onbellekAnahtari);
-                if (kayit != null) {
-                    runOnUiThread(() -> {
-                        binding.txtHavaDurumu.setText(kayit.havaOzeti);
-                        binding.imgSonra.setImageBitmap(kayit.gorsel);
-                        binding.seekBarKarsilastir.setEnabled(true);
-                        binding.seekBarKarsilastir.setProgress(50);
-                        binding.imgSonra.post(() -> karsilastirmaKirp(50));
-                        binding.txtPrompt.setText("Önbellekten Yüklendi (Aynı Gün):\n" + kayit.mesaj);
-                        binding.btnUret.setEnabled(true);
-                    });
+                hava = HavaDurumuServisi.guncelHavaGetir(sehir);
+            } catch (Exception e) {
+                ornekGoster(Ornek.BULUT, R.string.t24_kesinti);
+                return;
+            }
+            if (executor.isShutdown()) return;
+            String ozet = String.format(Locale.getDefault(), "%s · %.1f °C · %s",
+                    hava.sehirAdi, hava.sicaklik, hava.aciklama);
+            ekranda(() -> {
+                binding.txtHavaDurumu.setText(ozet);
+                binding.txtPrompt.setText(R.string.t24_analiz);
+            });
+            try {
+                GeminiGorselServisi.AiSonuc yanit =
+                        GeminiGorselServisi.gorselDonustur(kaynak, hava);
+                if (yanit.uygunDegil) {
+                    sonuc(null, ozet, yanit.mesaj);
                     return;
                 }
-
-                runOnUiThread(() -> binding.txtPrompt.setText("1/2: Canlı hava verisi alınıyor..."));
-                HavaDurumuServisi.HavaBilgisi hava = HavaDurumuServisi.guncelHavaGetir(sehir);
-
-                String havaOzeti = String.format(
-                        Locale.getDefault(),
-                        "%s: %.1f°C, %s",
-                        hava.sehirAdi, hava.sicaklik, hava.aciklama
-                );
-
-                runOnUiThread(() -> {
-                    binding.txtHavaDurumu.setText(havaOzeti);
-                    binding.txtPrompt.setText("2/2: Gemini AI fotoğrafı analiz ediyor...");
-                });
-
-                GeminiGorselServisi.AiSonuc sonuc = GeminiGorselServisi.gorselDonustur(secilenBitmap, hava);
-
-                if (!sonuc.uygunDegil && sonuc.gorsel != null) {
-                    onbellegeKaydet(onbellekAnahtari, sonuc.gorsel, havaOzeti, sonuc.mesaj);
+                int tur = yanit.yerelYedek ? R.string.t24_yedek : R.string.t24_gemini;
+                String mesaj = getString(tur) + "\n" + yanit.mesaj;
+                if (yanit.gorsel != null) {
+                    onbellegeKaydet(anahtar, yanit.gorsel, ozet, mesaj);
                 }
-
-                runOnUiThread(() -> {
-                    if (sonuc.uygunDegil) {
-                        binding.imgSonra.setImageDrawable(null);
-                        binding.seekBarKarsilastir.setEnabled(false);
-                        binding.txtPrompt.setText("Dönüşüm Uygulanmadı (AI Analizi):\n" + sonuc.mesaj);
-                        Toast.makeText(this, "Bu görsel hava durumu dönüşümü için uygun değil.", Toast.LENGTH_LONG).show();
-                    } else {
-                        binding.imgSonra.setImageBitmap(sonuc.gorsel);
-                        binding.seekBarKarsilastir.setEnabled(true);
-                        binding.seekBarKarsilastir.setProgress(50);
-                        binding.imgSonra.post(() -> karsilastirmaKirp(50));
-                        binding.txtPrompt.setText("Gemini AI Tamamlandı:\n" + sonuc.mesaj);
-                    }
-                    binding.btnUret.setEnabled(true);
-                });
-            } catch (UnknownHostException e) {
-                runOnUiThread(() -> {
-                    binding.txtPrompt.setText("İnternet bağlantısı bulunamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.");
-                    binding.btnUret.setEnabled(true);
-                });
-            } catch (SocketTimeoutException e) {
-                runOnUiThread(() -> {
-                    binding.txtPrompt.setText("Sunucu yanıt vermedi (zaman aşımı). Lütfen tekrar deneyin.");
-                    binding.btnUret.setEnabled(true);
-                });
+                sonuc(yanit.gorsel, ozet, mesaj);
             } catch (Exception e) {
-                runOnUiThread(() -> {
-                    binding.txtPrompt.setText("Hata:\n" + e.getMessage());
-                    binding.btnUret.setEnabled(true);
-                });
+                hata(R.string.t24_hata);
             }
         });
     }

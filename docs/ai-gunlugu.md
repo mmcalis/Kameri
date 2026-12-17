@@ -78,6 +78,12 @@
 - **Bellek ve Hata Yönetimi:** Yüksek çözünürlüklü fotoğraflarda bellek taşmasını (OOM) önlemek için `inSampleSize` ile ölçekli yükleme ve ağ kesintileri için kullanıcı dostu Türkçe hata mesajları eklendi.
 - **Not (AI Modeli):** Gemini ücretsiz katmanda doğrudan görsel üretim modelinin (`gemini-2.5-flash-preview-image`) `limit: 0` kota sınırına takıldığı tespit edildi; ekip kararıyla ücretsiz Vision analizi + hibrit dönüşüm veya alternatif görsel API entegrasyonu değerlendirilecek.
 
+### 15 Aralık 2026 — Muhammet Mustafa Çalış — T24 Yerel Efekt Yedeği
+- Araç ve amaç — ChatGPT ile internet bağlantısı olmadığında çalışabilecek yerel efekt mekanizmasının geliştirilmesi.
+- Doğrudan yararlandığım çıktı — Yerel efekt seçimi, bağlantı hatasında örnek bulut önizlemesi, efekt kaynağının gösterilmesi ve otomatik cihaz testi.
+- İncelediğim ve uyguladığım bölüm — Mevcut efekt motorunun çevrimdışı çalışması, karşılaştırma çubuğu ve orijinal fotoğrafın korunması.
+- Kontrol — Medium Phone API 37.0 emülatöründe yağmur, kar, bulut ve gece efektleri denendi. İnternet kesintisinde örnek bulut efekti gösterildi. Karşılaştırma çubuğu ve orijinal fotoğraf kontrol edildi. Otomatik cihaz testi başarılı oldu.
+- Sonuç ve kalan iş — API anahtarı tanımlı olmadığında yerel efekt motorunun devreye girdiği doğrulandı. Gemini ile gerçek görsel analizi ortak entegrasyon aşamasında kontrol edilecek.
 
 ## 4 Aralık 2026 — Muhammet Mustafa Çalış — T13 ana galeri
 
