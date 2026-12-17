@@ -102,6 +102,16 @@
 - Kendi yaptığım işlemler ve değişiklikler — CRUD'un hangi parçasının bende, hangisinin Mustafa'nın galerisinde (listeleme) olduğunu belirledim; galeriden açılış için `AniDetayActivity.ac(context, id)` kısayolunu istedim; T08'de yazdığım `AniDao.guncelle/sil` metotlarının kullanıldığını kontrol ettim.
 - Doğrulama — `assembleDebug` hatasız derlendi; emülatörde kayıtlı anı açıldı, duygu Mutlu→Nostaljik ve not değiştirilip Room'da güncellendiği, silme sonrası satırın ve fotoğraf dosyasının kaldırıldığı kontrol edildi.
 
+## 10 Aralık 2026 – Ö6: AI Galeri Temizleme Modülü
+- **Kullanılan Araç:** Gemini
+- **Kapsam:** Mevcut Room veritabanı şemasına (`com.kameri.app.data`) dokunmadan cihaz içi (offline) galeri tarama, analiz ve temizleme ekranının uçtan uca geliştirilmesi.
+- **Yapılan Çalışmalar:**
+  - `AndroidManifest.xml` dosyasına Android sürümlerine uygun galeri okuma izinleri eklendi.
+  - `GaleriTemizlikAnalizoru.java` güncellendi: ekran görüntüsü tespiti, indirilen görsel tespiti (`Download`, sosyal medya klasörleri, `.webp`/MIME), `inSampleSize` ile RAM/OOM koruması, 3×3 Crete algısal netlik metriği (`BULANIKLIK_ESIGI = 42.0`) ve 64-bit `dHash` benzer kare tespiti (`BENZERLIK_ESIGI = 8`) eklendi.
+  - `GaleriTarayici.java` oluşturuldu: `MediaStore` üzerinden arka planda galeri taraması, `ekran_goruntusu → bulanik → indirilen → benzer` öncelik sırasıyla Room (`temizlik_onerileri`) kaydı ve eski/bozuk kayıtların doğrulanması sağlandı.
+  - `TemizlikActivity.java`, `TemizlikOneriAdapter.java`, `activity_temizlik.xml` ve `item_temizlik_oneri.xml` tamamlandı: kategori filtreleri, kart üzerinde **Görseli Göster** (büyük önizleme), **Tut**, **Sil**, çoklu seçim ve Android 11+ için `MediaStore.createDeleteRequest` ile sistem onaylı gerçek silme akışı eklendi.
+- **Test & Düzeltmeler:** Emülatör testlerinde gece/bokeh fotoğrafı netlik ayrımı ve `RGB_565` basamaklanma kaynaklı yanlış skorlar 3×3 algısal netlik filtresi ve `ARGB_8888` okuma ile giderildi; tüm filtre ve silme akışları doğrulandı.
+
 ## 11 Aralık 2026 — K2 galeri ve anı bağlantısı — Muhammet Mustafa Çalış
 
 - Araç ve amaç — T14 galerisi ile Alihan’ın anı ekleme ve detay çalışmalarını bağlamak için ChatGPT kullandım.
