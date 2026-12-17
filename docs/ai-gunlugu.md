@@ -129,7 +129,7 @@
 - Araç ve amaç — İlk haftanın HSV denemesini gerçek anı ekleme ve detay ekranlarına taşımak için ChatGPT kullandım.
 - Doğrudan kullandığım çıktı — Palette analizi, eşik sınıfı, renk önizlemesi, Room güncellemesi ve testler.
 - Kendi çalışmam — Değişiklikleri uyguladım. Örnekleri emülatöre aktardım, renkleri karşılaştırdım ve kaydedilen veriyi inceledim.
-- Doğrulama — [geçen sayı]/5 örnek. Yeniden açılış, eski kayıt ve not değişikliği sonucu [yaz]. Cihaz testleri [yaz]. Gerçek fotoğraf gözlemim [yaz].
+- Doğrulama — 5/5 örnek geçti (Doğa #28A040, Sıcak #E04020, Soğuk #0068C0, Pastel #F0C8D8, Monokrom #808080). Yeniden açılışta renk bilgisi korundu; eski kayıt tamamlaması (cihaz testi verileri sıfırladığı için) ve not değişikliği sonrası renk koruması bu turda ayrıca denenmedi. Cihaz testleri (RenkAnaliziCihazTest) geçti. Gerçek fotoğraf gözlemi bu turda yapılmadı, yalnızca 5 tek renk örneği doğrulandı.
 - Takip — T19’da renk ve metin filtresini birlikte deneyeceğim.
 
 ## 12 Aralık 2026 — T19 galeri renk filtresi — Muhammet Mustafa Çalış
@@ -139,6 +139,30 @@
 - Kendi çalışmam — Yamayı uyguladım, beş örnekle beklenen ve gerçek sonuçları karşılaştırdım.
 - Doğrulama — kis aramasıyla iki kış örneğini gördüm. Soğuk seçilince Kış gölü kaldı. Huzurlu ve Doğa ile yeşil kayıt geldi. Boş sonuç, döndürme ve iki tema sonucu geçti.
 - Takip — Ö5 albümleri ve ortak sürüm denemesi.
+
+## 12 Aralık 2026 — Ö5 albüm başlangıcı — Muhammet Mustafa Çalış
+
+- Araç ve amaç — Manuel ve otomatik albümler için ChatGPT kullandım.
+- Doğrudan kullandığım çıktı — Room albüm işlemleri, albüm ekranı, gruplama kuralları ve test sınıfları.
+- Kendi çalışmam — Ayrı dalda kodu uyguladım ve manuel albüm akışını örnek anılarla denedim.
+- Doğrulama — Oluşturma, ad değiştirme, üye ekleme ve çıkarma, yeniden açılış ve albüm silme sonucu geçti. Cihaz testleri (AlbumDaoCihazTest 2/2) ve 23 yerel test geçti.
+- Bekleyen — Otomatik grupları ve T20 ile gelen gerçek şehir bilgisini doğrulayacağım.
+
+## 13 Aralık 2026 — Muhammet Mustafa Çalış — Ö5 doğrulaması
+
+- Araç ve amaç — ChatGPT ile hazırlanan albüm deneme planını kullandım.
+- Kendi çalışmam — Renk, duygu, şehir ve ay gruplarını inceledim. Üyelik değişikliğini ve silme davranışını karşılaştırdım.
+- Sonuç — Renk geçti (5/5), duygu geçti (Yayla Huzurlu -> Mutlu -> Huzurlu), şehir T20 henüz bu dalda olmadığı için boş durumda çökmeden açıldı, ay geçti (2026-12), silme geçti (iki albüme bağlı geçici anı silinince iki üyelik de kalktı; döndürme ve açık/koyu tema geçti).
+- Bekleyen veya yaptığım düzeltme — Alihan’ın T20 konumAdi biçimiyle gerçek şehir grubu doğrulaması ve ekip dallarıyla K3 ortak sürüm kontrolü bekleniyor.
+
+## 16 Aralık 2026 — Muhammet Mustafa Çalış — SCRUM-34 ve Ö1 doğrulaması
+
+- Araç ve amaç — ChatGPT ile şehir gruplamasını T20 konum biçimiyle uyumlu hâle getirmek ve renk analizinin kalan kontrollerini tamamlamak.
+- Doğrudan kullandığım çıktı — KonumEtiketi sınıfı, albüm gruplaması değişikliği ve üç yeni birim testi.
+- Kendi çalışmam — Yamayı albüm dalına uyguladım. Eski ve yeni konum biçimlerini, aynı ilin farklı ilçelerini ve boş konum davranışını kontrol ettim.
+- Doğrulama — AlbumGruplariTest 7/7 başarılı. Gradle derlemesi ve birim testleri geçti.
+- Ö1 kontrolü — Gerçek fotoğrafta not ve duygu güncellendiğinde renk kategorisi ve HEX değeri korundu. Eski K2 kaydının renk bilgisi yeni sürümde tamamlandı. Okunamayan görsel kontrolü geçti.
+- Bekleyen — T20 ile gerçek konum kaydı ve ortak sürümde şehir gruplaması doğrulaması.
 
 ## 17 Aralık 2026 — Muhammet Mustafa Çalış — T25 arayüz durumları
 

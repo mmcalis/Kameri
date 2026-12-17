@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingLeft="12dp" android:paddingRight="12dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <Button android:id="@+id/tur" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="@string/album_tur_sec" />
+        <Button android:id="@+id/yeni" style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/album_yeni" />
+    </LinearLayout>
+    <Button android:id="@+id/sec" style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:maxLines="1" android:ellipsize="end" android:text="@string/album_sec" />
+    <HorizontalScrollView android:id="@+id/islemler" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:scrollbars="horizontal">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button android:id="@+id/uyeler" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/album_uyeler" />
+            <Button android:id="@+id/ad" style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/album_duzenle" />
+            <Button android:id="@+id/sil" style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="?attr/colorError" android:text="@string/album_sil" />
+        </LinearLayout>
+    </HorizontalScrollView>
+    <TextView android:id="@+id/bilgi" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:padding="8dp"
+        android:textAppearance="?attr/textAppearanceBodyMedium" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/kartlar"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:clipToPadding="false" android:paddingBottom="16dp" />
+</LinearLayout>

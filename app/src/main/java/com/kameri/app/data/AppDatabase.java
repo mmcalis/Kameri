@@ -9,6 +9,7 @@ import androidx.room.RoomDatabase;
 public abstract class AppDatabase extends RoomDatabase {
 
     public abstract AniDao aniDao();
+    public abstract AlbumDao albumDao();
     public abstract TemizlikOnerisiDao temizlikOnerisiDao();
     private static volatile AppDatabase INSTANCE;
 
