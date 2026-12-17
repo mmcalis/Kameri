@@ -50,6 +50,8 @@ dependencies {
     annotationProcessor("androidx.room:room-compiler:2.8.4")
     implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("androidx.palette:palette:1.0.0")
+    // T27: harita (OpenStreetMap, ücretsiz, anahtar istemez)
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
 
     // Firebase (T09) - Storage ucretli (Blaze) oldugu icin kullanilmiyor; fotograflar Firestore'da Base64
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))

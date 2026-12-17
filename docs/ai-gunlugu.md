@@ -91,3 +91,10 @@
 - Kendi çalışmam — Ayrı dalda birleşimi uyguladım, dosyaları inceledim ve emülatörde gerçek kayıtlarla denedim. Kamera, kayıt ve detay işlemlerinin temel kodu Baran Alihan Değer’e ait.
 - Doğrulama — Galeriden kayıt, not ve duygu araması, detay, güncelleme, silmeden vazgeçme, onaylı silme, yeniden açılış, Room tablosu ve dosya temizliği geçti. Kamera sonucunu #19’da belirttim.
 - Takip — Birleşik sürümün ekip incelemesi ve ana dala alınması.
+
+## 17 Aralık 2026 — Baran Alihan Değer (T27 Harita görünümü)
+
+- Araç ve amaç — Claude ile harita sekmesinde konumlu anıların pin olarak gösterilmesi.
+- Doğrudan kullandığım çıktı — `fragment_harita.xml` (tam ekran harita ve "Konumlu anı yok" kartı), gezinme dosyasında Harita sekmesinin `HaritaFragment`'a bağlanması, internet izni, osmdroid bağımlılığı.
+- Kendi yaptığım işlemler ve değişiklikler — `HaritaFragment` sınıfını adım adım yazdım: OpenStreetMap ayarları, Türkiye merkezli başlangıç, `AniDao.konumlulariIzle()` sorgusu, LiveData ile pinlerin güncellenmesi ve pine dokununca `AniDetayActivity`'nin açılması. Google Maps yerine anahtar istemeyen OpenStreetMap seçildi; repo herkese açık olduğu için anahtar sızma riski yok.
+- Doğrulama — Emülatörde Harita sekmesinde Kadıköy anısının pini göründü, pine dokununca doğru anının detayı açıldı. Konumsuz anılar sorguya girmediği için pin oluşmuyor; harita konum izni istemediği için izin reddi uygulamayı etkilemiyor.
