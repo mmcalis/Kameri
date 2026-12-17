@@ -229,7 +229,14 @@ public class GirisProfilFragment extends Fragment {
                                 .set(veri, SetOptions.merge())
                                 .addOnCompleteListener(t -> {
                                     yukleniyorAyarla(false);
-                                    durumGoster("Hesap oluşturuldu.");
+                                    if (t.isSuccessful()) {
+                                        durumGoster("Hesap oluşturuldu.");
+                                    } else {
+                                        String hata = t.getException() != null
+                                                ? t.getException().getLocalizedMessage()
+                                                : "Bilinmeyen hata";
+                                        durumGoster("Hesap açıldı ancak profil kaydedilemedi: " + hata);
+                                    }
                                     ekraniGuncelle();
                                 });
                     } else {
