@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "39375709289",
+    "project_id": "kameri-71751",
+    "storage_bucket": "kameri-71751.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39375709289:android:3b9923f316909d23742ef8",
+        "android_client_info": {
+          "package_name": "com.kameri.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCG44_OFeVgtItSeu17Sa9IoabjLgZtTGw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

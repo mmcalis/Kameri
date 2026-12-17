@@ -5,5 +5,17 @@
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 
-    <style name="Theme.Kameri" parent="Base.Theme.Kameri" />
+    <style name="Theme.Kameri" parent="Base.Theme.Kameri">
+        <item name="colorPrimary">@color/kameri_primary</item>
+        <item name="colorOnPrimary">@color/kameri_on_primary</item>
+        <item name="colorSecondary">@color/kameri_primary</item>
+        <item name="colorOnSecondary">@color/kameri_on_primary</item>
+        <item name="colorSecondaryContainer">@color/kameri_secondary_surface</item>
+        <item name="colorOnSecondaryContainer">@color/kameri_on_secondary_surface</item>
+        <item name="colorSurface">@color/kameri_surface</item>
+        <item name="colorSurfaceContainer">@color/kameri_surface_container</item>
+        <item name="colorOnSurface">@color/kameri_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/kameri_on_surface_variant</item>
+        <item name="android:windowBackground">@color/kameri_surface</item>
+    </style>
 </resources>
