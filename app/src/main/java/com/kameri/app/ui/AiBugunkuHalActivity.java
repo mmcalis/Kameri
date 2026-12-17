@@ -20,9 +20,18 @@ import com.kameri.app.databinding.ActivityAiBugunkuHalBinding;
 import com.kameri.app.util.GeminiGorselServisi;
 import com.kameri.app.util.HavaDurumuServisi;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -43,9 +52,12 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
             "Londra", "Paris", "New York", "Tokyo", "Berlin", "Roma", "Amsterdam", "Bakü"
     };
 
+    private static final String ONBELLEK_KLASORU = "o4_onbellek";
+
     private ActivityAiBugunkuHalBinding binding;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private Bitmap secilenBitmap = null;
+    private Uri secilenUri = null;
 
     private final ActivityResultLauncher<String> fotoSecici =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
@@ -108,6 +120,7 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
                     return;
                 }
                 secilenBitmap = bitmap;
+                secilenUri = uri;
                 runOnUiThread(() -> {
                     binding.imgOnce.setImageBitmap(secilenBitmap);
                     binding.imgSonra.setImageDrawable(null);
@@ -145,11 +158,28 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
         binding.btnUret.setEnabled(false);
         binding.seekBarKarsilastir.setEnabled(false);
         binding.imgSonra.setImageDrawable(null);
-        binding.txtHavaDurumu.setText(sehir + " için canlı hava durumu çekiliyor...");
-        binding.txtPrompt.setText("1/2: Canlı hava verisi alınıyor...");
+        binding.txtHavaDurumu.setText(sehir + " için canlı hava durumu kontrol ediliyor...");
+        binding.txtPrompt.setText("Önbellek kontrol ediliyor...");
 
         executor.execute(() -> {
             try {
+                // 1) Aynı fotoğraf + aynı şehir + aynı gün için önbellek kontrolü
+                String onbellekAnahtari = onbellekAnahtariOlustur(secilenUri, sehir);
+                OnbellekKaydi kayit = onbellektenOku(onbellekAnahtari);
+                if (kayit != null) {
+                    runOnUiThread(() -> {
+                        binding.txtHavaDurumu.setText(kayit.havaOzeti);
+                        binding.imgSonra.setImageBitmap(kayit.gorsel);
+                        binding.seekBarKarsilastir.setEnabled(true);
+                        binding.seekBarKarsilastir.setProgress(50);
+                        binding.imgSonra.post(() -> karsilastirmaKirp(50));
+                        binding.txtPrompt.setText("Önbellekten Yüklendi (Aynı Gün):\n" + kayit.mesaj);
+                        binding.btnUret.setEnabled(true);
+                    });
+                    return;
+                }
+
+                runOnUiThread(() -> binding.txtPrompt.setText("1/2: Canlı hava verisi alınıyor..."));
                 HavaDurumuServisi.HavaBilgisi hava = HavaDurumuServisi.guncelHavaGetir(sehir);
 
                 String havaOzeti = String.format(
@@ -164,6 +194,10 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
                 });
 
                 GeminiGorselServisi.AiSonuc sonuc = GeminiGorselServisi.gorselDonustur(secilenBitmap, hava);
+
+                if (!sonuc.uygunDegil && sonuc.gorsel != null) {
+                    onbellegeKaydet(onbellekAnahtari, sonuc.gorsel, havaOzeti, sonuc.mesaj);
+                }
 
                 runOnUiThread(() -> {
                     if (sonuc.uygunDegil) {
@@ -197,6 +231,83 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
                 });
             }
         });
+    }
+
+    private String onbellekAnahtariOlustur(Uri uri, String sehir) {
+        String bugun = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        String ham = (uri != null ? uri.toString() : "foto") + "|"
+                + sehir.trim().toLowerCase(Locale.ROOT) + "|" + bugun;
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] ozet = md.digest(ham.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : ozet) {
+                sb.append(String.format(Locale.US, "%02x", b));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return String.valueOf(ham.hashCode());
+        }
+    }
+
+    private OnbellekKaydi onbellektenOku(String anahtar) {
+        File klasor = new File(getCacheDir(), ONBELLEK_KLASORU);
+        File gorselDosya = new File(klasor, anahtar + ".jpg");
+        File metaDosya = new File(klasor, anahtar + ".txt");
+        if (!gorselDosya.exists() || !metaDosya.exists()) {
+            return null;
+        }
+        try {
+            Bitmap bmp = BitmapFactory.decodeFile(gorselDosya.getAbsolutePath());
+            if (bmp == null) return null;
+
+            String havaOzeti;
+            StringBuilder mesajSb = new StringBuilder();
+            try (BufferedReader br = new BufferedReader(
+                    new InputStreamReader(new FileInputStream(metaDosya), StandardCharsets.UTF_8))) {
+                havaOzeti = br.readLine();
+                String satir;
+                while ((satir = br.readLine()) != null) {
+                    if (mesajSb.length() > 0) mesajSb.append("\n");
+                    mesajSb.append(satir);
+                }
+            }
+            if (havaOzeti == null) return null;
+            return new OnbellekKaydi(bmp, havaOzeti, mesajSb.toString());
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private void onbellegeKaydet(String anahtar, Bitmap gorsel, String havaOzeti, String mesaj) {
+        try {
+            File klasor = new File(getCacheDir(), ONBELLEK_KLASORU);
+            if (!klasor.exists()) {
+                klasor.mkdirs();
+            }
+            File gorselDosya = new File(klasor, anahtar + ".jpg");
+            try (FileOutputStream fos = new FileOutputStream(gorselDosya)) {
+                gorsel.compress(Bitmap.CompressFormat.JPEG, 90, fos);
+            }
+            File metaDosya = new File(klasor, anahtar + ".txt");
+            try (FileOutputStream fos = new FileOutputStream(metaDosya)) {
+                String icerik = (havaOzeti != null ? havaOzeti : "") + "\n" + (mesaj != null ? mesaj : "");
+                fos.write(icerik.getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static class OnbellekKaydi {
+        final Bitmap gorsel;
+        final String havaOzeti;
+        final String mesaj;
+
+        OnbellekKaydi(Bitmap gorsel, String havaOzeti, String mesaj) {
+            this.gorsel = gorsel;
+            this.havaOzeti = havaOzeti;
+            this.mesaj = mesaj;
+        }
     }
 
     private void karsilastirmaKirp(int yuzde) {
