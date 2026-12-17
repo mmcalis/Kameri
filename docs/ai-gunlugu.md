@@ -106,3 +106,10 @@
 - Doğrudan kullandığım çıktı — `HavaServisi` yardımcı sınıfı (koordinattan anlık sıcaklık ve hava kodu, Türkçe açıklama), anı ekleme ekranındaki hava satırı, detay ekranındaki "O gün vs. bugün" kartı, `ic_hava` simgesi ve `hava_metinleri.xml`.
 - Kendi yaptığım işlemler ve değişiklikler — Kenan'ın `HavaDurumuServisi` sınıfını inceledim; o şehir adıyla çalıştığı için T20'de kaydettiğimiz enlem/boylamı kullanan ayrı bir servis tercih ettim ve hava açıklamalarını onunkiyle aynı tuttum. API anahtarı gerektirmediği için repoya gizli bilgi girmedi.
 - Doğrulama — `assembleDebug` hatasız derlendi; emülatörde konum Kadıköy'e ayarlandı, formda "7°C · Parçalı Bulutlu" göründü, anı kaydedildi ve detay ekranındaki kartta "O gün" ve "Bugün" değerleri doğru geldi.
+
+## 16 Aralık 2026 — Baran Alihan Değer (T26 Haftalık temizlik bildirimi)
+
+- Araç ve amaç — Claude ile galeri temizliği için haftalık hatırlatma bildiriminin yazılması.
+- Doğrudan kullandığım çıktı — `HaftalikTemizlikBildirimi` (WorkManager ile 7 günde bir iş, bildirim kanalı, temizlik ekranını açan bildirim), `TemizlikHatirlaticiWorker` (bekleyen öneri sayısını Room'dan okur), Android 13+ bildirim izni isteği, `ic_bildirim_temizlik` simgesi ve `bildirim_metinleri.xml`.
+- Kendi yaptığım işlemler ve değişiklikler — Toplu silme Kenan'ın temizlik ekranında ("Tümünü Seç" / "Seçilenleri Sil") yapıldığı için tekrar yazılmadı; bildirim yalnızca `main`'deki `TemizlikOnerisiDao` ile çalışıyor. Bildirim izni reddedilirse uygulama normal çalışmaya devam ediyor.
+- Doğrulama — `assembleDebug` hatasız derlendi. Emülatör açılmadığı için cihazda henüz test edilmedi; izin penceresi ve bildirim emülatörde denenecek.
