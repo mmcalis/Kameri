@@ -212,6 +212,16 @@
                 android:minLines="3" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- T28: Anı detayından bugünkü hâline geçiş -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBugun"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:enabled="false"
+            android:text="@string/t28_bugun" />
+
         <!-- U: Güncelle -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGuncelle"

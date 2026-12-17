@@ -69,6 +69,14 @@ public class AniDetayActivity extends AppCompatActivity {
         binding = ActivityAniDetayBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         binding.geriDon.setOnClickListener(v -> finish());
+        binding.btnBugun.setOnClickListener(v -> {
+            Ani ani = mevcutAni;
+            if (ani == null) return;
+            Intent onizleme = new Intent(this, AiBugunkuHalActivity.class);
+            onizleme.putExtra(AiBugunkuHalActivity.FOTO, ani.fotoYolu);
+            onizleme.putExtra(AiBugunkuHalActivity.KONUM, KonumEtiketi.sehir(ani.konumAdi));
+            startActivity(onizleme);
+        });
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
             Insets bosluk = insets.getInsets(WindowInsetsCompat.Type.systemBars()
@@ -140,6 +148,7 @@ public class AniDetayActivity extends AppCompatActivity {
             binding.etNot.setText(ani.notMetni);
         }
 
+        binding.btnBugun.setEnabled(true);
         binding.btnGuncelle.setEnabled(true);
         binding.btnSil.setEnabled(true);
     }
@@ -295,6 +304,7 @@ public class AniDetayActivity extends AppCompatActivity {
 
     /** İşlem sürerken iki kez basılmasın diye butonları kapatır. */
     private void butonlariKilitle(boolean kilitli) {
+        binding.btnBugun.setEnabled(!kilitli && mevcutAni != null);
         binding.btnGuncelle.setEnabled(!kilitli);
         binding.btnSil.setEnabled(!kilitli);
     }

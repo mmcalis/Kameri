@@ -208,3 +208,9 @@
 - Doğrudan kullandığım çıktı — `GirisProfilFragment.java` içindeki `t.isSuccessful()` hata kontrolü, `TemizlikActivity.java` içindeki `delete()` sonuç doğrulaması ve `AndroidManifest.xml` / `docs/ai-gunlugu.md` birleştirme düzenlemeleri.
 - Kendi yaptığım işlemler ve değişiklikler — PR #37'de profil kaydı başarısız olursa açık hata mesajı gösterecek kontrolü ekledim; PR #24'te yalnızca gerçekten silinen dosyaların (`silinenSatir > 0`) veritabanında işaretlenmesini sağladım ve `main` çakışmalarını çözdüm; PR #23'te galeri ve dört ana sekmeyi koruyarak `main` birleştirmesini tamamladım.
 - Doğrulama — Medium Phone API 37.0 emülatöründe kayıt/giriş/profil düzenleme ve galeri temizliği (Tut, çoklu seçim, iptal, onaylı silme) akışları test edilip doğrulandı.
+
+## 17 Aralık 2026 — Muhammet Mustafa Çalış — T28
+- Amaç — Anı detayından Ö4 ekranına aynı fotoğraf ve varsa şehirle geçiş.
+- Araç — ChatGPT ile bağlantı yaması ve test planı hazırladım.
+- Kendi kontrolüm — Medium Phone API 37.0 emülatöründe anı detayından Bugünkü hâlini gör düğmesiyle aynı fotoğrafın ve şehir bilgisinin aktarıldığını, konumsuz anıda önceki şehrin taşınmadığını, internet kapalıyken yerel Kar efekti ile önce/sonra çubuğunun çalıştığını ve geri dönünce orijinal anının korunduğunu doğruladım.
+- Kalan — Ortak sürümde inceleme ve onay sonrası son doğrulama.
