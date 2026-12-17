@@ -75,6 +75,34 @@
             android:textColor="?attr/colorOnSurface"
             android:accessibilityLiveRegion="polite"
             android:visibility="gone" />
+        <!-- T20: Konum satırı. Java'da metni değişecek: "Konum alınıyor…" → "Kadıköy, İstanbul" -->
+        <TextView
+            android:id="@+id/txtKonum"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:text="@string/konum_bekleniyor"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            app:drawableStartCompat="@drawable/ic_konum"
+            app:drawableTint="?attr/colorPrimary" />
+
+        <!-- Ö3: Anlık hava. Konum bulununca Java'da dolar ("12°C · Parçalı Bulutlu"), yoksa gizli kalır -->
+        <TextView
+            android:id="@+id/txtHava"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_hava"
+            app:drawableTint="?attr/colorPrimary"
+            tools:text="12°C · Parçalı Bulutlu"
+            tools:visibility="visible" />
 
         <!-- Ö2: Duygu seçimi (tek seçim). Metinler galerideki rozet renkleriyle aynı. -->
         <TextView

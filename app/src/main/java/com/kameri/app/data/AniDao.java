@@ -41,4 +41,7 @@ public interface AniDao {
             + "(COALESCE(renkKategorisi, '') = '' OR COALESCE(baskinRenkHex, '') = '')")
     int renkYaz(long id, String yol, String hex, String kategori);
 
+    // T27: Sadece konumu olan anılar (haritadaki pinler için)
+    @Query("SELECT * FROM anilar WHERE enlem IS NOT NULL AND boylam IS NOT NULL")
+    LiveData<List<Ani>> konumlulariIzle();
 }

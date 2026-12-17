@@ -26,6 +26,7 @@ import com.kameri.app.data.AppDatabase;
 import com.kameri.app.databinding.ActivityAniDetayBinding;
 import com.kameri.app.util.AppExecutors;
 import com.kameri.app.util.FotoDosyalari;
+import com.kameri.app.util.HavaServisi;
 
 import java.io.File;
 import java.text.DateFormat;
@@ -42,6 +43,9 @@ public class AniDetayActivity extends AppCompatActivity {
 
     private static final String TAG = "AniDetayActivity";
     private static final String EKSTRA_ANI_ID = "ani_id";
+
+    /** Ö3: bugünkü hava bir kez çekilsin diye. */
+    private boolean bugunkuHavaIstendi;
 
     private ActivityAniDetayBinding binding;
     private AniDao aniDao;
@@ -129,6 +133,8 @@ public class AniDetayActivity extends AppCompatActivity {
             binding.txtKonumAdi.setText(ani.konumAdi);
         }
 
+        havaKartiniGoster(ani);
+
         if (formuDoldur) {
             duyguyuSec(ani.duyguEtiketi);
             binding.etNot.setText(ani.notMetni);
@@ -136,6 +142,41 @@ public class AniDetayActivity extends AppCompatActivity {
 
         binding.btnGuncelle.setEnabled(true);
         binding.btnSil.setEnabled(true);
+    }
+
+    /** Ö3: konumu olan anıda "o gün" havasını yazar, "bugün" havasını aynı yerden çeker. */
+    private void havaKartiniGoster(@NonNull Ani ani) {
+        if (ani.enlem == null || ani.boylam == null) {
+            binding.kartHava.setVisibility(View.GONE);
+            return;
+        }
+        binding.kartHava.setVisibility(View.VISIBLE);
+        if (ani.cekildigiHava != null) {
+            binding.txtHavaOGun.setText(ani.cekildigiHava);
+        } else {
+            binding.txtHavaOGun.setText(R.string.hava_kayit_yok);
+        }
+
+        // Güncelle'den sonra ekran yeniden yazılınca bugünkü havayı tekrar çekme
+        if (bugunkuHavaIstendi) {
+            return;
+        }
+        bugunkuHavaIstendi = true;
+        double enlem = ani.enlem;
+        double boylam = ani.boylam;
+        AppExecutors.runInBackground(() -> {
+            String bugun = HavaServisi.anlikHava(enlem, boylam);
+            AppExecutors.runOnMain(() -> {
+                if (isDestroyed()) {
+                    return;
+                }
+                if (bugun != null) {
+                    binding.txtHavaBugun.setText(bugun);
+                } else {
+                    binding.txtHavaBugun.setText(R.string.hava_alinamadi);
+                }
+            });
+        });
     }
 
     /** Kayıtlı duygu metnine sahip çipi işaretler (ör. "Mutlu"). */

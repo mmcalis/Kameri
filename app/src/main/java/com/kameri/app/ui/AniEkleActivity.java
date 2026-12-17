@@ -1,9 +1,14 @@
 package com.kameri.app.ui;
 
+import android.Manifest;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.text.Editable;
 import android.util.Log;
 import android.view.View;
@@ -15,7 +20,9 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
+import androidx.core.location.LocationManagerCompat;
 import androidx.core.os.BundleCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -30,12 +37,15 @@ import com.kameri.app.data.AppDatabase;
 import com.kameri.app.databinding.ActivityAniEkleBinding;
 import com.kameri.app.util.AppExecutors;
 import com.kameri.app.util.FotoDosyalari;
+import com.kameri.app.util.HavaServisi;
+import com.kameri.app.util.SehirBulucu;
 
 /**
- * T15 + Ö2 + T16 (ekleme) - Anı ekleme ekranı (Baran Alihan Değer).
+ * T15 + Ö2 + T16 (ekleme) + T20 (konum) + Ö3 (hava) - Anı ekleme ekranı (Baran Alihan Değer).
  *
  * Akış: fotoğraf çek / galeriden seç → önizle → duygu ve not gir → Kaydet.
  * Kaydet'te fotoğraf uygulama klasörüne kopyalanır ve Room'a yeni bir Ani yazılır.
+ * Ekran açılınca konum izni istenir; izin verilirse konum ve şehir adı da kaydedilir.
  */
 public class AniEkleActivity extends AppCompatActivity {
 
@@ -44,6 +54,11 @@ public class AniEkleActivity extends AppCompatActivity {
     // Ekran döndürülünce seçimin kaybolmaması için saklanan anahtarlar
     private static final String ANAHTAR_SECILEN_FOTO = "secilen_foto";
     private static final String ANAHTAR_KAMERA_URI = "kamera_uri";
+    private static final String ANAHTAR_ENLEM = "enlem";
+    private static final String ANAHTAR_BOYLAM = "boylam";
+    private static final String ANAHTAR_KONUM_ADI = "konum_adi";
+    private static final String ANAHTAR_KONUM_YAZISI = "konum_yazisi";
+    private static final String ANAHTAR_HAVA = "hava";
 
     // XML'deki tüm elemanlara bu nesne üzerinden ulaşıyoruz (binding.btnKamera gibi)
     private ActivityAniEkleBinding binding;
@@ -58,6 +73,22 @@ public class AniEkleActivity extends AppCompatActivity {
     /** Kameraya verdiğimiz geçici dosyanın adresi (çekim bitene kadar tutulur). */
     @Nullable
     private Uri bekleyenKameraUri;
+
+    /** T20: bulunan konum. İzin yoksa veya bulunamadıysa null kalır. */
+    @Nullable
+    private Double enlem;
+    @Nullable
+    private Double boylam;
+    @Nullable
+    private String konumAdi;
+
+    /** Ö3: kayıt anındaki hava ("12°C · Parçalı Bulutlu"). Konum yoksa null. */
+    @Nullable
+    private String hava;
+
+    /** Ekran kapanırsa süren konum isteğini iptal etmek için. */
+    @Nullable
+    private CancellationSignal konumIptal;
 
     // Galeri: Android'in fotoğraf seçicisi. İzin istemeye gerek yok.
     private final ActivityResultLauncher<PickVisualMediaRequest> galeriSecici =
@@ -75,6 +106,16 @@ public class AniEkleActivity extends AppCompatActivity {
                     fotografiGoster(bekleyenKameraUri);
                 }
                 bekleyenKameraUri = null;
+            });
+
+    // T20: konum izni. Kullanıcı yaklaşık konuma izin verse de yeterli.
+    private final ActivityResultLauncher<String[]> konumIzni =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), sonuc -> {
+                if (konumIzniVar()) {
+                    konumuAl();
+                } else {
+                    binding.txtKonum.setText(R.string.konum_izin_yok);
+                }
             });
 
     @Override
@@ -104,6 +145,23 @@ public class AniEkleActivity extends AppCompatActivity {
             }
         }
 
+        // T20: konum daha önce bulunduysa tekrar sorma, yoksa izin iste
+        if (savedInstanceState != null && savedInstanceState.containsKey(ANAHTAR_KONUM_YAZISI)) {
+            if (savedInstanceState.containsKey(ANAHTAR_ENLEM)) {
+                enlem = savedInstanceState.getDouble(ANAHTAR_ENLEM);
+                boylam = savedInstanceState.getDouble(ANAHTAR_BOYLAM);
+            }
+            konumAdi = savedInstanceState.getString(ANAHTAR_KONUM_ADI);
+            binding.txtKonum.setText(savedInstanceState.getCharSequence(ANAHTAR_KONUM_YAZISI));
+            havayiGoster(savedInstanceState.getString(ANAHTAR_HAVA));
+        } else if (konumIzniVar()) {
+            konumuAl();
+        } else {
+            konumIzni.launch(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION});
+        }
+
         binding.btnGaleri.setOnClickListener(v -> galeriAc());
         binding.btnKamera.setOnClickListener(v -> kameraAc());
         binding.btnKaydet.setOnClickListener(v -> kaydet());
@@ -114,6 +172,93 @@ public class AniEkleActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         outState.putParcelable(ANAHTAR_SECILEN_FOTO, secilenFoto);
         outState.putParcelable(ANAHTAR_KAMERA_URI, bekleyenKameraUri);
+        // Konum hâlâ aranıyorsa saklama; döndürülünce yeniden aransın
+        if (konumIptal == null) {
+            if (enlem != null && boylam != null) {
+                outState.putDouble(ANAHTAR_ENLEM, enlem);
+                outState.putDouble(ANAHTAR_BOYLAM, boylam);
+            }
+            outState.putString(ANAHTAR_KONUM_ADI, konumAdi);
+            outState.putCharSequence(ANAHTAR_KONUM_YAZISI, binding.txtKonum.getText());
+            outState.putString(ANAHTAR_HAVA, hava);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (konumIptal != null) {
+            konumIptal.cancel();
+        }
+        super.onDestroy();
+    }
+
+    private boolean konumIzniVar() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Cihazdan güncel konumu ister. Sonuç gelince konumGeldi() çalışır. */
+    @SuppressWarnings("MissingPermission") // konumIzniVar() ile kontrol edildikten sonra çağrılıyor
+    private void konumuAl() {
+        LocationManager yonetici = ContextCompat.getSystemService(this, LocationManager.class);
+        if (yonetici == null || !LocationManagerCompat.isLocationEnabled(yonetici)) {
+            binding.txtKonum.setText(R.string.konum_bulunamadi);
+            return;
+        }
+        // GPS açıksa onu, değilse ağ konumunu kullan
+        String saglayici = yonetici.isProviderEnabled(LocationManager.GPS_PROVIDER)
+                ? LocationManager.GPS_PROVIDER : LocationManager.NETWORK_PROVIDER;
+
+        binding.txtKonum.setText(R.string.konum_bekleniyor);
+        konumIptal = new CancellationSignal();
+        LocationManagerCompat.getCurrentLocation(yonetici, saglayici, konumIptal,
+                ContextCompat.getMainExecutor(this), konum -> {
+                    konumIptal = null;
+                    if (konum == null) {
+                        // Taze konum gelmediyse son bilinen konumu dene
+                        konum = yonetici.getLastKnownLocation(saglayici);
+                    }
+                    konumGeldi(konum);
+                });
+    }
+
+    /** Konumu saklar; şehir adını ve anlık havayı arka planda bulup ekrana yazar. */
+    private void konumGeldi(@Nullable Location konum) {
+        if (konum == null) {
+            binding.txtKonum.setText(R.string.konum_bulunamadi);
+            return;
+        }
+        double bulunanEnlem = konum.getLatitude();
+        double bulunanBoylam = konum.getLongitude();
+        enlem = bulunanEnlem;
+        boylam = bulunanBoylam;
+
+        Context uygulama = getApplicationContext();
+        AppExecutors.runInBackground(() -> {
+            String yerAdi = SehirBulucu.yerAdiBul(uygulama, bulunanEnlem, bulunanBoylam);
+            String bulunanHava = HavaServisi.anlikHava(bulunanEnlem, bulunanBoylam);
+            AppExecutors.runOnMain(() -> {
+                if (isDestroyed()) {
+                    return;
+                }
+                konumAdi = yerAdi;
+                if (yerAdi != null) {
+                    binding.txtKonum.setText(yerAdi);
+                } else {
+                    binding.txtKonum.setText(R.string.konum_sehir_yok);
+                }
+                havayiGoster(bulunanHava);
+            });
+        });
+    }
+
+    /** Ö3: havayı saklar; bulunduysa konumun altında gösterir. */
+    private void havayiGoster(@Nullable String bulunanHava) {
+        hava = bulunanHava;
+        binding.txtHava.setVisibility(bulunanHava != null ? View.VISIBLE : View.GONE);
+        binding.txtHava.setText(bulunanHava);
     }
 
     private void galeriAc() {
@@ -189,6 +334,10 @@ public class AniEkleActivity extends AppCompatActivity {
         RenkAnalizi renk = secilenRenk;
         String duygu = secilenDuygu();
         String not = girilenNot();
+        Double kayitEnlem = enlem;
+        Double kayitBoylam = boylam;
+        String kayitKonumAdi = konumAdi;
+        String kayitHava = hava;
 
         AppExecutors.runInBackground(() -> {
             try {
@@ -201,6 +350,10 @@ public class AniEkleActivity extends AppCompatActivity {
                     ani.baskinRenkHex = renk.hex;
                     ani.renkKategorisi = renk.kategori;
                 }
+                ani.enlem = kayitEnlem;
+                ani.boylam = kayitBoylam;
+                ani.konumAdi = kayitKonumAdi;
+                ani.cekildigiHava = kayitHava;
 
                 AppDatabase.getInstance(uygulama).aniDao().ekle(ani);
                 FotoDosyalari.kameraGecicileriniSil(uygulama);
