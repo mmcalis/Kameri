@@ -14,6 +14,12 @@
     <string name="ani_formu_hata_kamera">Bu cihazda kamera uygulaması bulunamadı</string>
     <string name="ani_formu_gecici_giris">Anı ekle (geçici giriş)</string>
 
+    <!-- T20: Konum satırı metinleri -->
+    <string name="konum_bekleniyor">Konum alınıyor…</string>
+    <string name="konum_izin_yok">Konum eklenmedi (izin verilmedi)</string>
+    <string name="konum_bulunamadi">Konum bulunamadı</string>
+    <string name="konum_sehir_yok">Konum alındı (şehir adı bulunamadı)</string>
+
     <!-- Duygu etiketleri: veritabanına bu metinler yazılır, galerideki rozet renkleri bunlara göre seçilir -->
     <string name="duygu_mutlu">Mutlu</string>
     <string name="duygu_huzurlu">Huzurlu</string>

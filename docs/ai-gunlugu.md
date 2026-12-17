@@ -91,3 +91,18 @@
 - Kendi çalışmam — Ayrı dalda birleşimi uyguladım, dosyaları inceledim ve emülatörde gerçek kayıtlarla denedim. Kamera, kayıt ve detay işlemlerinin temel kodu Baran Alihan Değer’e ait.
 - Doğrulama — Galeriden kayıt, not ve duygu araması, detay, güncelleme, silmeden vazgeçme, onaylı silme, yeniden açılış, Room tablosu ve dosya temizliği geçti. Kamera sonucunu #19’da belirttim.
 - Takip — Birleşik sürümün ekip incelemesi ve ana dala alınması.
+
+## 14 Aralık 2026 — Baran Alihan Değer (T20 GPS konum ve şehir adı)
+
+- Araç ve amaç — Claude ile anı ekleme ekranına konum izni, güncel konum alma ve şehir adını bulma özelliğinin eklenmesi.
+- Doğrudan kullandığım çıktı — `AniEkleActivity` içindeki konum izni (`RequestMultiplePermissions`), `LocationManagerCompat.getCurrentLocation` ile konum alma, `SehirBulucu` yardımcı sınıfı (Geocoder ile "İlçe, İl"), manifest izinleri, `ic_konum` simgesi ve konum metinleri.
+- Kendi yaptığım işlemler ve değişiklikler — Konumun kayıt sırasında `Ani` tablosundaki hazır `enlem`, `boylam`, `konumAdi` alanlarına yazılmasına karar verdim; izin verilmezse anının yine konumsuz kaydedilebilmesini istedim; ekran döndürülünce konumun tekrar sorulmamasını kontrol ettim.
+- Doğrulama — `assembleDebug` hatasız derlendi; emülatörde konum Kadıköy'e ayarlandı (`adb emu geo fix`), izin penceresi onaylandı, ekranda "Kadıköy, İstanbul" göründü; kaydedilen anının Room `anilar` tablosunda enlem 40.99, boylam 29.03 ve "Kadıköy, İstanbul" ile yazıldığı kontrol edildi.
+
+
+## 14 Aralık 2026 — Baran Alihan Değer (Ö3 "O gün vs. bugün" hava kartı)
+
+- Araç ve amaç — Claude ile Open-Meteo üzerinden anının çekildiği yerdeki havayı kaydetme ve detay ekranında bugünkü havayla karşılaştırma.
+- Doğrudan kullandığım çıktı — `HavaServisi` yardımcı sınıfı (koordinattan anlık sıcaklık ve hava kodu, Türkçe açıklama), anı ekleme ekranındaki hava satırı, detay ekranındaki "O gün vs. bugün" kartı, `ic_hava` simgesi ve `hava_metinleri.xml`.
+- Kendi yaptığım işlemler ve değişiklikler — Kenan'ın `HavaDurumuServisi` sınıfını inceledim; o şehir adıyla çalıştığı için T20'de kaydettiğimiz enlem/boylamı kullanan ayrı bir servis tercih ettim ve hava açıklamalarını onunkiyle aynı tuttum. API anahtarı gerektirmediği için repoya gizli bilgi girmedi.
+- Doğrulama — `assembleDebug` hatasız derlendi; emülatörde konum Kadıköy'e ayarlandı, formda "7°C · Parçalı Bulutlu" göründü, anı kaydedildi ve detay ekranındaki kartta "O gün" ve "Bugün" değerleri doğru geldi.
