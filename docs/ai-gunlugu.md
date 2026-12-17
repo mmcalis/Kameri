@@ -22,6 +22,12 @@
 - Kendi yaptığım işlemler ve değişiklikler — 4 tablonun alanlarını ve tiplerini belirledim; entity sınıflarını, `AniDao` ve `AppDatabase` (Singleton) sınıflarını yazdım.
 - Doğrulama — Ctrl+F9 ile hatasız derlendi, uygulama emülatörde açıldı.
 
+## 1 Aralık 2026 — Baran Alihan Değer
+
+- Araç ve amaç — Claude ile T09 Firebase kurulumu ve Gradle ayarları.
+- Doğrudan kullandığım çıktı — Gradle'daki Firebase satırları ve `docs/firebase-yapisi.md` notu.
+- Kendi yaptığım işlemler ve değişiklikler — Firebase projesini açtım, Android uygulamasını kaydettim, Authentication ve Firestore'u etkinleştirdim; Storage ücretli olduğu için fotoğrafları Firestore'da Base64 saklama kararını verdim.
+- Doğrulama — Gradle sync ve derleme hatasız tamamlandı.
 
 ## 28 Kasım 2026 - Kenan Berk Eriş (Ö6 Prototip)
 
@@ -30,6 +36,15 @@
 - Kendi yaptığım işlemler ve değişiklikler - Sınıfı projenin `com.kameri.app.temizlik` paket yapısına yerleştirdim, algoritma mantığını ve eşik değerini inceledim.
 - Doğrulama - Dosyanın paket yapısıyla uyumlu şekilde eklendiği ve yeni `feature/` dalında commit edildiği doğrulandı.
 
+
+## 2 Aralık 2026 — Muhammet Mustafa Çalış — T12 tema ve gezinme
+
+- Araç ve amaç — Kameri’nin Figma taslaklarındaki dört ana sekmeyi Java/XML uygulamasına taşımak için ChatGPT’den yardım aldım.
+- Doğrudan kullandığım çıktı — Açık ve koyu tema kaynaklarını, alt menüyü, gezinme grafiğini ve ekranları bağlayan Java kodunu kullandım.
+- Kendi yaptığım çalışma — T12 değişikliklerini çalışma dalıma uyguladım. Uygulamayı Android Studio’da derleyip sekmeleri ve Anı ekle geçişini emülatörde denedim.
+- Doğrulama — Medium Phone API 37.0 üzerinde dört sekme açıldı. Anı ekle ekranından hem üstteki okla hem Android’in geri hareketiyle Galeri’ye döndüm. Ekranı döndürünce Harita seçili kaldı. Açık ve koyu temada yazıları ve seçili sekmeyi kontrol ettim.
+
+
 ## 3 Aralık 2026 - Kenan Berk Eriş (Ö6 Temizlik Ekranı ve Room Entegrasyonu)
 
 - Araç ve amaç - Gemini ile `TemizlikOnerisiDao` arayüzü, `activity_temizlik.xml` ekran tasarımı ve `TemizlikActivity.java` kodunun oluşturulması.
@@ -37,12 +52,74 @@
 - Kendi yaptığı işlemler ve değişiklikler - `AppDatabase` bağlantısını yaptım, emülatörde gerçek fotoğraflarla test ettim; yüksek kontrastlı bulanık fotoğraflar için `BULANIKLIK_ESIGI` değerini `350.0` olarak kalibre ettim ve ham skoru kullanıcı için `%0–100` netlik yüzdesine çevirdim.
 - Doğrulama - Emülatörde fotoğraf seçimi, bulanıklık tespiti, onaylı silme ve Room veritabanı sayaç güncellemesi canlı olarak test edilip doğrulandı.
 
+
+## 4 Aralık 2026 — Muhammet Mustafa Çalış — T13 ana galeri
+
+- Araç ve amaç — ChatGPT ile ana galeri arayüzünün hazırlanması, Room veritabanındaki anıların listelenmesi ve duygu rozetlerinin oluşturulması.
+- Doğrudan kullandığım çıktı — Java/XML galeri kodu, RecyclerView adaptörü, Room sorgusu, renkli duygu rozetleri ve yerel önizleme kodu.
+- Kendi yaptığım çalışma — T12 dalını güncelledim. T13 çalışma dalını oluşturdum, galeri kodlarını projeye uyguladım ve emülatörde denedim. Geçici önizleme değişikliklerini geri aldım.
+- Doğrulama — Medium Phone API 37.0 üzerinde altı fotoğrafın iki sütunda gösterildiğini, beş farklı duygu rozetini ve etiketsiz kartı kontrol ettim. Açık ve koyu temayı, ekran döndürmeyi, Anı Ekle ve Temizlik ekranlarına geçişleri denedim.
+- Bekleyen çalışma — Kamera, anı kaydetme ve anı detay ekranlarının ekip çalışmalarına bağlanması.
+
+
+## 5 Aralık 2026 — Muhammet Mustafa Çalış — T14 galeri araması
+
+- Araç ve amaç — Galeride not ve duyguya göre arama eklemek için ChatGPT’den destek aldım.
+- Doğrudan kullandığım çıktı — Java arama sınıfını, galeri ekranı değişikliklerini, XML kaynaklarını, birim testlerini ve geçici önizleme kodunu kullandım.
+- Kendi yaptığım çalışma — T14 dalını açtım, değişiklikleri uyguladım, örnek kayıtlarla sonuçları karşılaştırdım ve geçici önizlemeyi geri aldım.
+- Doğrulama — 10 birim testi geçti. Medium Phone API 37.0 üzerinde “Palandöken” ve “palandoken” aynı etiketsiz anıyı, “Huzurlu” ilk anıyı, “gunes” iki anıyı gösterdi. Eşleşmeyen aramayı temizlediğimde altı kart geri geldi. Ekran döndürmeyi, iki temayı ve normal uygulamaya dönüşü kontrol ettim.
+- Bekleyen çalışma — Ekip ekranları birleştiğinde gerçek bir anı ekleyip not ve duygu değişikliklerinin arama sonuçlarına yansımasını birlikte deneyeceğiz.
+
+## 7 Aralık 2026 — Baran Alihan Değer (T15 Kamera + Ö2 Duygu/Not + Anı kaydetme)
+
+- Araç ve amaç — Claude ile anı ekleme ekranının (fotoğraf çek / galeriden seç, duygu ve not formu, Room'a kaydetme) yazılması.
+- Doğrudan kullandığım çıktı — `AniEkleActivity`, `FotoDosyalari` yardımcı sınıfı, `activity_ani_ekle.xml` tasarımı, FileProvider ayarı (`dosya_yollari.xml`, manifest) ve ana ekrandaki geçici giriş butonu.
+- Kendi yaptığım işlemler ve değişiklikler — Ekranı Android Studio sihirbazıyla oluşturdum, ViewBinding ve buton yapısını inceledim; duygu etiketlerini Mustafa'nın galeri rozet renkleriyle (Mutlu, Huzurlu, Heyecanlı, Nostaljik, Melankolik) aynı tuttum; metin adlarını T12 ile çakışmayacak şekilde `ani_formu_` önekiyle ayırdım.
+- Doğrulama — `assembleDebug` hatasız derlendi; emülatörde fotoğraf çekme → önizleme → duygu + not → Kaydet akışı denendi; fotoğrafın `files/anilar` klasörüne kopyalandığı ve Room `anilar` tablosuna kaydın yazıldığı kontrol edildi.
+
+## 8 Aralık 2026 — Baran Alihan Değer (T16 Anı CRUD: detay, güncelle, sil)
+
+- Araç ve amaç — Claude ile anı detay ekranının (tek anıyı görüntüleme, duygu/not güncelleme, onaylı silme) yazılması.
+- Doğrudan kullandığım çıktı — `AniDetayActivity`, `activity_ani_detay.xml`, `FotoDosyalari.aniFotografiniSil` ve ana ekrandaki geçici "Son anıyı aç" butonu.
+- Kendi yaptığım işlemler ve değişiklikler — CRUD'un hangi parçasının bende, hangisinin Mustafa'nın galerisinde (listeleme) olduğunu belirledim; galeriden açılış için `AniDetayActivity.ac(context, id)` kısayolunu istedim; T08'de yazdığım `AniDao.guncelle/sil` metotlarının kullanıldığını kontrol ettim.
+- Doğrulama — `assembleDebug` hatasız derlendi; emülatörde kayıtlı anı açıldı, duygu Mutlu→Nostaljik ve not değiştirilip Room'da güncellendiği, silme sonrası satırın ve fotoğraf dosyasının kaldırıldığı kontrol edildi.
+
 ## 10 Aralık 2026 – Ö6: AI Galeri Temizleme Modülü
 - **Kullanılan Araç:** Gemini
 - **Kapsam:** Mevcut Room veritabanı şemasına (`com.kameri.app.data`) dokunmadan cihaz içi (offline) galeri tarama, analiz ve temizleme ekranının uçtan uca geliştirilmesi.
 - **Yapılan Çalışmalar:**
-    - `AndroidManifest.xml` dosyasına Android sürümlerine uygun galeri okuma izinleri eklendi.
-    - `GaleriTemizlikAnalizoru.java` güncellendi: ekran görüntüsü tespiti, indirilen görsel tespiti (`Download`, sosyal medya klasörleri, `.webp`/MIME), `inSampleSize` ile RAM/OOM koruması, 3×3 Crete algısal netlik metriği (`BULANIKLIK_ESIGI = 42.0`) ve 64-bit `dHash` benzer kare tespiti (`BENZERLIK_ESIGI = 8`) eklendi.
-    - `GaleriTarayici.java` oluşturuldu: `MediaStore` üzerinden arka planda galeri taraması, `ekran_goruntusu → bulanik → indirilen → benzer` öncelik sırasıyla Room (`temizlik_onerileri`) kaydı ve eski/bozuk kayıtların doğrulanması sağlandı.
-    - `TemizlikActivity.java`, `TemizlikOneriAdapter.java`, `activity_temizlik.xml` ve `item_temizlik_oneri.xml` tamamlandı: kategori filtreleri, kart üzerinde **Görseli Göster** (büyük önizleme), **Tut**, **Sil**, çoklu seçim ve Android 11+ için `MediaStore.createDeleteRequest` ile sistem onaylı gerçek silme akışı eklendi.
+  - `AndroidManifest.xml` dosyasına Android sürümlerine uygun galeri okuma izinleri eklendi.
+  - `GaleriTemizlikAnalizoru.java` güncellendi: ekran görüntüsü tespiti, indirilen görsel tespiti (`Download`, sosyal medya klasörleri, `.webp`/MIME), `inSampleSize` ile RAM/OOM koruması, 3×3 Crete algısal netlik metriği (`BULANIKLIK_ESIGI = 42.0`) ve 64-bit `dHash` benzer kare tespiti (`BENZERLIK_ESIGI = 8`) eklendi.
+  - `GaleriTarayici.java` oluşturuldu: `MediaStore` üzerinden arka planda galeri taraması, `ekran_goruntusu → bulanik → indirilen → benzer` öncelik sırasıyla Room (`temizlik_onerileri`) kaydı ve eski/bozuk kayıtların doğrulanması sağlandı.
+  - `TemizlikActivity.java`, `TemizlikOneriAdapter.java`, `activity_temizlik.xml` ve `item_temizlik_oneri.xml` tamamlandı: kategori filtreleri, kart üzerinde **Görseli Göster** (büyük önizleme), **Tut**, **Sil**, çoklu seçim ve Android 11+ için `MediaStore.createDeleteRequest` ile sistem onaylı gerçek silme akışı eklendi.
 - **Test & Düzeltmeler:** Emülatör testlerinde gece/bokeh fotoğrafı netlik ayrımı ve `RGB_565` basamaklanma kaynaklı yanlış skorlar 3×3 algısal netlik filtresi ve `ARGB_8888` okuma ile giderildi; tüm filtre ve silme akışları doğrulandı.
+
+## 11 Aralık 2026 — K2 galeri ve anı bağlantısı — Muhammet Mustafa Çalış
+
+- Araç ve amaç — T14 galerisi ile Alihan’ın anı ekleme ve detay çalışmalarını bağlamak için ChatGPT kullandım.
+- Doğrudan kullandığım çıktı — Sürüm kontrollü birleştirme betiği, ekran bağlantıları, geri düğmeleri ve deneme adımları.
+- Kendi çalışmam — Ayrı dalda birleşimi uyguladım, dosyaları inceledim ve emülatörde gerçek kayıtlarla denedim. Kamera, kayıt ve detay işlemlerinin temel kodu Baran Alihan Değer’e ait.
+- Doğrulama — Galeriden kayıt, not ve duygu araması, detay, güncelleme, silmeden vazgeçme, onaylı silme, yeniden açılış, Room tablosu ve dosya temizliği geçti. Kamera sonucunu #19’da belirttim.
+- Takip — Birleşik sürümün ekip incelemesi ve ana dala alınması.
+
+## 14 Aralık 2026 — Baran Alihan Değer (T20 GPS konum ve şehir adı)
+
+- Araç ve amaç — Claude ile anı ekleme ekranına konum izni, güncel konum alma ve şehir adını bulma özelliğinin eklenmesi.
+- Doğrudan kullandığım çıktı — `AniEkleActivity` içindeki konum izni (`RequestMultiplePermissions`), `LocationManagerCompat.getCurrentLocation` ile konum alma, `SehirBulucu` yardımcı sınıfı (Geocoder ile "İlçe, İl"), manifest izinleri, `ic_konum` simgesi ve konum metinleri.
+- Kendi yaptığım işlemler ve değişiklikler — Konumun kayıt sırasında `Ani` tablosundaki hazır `enlem`, `boylam`, `konumAdi` alanlarına yazılmasına karar verdim; izin verilmezse anının yine konumsuz kaydedilebilmesini istedim; ekran döndürülünce konumun tekrar sorulmamasını kontrol ettim.
+- Doğrulama — `assembleDebug` hatasız derlendi; emülatörde konum Kadıköy'e ayarlandı (`adb emu geo fix`), izin penceresi onaylandı, ekranda "Kadıköy, İstanbul" göründü; kaydedilen anının Room `anilar` tablosunda enlem 40.99, boylam 29.03 ve "Kadıköy, İstanbul" ile yazıldığı kontrol edildi.
+
+
+## 14 Aralık 2026 — Baran Alihan Değer (Ö3 "O gün vs. bugün" hava kartı)
+
+- Araç ve amaç — Claude ile Open-Meteo üzerinden anının çekildiği yerdeki havayı kaydetme ve detay ekranında bugünkü havayla karşılaştırma.
+- Doğrudan kullandığım çıktı — `HavaServisi` yardımcı sınıfı (koordinattan anlık sıcaklık ve hava kodu, Türkçe açıklama), anı ekleme ekranındaki hava satırı, detay ekranındaki "O gün vs. bugün" kartı, `ic_hava` simgesi ve `hava_metinleri.xml`.
+- Kendi yaptığım işlemler ve değişiklikler — Kenan'ın `HavaDurumuServisi` sınıfını inceledim; o şehir adıyla çalıştığı için T20'de kaydettiğimiz enlem/boylamı kullanan ayrı bir servis tercih ettim ve hava açıklamalarını onunkiyle aynı tuttum. API anahtarı gerektirmediği için repoya gizli bilgi girmedi.
+- Doğrulama — `assembleDebug` hatasız derlendi; emülatörde konum Kadıköy'e ayarlandı, formda "7°C · Parçalı Bulutlu" göründü, anı kaydedildi ve detay ekranındaki kartta "O gün" ve "Bugün" değerleri doğru geldi.
+
+## 16 Aralık 2026 — Baran Alihan Değer (T26 Haftalık temizlik bildirimi)
+
+- Araç ve amaç — Claude ile galeri temizliği için haftalık hatırlatma bildiriminin yazılması.
+- Doğrudan kullandığım çıktı — `HaftalikTemizlikBildirimi` (WorkManager ile 7 günde bir iş, bildirim kanalı, temizlik ekranını açan bildirim), `TemizlikHatirlaticiWorker` (bekleyen öneri sayısını Room'dan okur), Android 13+ bildirim izni isteği, `ic_bildirim_temizlik` simgesi ve `bildirim_metinleri.xml`.
+- Kendi yaptığım işlemler ve değişiklikler — Toplu silme Kenan'ın temizlik ekranında ("Tümünü Seç" / "Seçilenleri Sil") yapıldığı için tekrar yazılmadı; bildirim yalnızca `main`'deki `TemizlikOnerisiDao` ile çalışıyor. Bildirim izni reddedilirse uygulama normal çalışmaya devam ediyor.
+- Doğrulama — `assembleDebug` hatasız derlendi. Emülatör açılmadığı için cihazda henüz test edilmedi; izin penceresi ve bildirim emülatörde denenecek.
