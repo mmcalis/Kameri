@@ -17,6 +17,8 @@
         android:name="android.hardware.camera.any"
         android:required="false" />
 
+    <!-- T27: Harita parçalarını (OpenStreetMap) indirmek için; INTERNET yukarıda var -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- T26: Haftalık temizlik hatırlatıcısı (Android 13+ izin ister) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
