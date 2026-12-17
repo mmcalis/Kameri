@@ -26,4 +26,7 @@ public interface AniDao {
     @Query("SELECT * FROM anilar WHERE id = :id")
     Ani idIleGetir(long id);
 
+    // T27: Sadece konumu olan anılar (haritadaki pinler için)
+    @Query("SELECT * FROM anilar WHERE enlem IS NOT NULL AND boylam IS NOT NULL")
+    LiveData<List<Ani>> konumlulariIzle();
 }
