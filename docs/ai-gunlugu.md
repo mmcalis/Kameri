@@ -114,3 +114,17 @@
 - Doğrudan kullandığım çıktı — `AniPaylasici` yardımcı sınıfı (fotoğrafı 720 px'e küçültüp Base64'e çevirme, baskın renk, akış belgesi), detay ekranındaki "Akışa paylaş" butonu, onay penceresi, `ic_paylas` simgesi ve `paylasim_metinleri.xml`.
 - Kendi yaptığım işlemler ve değişiklikler — Alan adları Kenan'ın akış ekranının okuduğu alanlarla (`yazarUid`, `yazarAd`, `fotoBase64`, `baskinRenkHex`, `notMetni`, `konumAdi`, `begeniSayisi`, `tarih`) aynı tutuldu; Storage ücretli olduğu için fotoğraf Firestore'a Base64 olarak yazılıyor; giriş yapılmadan paylaşım engellendi.
 - Doğrulama — `assembleDebug` hatasız derlendi; emülatörde detay ekranında buton göründü ve giriş yapılmadan basınca uyarı verdiği kontrol edildi. Gerçek Firestore gönderimi, giriş ekranı (Kenan) birleşince giriş yapılmış hesapla denenecek.
+
+## 16 Aralık 2026 — Baran Alihan Değer (T26 Haftalık temizlik bildirimi)
+
+- Araç ve amaç — Claude ile galeri temizliği için haftalık hatırlatma bildiriminin yazılması.
+- Doğrudan kullandığım çıktı — `HaftalikTemizlikBildirimi` (WorkManager ile 7 günde bir iş, bildirim kanalı, temizlik ekranını açan bildirim), `TemizlikHatirlaticiWorker` (bekleyen öneri sayısını Room'dan okur), Android 13+ bildirim izni isteği, `ic_bildirim_temizlik` simgesi ve `bildirim_metinleri.xml`.
+- Kendi yaptığım işlemler ve değişiklikler — Toplu silme Kenan'ın temizlik ekranında ("Tümünü Seç" / "Seçilenleri Sil") yapıldığı için tekrar yazılmadı; bildirim yalnızca `main`'deki `TemizlikOnerisiDao` ile çalışıyor. Bildirim izni reddedilirse uygulama normal çalışmaya devam ediyor.
+- Doğrulama — `assembleDebug` hatasız derlendi. Emülatör açılmadığı için cihazda henüz test edilmedi; izin penceresi ve bildirim emülatörde denenecek.
+
+## 17 Aralık 2026 — Baran Alihan Değer (T27 Harita görünümü)
+
+- Araç ve amaç — Claude ile harita sekmesinde konumlu anıların pin olarak gösterilmesi.
+- Doğrudan kullandığım çıktı — `fragment_harita.xml` (tam ekran harita ve "Konumlu anı yok" kartı), gezinme dosyasında Harita sekmesinin `HaritaFragment`'a bağlanması, internet izni, osmdroid bağımlılığı.
+- Kendi yaptığım işlemler ve değişiklikler — `HaritaFragment` sınıfını adım adım yazdım: OpenStreetMap ayarları, Türkiye merkezli başlangıç, `AniDao.konumlulariIzle()` sorgusu, LiveData ile pinlerin güncellenmesi ve pine dokununca `AniDetayActivity`'nin açılması. Google Maps yerine anahtar istemeyen OpenStreetMap seçildi; repo herkese açık olduğu için anahtar sızma riski yok.
+- Doğrulama — Emülatörde Harita sekmesinde Kadıköy anısının pini göründü, pine dokununca doğru anının detayı açıldı. Konumsuz anılar sorguya girmediği için pin oluşmuyor; harita konum izni istemediği için izin reddi uygulamayı etkilemiyor.
