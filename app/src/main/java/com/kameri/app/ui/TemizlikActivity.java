@@ -355,17 +355,36 @@ public class TemizlikActivity extends AppCompatActivity {
                 .setTitle("Silme Onayı")
                 .setMessage(mesaj)
                 .setPositiveButton("Evet, Sil", (dialog, which) -> executor.execute(() -> {
+                    int silinenSayisi = 0;
                     for (TemizlikOnerisi oneri : hedefler) {
+                        boolean silindi = false;
                         try {
-                            if (oneri.medyaUri != null) {
-                                getContentResolver().delete(Uri.parse(oneri.medyaUri), null, null);
+                            if (oneri.medyaUri != null && !oneri.medyaUri.trim().isEmpty()) {
+                                int silinenSatir = getContentResolver().delete(Uri.parse(oneri.medyaUri), null, null);
+                                silindi = silinenSatir > 0;
                             }
                         } catch (Exception ignored) {
+                            silindi = false;
                         }
-                        dao.durumGuncelle(oneri.id, "silindi");
+
+                        if (silindi) {
+                            dao.durumGuncelle(oneri.id, "silindi");
+                            silinenSayisi++;
+                        }
                     }
+
+                    int toplamSilinen = silinenSayisi;
+                    int silinemeyen = hedefler.size() - toplamSilinen;
                     runOnUiThread(() -> {
-                        Toast.makeText(this, hedefler.size() + " öneri silindi.", Toast.LENGTH_SHORT).show();
+                        String sonucMesaji;
+                        if (toplamSilinen == 0) {
+                            sonucMesaji = "Silme işlemi başarısız oldu, kayıtlar korundu.";
+                        } else if (silinemeyen > 0) {
+                            sonucMesaji = toplamSilinen + " fotoğraf silindi, " + silinemeyen + " fotoğraf silinemedi.";
+                        } else {
+                            sonucMesaji = toplamSilinen + " fotoğraf galeriden silindi.";
+                        }
+                        Toast.makeText(this, sonucMesaji, Toast.LENGTH_SHORT).show();
                         onerileriYukle();
                     });
                 }))
