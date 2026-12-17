@@ -52,6 +52,8 @@ dependencies {
     implementation("androidx.palette:palette:1.0.0")
     // T27: harita (OpenStreetMap, ücretsiz, anahtar istemez)
     implementation("org.osmdroid:osmdroid-android:6.1.20")
+    // T26: haftalık temizlik bildirimi için arka plan iş planlayıcı
+    implementation("androidx.work:work-runtime:2.10.1")
 
     // Firebase (T09) - Storage ucretli (Blaze) oldugu icin kullanilmiyor; fotograflar Firestore'da Base64
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
