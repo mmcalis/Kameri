@@ -3,6 +3,16 @@
 ## 26 Kasım 2026 — Muhammet Mustafa Çalış
 
 - Araç ve amaç — ChatGPT ile Java/XML proje iskeletini hazırlama.
+
+## 28 Kasım 2026 — T07 Ekran Taslakları ve Prototip Geçişleri
+
+- **Kullanılan AI / tasarım önerisi:** Dokuz ekranı ilk aşamada sade gri kutularla (kaba taslak) çizmek; `Silme Onayı` ve `Paylaşım Onayı` pencerelerini telefon ekranı dışına ayrı birer `Frame` olarak çıkarıp `Open overlay` / `Close overlay` ile bağlamak; oturumu kapalı kullanıcı için `Paylaş → Giriş / Profil → Paylaşım Onayı` yolunu çizip diğer oturum senaryolarını akış belgesinde not olarak belirtmek.
+- **Kendi verdiğim yerleşim ve tasarım kararı:** Alt ekranlarda başlık kutusunu sağ üst köşeye konumlandırmak; alt menü düğmelerini ve harita konum işaretlerini pembe, onay kutusu düğmelerini mor renkle ayırarak tıklanabilir alanları belirginleştirmek; `Albümler` ekranında `Albüm sil` etiketini ve dört otomatik albüm kutusunun (`Renk`, `Duygu`, `Şehir`, `Ay`) yerleşimini çerçeveye sığacak şekilde düzenlemek.
+- **Figma `Present` ile denenen geçişler:**
+    - `Ana Galeri (+) → Kamera ve Anı Ekle (Kaydet) → Anı Detayı (Bugünkü hâlini gör) → AI Zaman Karşılaştırma → ←`
+    - `Ana Galeri (Huzurlu)`, `Harita (Palandöken Anısı)` ve `Albümler (Örnek fotoğraf)` üzerinden `Anı Detayı`'na geçiş ve `←` (`Back`) ile geri dönüş
+    - `Temizlik Önerileri → Seçilenleri sil` (`On tap` / `Open overlay`) → `Silme Onayı → İptal` (`Close overlay`)
+    - `Anı Detayı → Paylaş → Giriş / Profil → Giriş Yap → Paylaşım Onayı → Akışta Paylaş → Sosyal Akış` ve 4 ana ekran arası alt menü geçişleri
 - Doğrudan kullandığım çıktı — [Aynen kullandığın kod veya önerileri yaz.]
 - Kendi yaptığım işlemler ve değişiklikler — [Gerçekte uyguladığın adımları yaz.]
 - Doğrulama — [Kullandığın cihaz veya emülatör, derleme sonucu ve ekranda gördüğün yazı.]
@@ -14,6 +24,14 @@
 - Doğrudan kullandığım çıktı - `docs/ai-api-karsilastirma.md` dosyasındaki karşılaştırma tablosu taslağı ve GitHub Desktop adımları.
 - Kendi yaptığım işlemler ve değişiklikler - Depoyu klonlayıp kendi `feature/` dalımı açtım, mevcut günlük formatına uygun kaydımı ekledim ve API kriterlerini Kameri'nin Ö4 gereksinimlerine göre kontrol ettim.
 - Doğrulama - VS Code'da Markdown dosyalarının düzgün görüntülendiği ve GitHub Desktop üzerinden PR oluşturulduğu doğrulandı.
+
+## 29 Kasım 2026 — Muhammet Mustafa Çalış — HSV renk denemesi ve K1
+
+- Araç ve amaç — ChatGPT’den renk testini çalıştırma, Logcat çıktısını yorumlama ve ölçümleri tabloya aktarma konusunda yardım aldım.
+- Doğrudan kullandığım çıktı — RenkEsigiDenemesiTest sınıfını, HSV ölçüm tablosunu ve sonuçları açıklamak için hazırlanan metin taslağını kullandım.
+- Kendi yaptığım çalışma — Altı fotoğraf seçtim ve testi Android emülatöründe çalıştırdım. Her fotoğrafın dosya adını, baskın rengini, HSV değerlerini ve çıkan kategoriyi docs/hsv-denemesi.md dosyasına kaydettim.
+- Doğrulama — Altı fotoğrafın her biri için bir ölçüm satırı aldım. Açık mavi dekor fotoğrafında (images (1).jpg) baskın renk #E8F0F8, doygunluk 0.065 çıktı. Bu değer 0.12 eşiğinin altında kaldığı için test fotoğrafı Monokrom olarak sınıflandırdı. Bu ilk denemede başlangıç eşiklerini korudum.
+- K1 durumu — Kendi renk denememi tamamladım. Teknoloji, roller, kapsam ve veri modeli için ekip teyidi bekleniyor.
 
 ## 29 Kasım 2026 — Baran Alihan Değer
 
@@ -131,6 +149,15 @@
 - Doğrulama — AlbumGruplariTest 7/7 başarılı. Gradle derlemesi ve birim testleri geçti.
 - Ö1 kontrolü — Gerçek fotoğrafta not ve duygu güncellendiğinde renk kategorisi ve HEX değeri korundu. Eski K2 kaydının renk bilgisi yeni sürümde tamamlandı. Okunamayan görsel kontrolü geçti.
 - Bekleyen — T20 ile gerçek konum kaydı ve ortak sürümde şehir gruplaması doğrulaması.
+
+## 17 Aralık 2026 — Muhammet Mustafa Çalış — T25 arayüz durumları
+
+- Araç ve amaç — Galeride yükleme, boş sonuç, görsel hatası ve çevrimdışı durumlarını ayırmak için ChatGPT kullandım.
+- Yararlanılan çıktı — İlk Room sonucunu bekleme, filtre temizleme, Glide ile görseli tekrar yükleme ve ağ uyarısı.
+- Uygulama ve gözlem — Ek gözlem kaydedilmedi.
+- Cihaz — pixel 5
+- Kontroller — Boş galeri — geçti • Arama ve filtre — geçti • Yükleme — geçti • Görseli yeniden deneme — geçti • Ağ kesintisi ve geri dönüş — geçti • Açık ve koyu tema — geçti.
+- Sonraki adım — Ekip incelemesi ve ortak sürüm kontrolü bekleniyor.
 
 ## 14 Aralık 2026 — Baran Alihan Değer (T20 GPS konum ve şehir adı)
 

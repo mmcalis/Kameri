@@ -1,5 +1,8 @@
 package com.kameri.app.ui;
 
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -22,6 +25,47 @@ import com.kameri.app.databinding.FragmentGaleriBinding;
 import java.util.List;
 
 public class GaleriFragment extends Fragment {
+
+    private ConnectivityManager baglanti;
+    private ConnectivityManager.NetworkCallback izleyici;
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        View uyari = requireView().findViewById(R.id.cevrimdisi);
+        baglanti = requireContext().getSystemService(ConnectivityManager.class);
+        if (baglanti == null) return;
+        izleyici = new ConnectivityManager.NetworkCallback() {
+            private void yenile() {
+                uyari.post(() -> {
+                    if (izleyici == this) agDurumu(uyari);
+                });
+            }
+
+            @Override public void onAvailable(@NonNull Network ag) { yenile(); }
+            @Override public void onLost(@NonNull Network ag) { yenile(); }
+            @Override public void onCapabilitiesChanged(@NonNull Network ag,
+                    @NonNull NetworkCapabilities bilgi) { yenile(); }
+        };
+        baglanti.registerDefaultNetworkCallback(izleyici);
+        agDurumu(uyari);
+    }
+
+    private void agDurumu(View uyari) {
+        Network ag = baglanti.getActiveNetwork();
+        NetworkCapabilities bilgi = ag == null ? null : baglanti.getNetworkCapabilities(ag);
+        boolean erisim = bilgi != null
+                && bilgi.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        uyari.setVisibility(erisim ? View.GONE : View.VISIBLE);
+    }
+
+    @Override
+    public void onStop() {
+        if (izleyici != null) baglanti.unregisterNetworkCallback(izleyici);
+        izleyici = null;
+        baglanti = null;
+        super.onStop();
+    }
 
     public GaleriFragment() {
         super(R.layout.fragment_galeri);
@@ -60,10 +104,18 @@ public class GaleriFragment extends Fragment {
         binding.renkSecimi.setOnCheckedStateChangeListener((group, ids) ->
                 goster(binding, adapter, arama));
 
+        binding.filtreSifirla.setOnClickListener(v -> {
+            binding.aramaMetni.setText("");
+            binding.aramaMetni.clearFocus();
+            binding.renkSecimi.check(R.id.filtre_tumu);
+            binding.filtreKaydirma.smoothScrollTo(0, 0);
+        });
+
         RenkAnalizi.eksikleriTamamla(requireContext());
         AppDatabase.getInstance(requireContext()).aniDao().galeriyiIzle()
                 .observe(getViewLifecycleOwner(), anilar -> {
                     arama.guncelle(anilar);
+                    binding.galeriYukleniyor.setVisibility(View.GONE);
                     goster(binding, adapter, arama);
                 });
     }
@@ -80,9 +132,11 @@ public class GaleriFragment extends Fragment {
 
     private static void goster(FragmentGaleriBinding binding, GaleriAdapter adapter,
                                GaleriArama arama) {
+        if (binding.galeriYukleniyor.getVisibility() == View.VISIBLE) return;
         List<Ani> sonuc = arama.ara(binding.aramaMetni.getText(),
                 kategori(binding.renkSecimi.getCheckedChipId()));
         boolean bos = sonuc.isEmpty();
+        binding.filtreSifirla.setVisibility(bos && !arama.galeriBos() ? View.VISIBLE : View.GONE);
         if (bos) {
             boolean ilkAcilis = arama.galeriBos();
             binding.bosGaleri.simge.setImageResource(ilkAcilis
