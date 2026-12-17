@@ -42,7 +42,9 @@ public final class AniPaylasici {
     @Nullable
     public static Map<String, Object> paylasimHazirla(@NonNull Ani ani,
                                                       @NonNull String yazarUid,
-                                                      @NonNull String yazarAd) {
+                                                      @NonNull String yazarAd,
+                                                      boolean notuEkle,
+                                                      boolean konumuEkle) {
         Bitmap kucuk = kucukFotoOku(ani.fotoYolu);
         if (kucuk == null) {
             return null;
@@ -60,13 +62,18 @@ public final class AniPaylasici {
         paylasim.put("yazarAd", yazarAd);
         paylasim.put("fotoBase64", fotoBase64);
         paylasim.put("baskinRenkHex", renkHex);
-        paylasim.put("notMetni", ani.notMetni);
-        paylasim.put("konumAdi", ani.konumAdi);
         paylasim.put("begeniSayisi", 0L);
         paylasim.put("tarih", System.currentTimeMillis());
         // Akış ekranı şimdilik okumuyor ama ileride kullanılabilsin diye eklendi
         paylasim.put("duyguEtiketi", ani.duyguEtiketi);
-        paylasim.put("cekildigiHava", ani.cekildigiHava);
+        // Kullanıcı işaretlemediyse bu bilgiler Firestore'a hiç gitmez
+        if (notuEkle) {
+            paylasim.put("notMetni", ani.notMetni);
+        }
+        if (konumuEkle) {
+            paylasim.put("konumAdi", ani.konumAdi);
+            paylasim.put("cekildigiHava", ani.cekildigiHava); // hava da konumu ele verir
+        }
         return paylasim;
     }
 

@@ -310,15 +310,22 @@ public class AniDetayActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.paylasim_giris_gerekli, Toast.LENGTH_LONG).show();
             return;
         }
+        // Not ve konum varsayılan olarak işaretli; kullanıcı istemediğinin tikini kaldırır
+        String[] secenekler = {
+                getString(R.string.paylasim_not_ekle),
+                getString(R.string.paylasim_konum_ekle)
+        };
+        boolean[] secili = {true, true};
+
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.paylasim_onay_baslik)
-                .setMessage(R.string.paylasim_onay_mesaj)
+                .setMultiChoiceItems(secenekler, secili, (d, hangisi, isaretli) -> secili[hangisi] = isaretli)
                 .setNegativeButton(R.string.ani_detay_vazgec, null)
-                .setPositiveButton(R.string.paylasim_onay, (d, w) -> paylas())
+                .setPositiveButton(R.string.paylasim_onay, (d, w) -> paylas(secili[0], secili[1]))
                 .show();
     }
 
-    private void paylas() {
+    private void paylas(boolean notuEkle, boolean konumuEkle) {
         FirebaseUser kullanici = FirebaseAuth.getInstance().getCurrentUser();
         if (kullanici == null || mevcutAni == null) {
             return;
@@ -345,7 +352,7 @@ public class AniDetayActivity extends AppCompatActivity {
             String yazarAd = ad;
             // Fotoğrafı küçültüp Base64'e çevirmek ağır iş, arka planda yap
             AppExecutors.runInBackground(() -> {
-                Map<String, Object> paylasim = AniPaylasici.paylasimHazirla(ani, uid, yazarAd);
+                Map<String, Object> paylasim = AniPaylasici.paylasimHazirla(ani, uid, yazarAd, notuEkle, konumuEkle);
                 AppExecutors.runOnMain(() -> {
                     if (paylasim == null) {
                         paylasimBitti(uygulama, false);

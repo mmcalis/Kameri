@@ -9,4 +9,7 @@
     <string name="paylasim_onay_baslik">Anı akışta paylaşılsın mı?</string>
     <string name="paylasim_onay_mesaj">Fotoğraf, not ve konum adı diğer kullanıcılara görünecek.</string>
     <string name="paylasim_onay">Paylaş</string>
+    <!-- Paylaşım penceresindeki seçenekler: işaretli olmayan bilgi gönderilmez -->
+    <string name="paylasim_not_ekle">Notu ekle</string>
+    <string name="paylasim_konum_ekle">Konumu ekle</string>
 </resources>
