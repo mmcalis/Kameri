@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kameri_primary">#883653</color>
+    <color name="kameri_on_primary">#FFFFFF</color>
+    <color name="kameri_secondary_surface">#F7DDE7</color>
+    <color name="kameri_on_secondary_surface">#552039</color>
+    <color name="kameri_surface">#FFF8F8</color>
+    <color name="kameri_surface_container">#F5ECEE</color>
+    <color name="kameri_on_surface">#2B2025</color>
+    <color name="kameri_on_surface_variant">#62525A</color>
+</resources>
