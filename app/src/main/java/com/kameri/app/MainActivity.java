@@ -76,5 +76,6 @@ public class MainActivity extends AppCompatActivity {
             binding.altMenu.setVisibility(anaSekme ? View.VISIBLE : View.GONE);
             temizlik.setVisible(hedef.getId() == R.id.galeri);
         });
+
     }
 }
