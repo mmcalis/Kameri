@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="t24_canli">Güncel hava ile dene</string>
+    <string name="t24_yerel">Cihazda efekt seç</string>
+    <string name="t24_basla">Başlamak için fotoğraf seç.</string>
+    <string name="t24_ipucu">Cihazdaki efektler için şehir veya internet gerekmez.</string>
+    <string name="t24_sonra">Sonra (Önizleme)</string>
+    <string name="t24_izin">Şehir, hava servisine iletilecek. Gemini etkinse fotoğrafın küçültülmüş kopyası da analiz için Google’a gönderilecek. Yalnızca paylaşma iznin olan bir fotoğrafla devam et.</string>
+    <string name="t24_devam">Devam et</string>
+    <string name="t24_okuma">Fotoğraf açılıyor…</string>
+    <string name="t24_okunamadi">Fotoğraf açılamadı. Başka bir görsel seç.</string>
+    <string name="t24_hazir">Güncel hava için şehir gir veya cihazda efekt seç.</string>
+    <string name="t24_istek">Güncel hava alınıyor…</string>
+    <string name="t24_analiz">Görsel işleniyor…</string>
+    <string name="t24_ornek">Cihazda örnek efekt · %1$s</string>
+    <string name="t24_el">Bu bir önizlemedir. Canlı hava verisi kullanılmadı.</string>
+    <string name="t24_kesinti">Hava alınamadı. Bağlantıyı ve şehir adını kontrol et. Örnek olarak bulut efekti gösteriliyor.</string>
+    <string name="t24_yedek">Cihazda yerel efekt</string>
+    <string name="t24_gemini">Gemini analizi ve cihazda efekt</string>
+    <string name="t24_hata">Önizleme oluşturulamadı. Başka bir efekt veya fotoğraf dene.</string>
+    <string-array name="t24_secenekler">
+        <item>Yağmur</item>
+        <item>Kar</item>
+        <item>Bulut</item>
+        <item>Gece</item>
+    </string-array>
+</resources>
