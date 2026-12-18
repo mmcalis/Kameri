@@ -19,11 +19,15 @@ import androidx.core.view.WindowInsetsCompat;
 import com.bumptech.glide.Glide;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.kameri.app.R;
 import com.kameri.app.data.Ani;
 import com.kameri.app.data.AniDao;
 import com.kameri.app.data.AppDatabase;
 import com.kameri.app.databinding.ActivityAniDetayBinding;
+import com.kameri.app.util.AniPaylasici;
 import com.kameri.app.util.AppExecutors;
 import com.kameri.app.util.FotoDosyalari;
 import com.kameri.app.util.HavaServisi;
@@ -32,6 +36,7 @@ import java.io.File;
 import java.text.DateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * T16 - Anı detay ekranı (Baran Alihan Değer).
@@ -94,6 +99,7 @@ public class AniDetayActivity extends AppCompatActivity {
 
         binding.btnGuncelle.setOnClickListener(v -> guncelle());
         binding.btnSil.setOnClickListener(v -> silmeyiOnayla());
+        binding.btnPaylas.setOnClickListener(v -> paylasmayiOnayla());
 
         // Ekran döndürüldüyse kullanıcının yaptığı değişiklikler (seçili çip, yazılan not)
         // Android tarafından zaten geri yükleniyor; o yüzden formu sadece ilk açılışta dolduruyoruz.
@@ -151,6 +157,7 @@ public class AniDetayActivity extends AppCompatActivity {
         binding.btnBugun.setEnabled(true);
         binding.btnGuncelle.setEnabled(true);
         binding.btnSil.setEnabled(true);
+        binding.btnPaylas.setEnabled(true);
     }
 
     /** Ö3: konumu olan anıda "o gün" havasını yazar, "bugün" havasını aynı yerden çeker. */
@@ -307,5 +314,85 @@ public class AniDetayActivity extends AppCompatActivity {
         binding.btnBugun.setEnabled(!kilitli && mevcutAni != null);
         binding.btnGuncelle.setEnabled(!kilitli);
         binding.btnSil.setEnabled(!kilitli);
+        binding.btnPaylas.setEnabled(!kilitli);
+    }
+
+    // ---------- T21: Akışa paylaş ----------
+
+    private void paylasmayiOnayla() {
+        if (mevcutAni == null) {
+            return;
+        }
+        // Giriş ekranı Kenan'ın Akış sekmesinde; giriş yapılmadıysa oraya yönlendir
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            Toast.makeText(this, R.string.paylasim_giris_gerekli, Toast.LENGTH_LONG).show();
+            return;
+        }
+        // Not ve konum varsayılan olarak işaretli; kullanıcı istemediğinin tikini kaldırır
+        String[] secenekler = {
+                getString(R.string.paylasim_not_ekle),
+                getString(R.string.paylasim_konum_ekle)
+        };
+        boolean[] secili = {true, true};
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.paylasim_onay_baslik)
+                .setMultiChoiceItems(secenekler, secili, (d, hangisi, isaretli) -> secili[hangisi] = isaretli)
+                .setNegativeButton(R.string.ani_detay_vazgec, null)
+                .setPositiveButton(R.string.paylasim_onay, (d, w) -> paylas(secili[0], secili[1]))
+                .show();
+    }
+
+    private void paylas(boolean notuEkle, boolean konumuEkle) {
+        FirebaseUser kullanici = FirebaseAuth.getInstance().getCurrentUser();
+        if (kullanici == null || mevcutAni == null) {
+            return;
+        }
+        butonlariKilitle(true);
+        binding.btnPaylas.setText(R.string.paylasim_gonderiliyor);
+
+        Context uygulama = getApplicationContext();
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        Ani ani = mevcutAni;
+        String uid = kullanici.getUid();
+        String varsayilanAd = kullanici.getEmail() != null
+                ? kullanici.getEmail().split("@")[0] : "Kullanıcı";
+
+        // Akışta görünecek adı Kenan'ın profil ekranındaki "users/{uid}.ad" alanından al
+        db.collection("users").document(uid).get().addOnCompleteListener(gorev -> {
+            String ad = varsayilanAd;
+            if (gorev.isSuccessful() && gorev.getResult() != null) {
+                String kayitliAd = gorev.getResult().getString("ad");
+                if (kayitliAd != null && !kayitliAd.isEmpty()) {
+                    ad = kayitliAd;
+                }
+            }
+            String yazarAd = ad;
+            // Fotoğrafı küçültüp Base64'e çevirmek ağır iş, arka planda yap
+            AppExecutors.runInBackground(() -> {
+                Map<String, Object> paylasim = AniPaylasici.paylasimHazirla(ani, uid, yazarAd, notuEkle, konumuEkle);
+                AppExecutors.runOnMain(() -> {
+                    if (paylasim == null) {
+                        paylasimBitti(uygulama, false);
+                        return;
+                    }
+                    db.collection(AniPaylasici.KOLEKSIYON).add(paylasim)
+                            .addOnSuccessListener(ref -> paylasimBitti(uygulama, true))
+                            .addOnFailureListener(e -> {
+                                Log.e(TAG, "Paylaşım gönderilemedi", e);
+                                paylasimBitti(uygulama, false);
+                            });
+                });
+            });
+        });
+    }
+
+    private void paylasimBitti(@NonNull Context uygulama, boolean basarili) {
+        Toast.makeText(uygulama, basarili ? R.string.paylasim_basarili : R.string.paylasim_hata,
+                Toast.LENGTH_SHORT).show();
+        if (!isDestroyed()) {
+            binding.btnPaylas.setText(R.string.paylasim_buton);
+            butonlariKilitle(false);
+        }
     }
 }
