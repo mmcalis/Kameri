@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="t25_bekle">Anılar yükleniyor</string>
+    <string name="t25_sifirla">Arama ve filtreleri temizle</string>
+    <string name="t25_hata">Görsel açılamadı\nTekrar dene</string>
+    <string name="t25_cevrimdisi">Çevrimdışısın. Cihazındaki anılara erişebilirsin.</string>
+</resources>

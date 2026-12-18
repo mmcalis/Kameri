@@ -13,7 +13,12 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.graphics.drawable.Drawable;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.DataSource;
+import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.request.target.Target;
 import com.kameri.app.R;
 import com.kameri.app.data.Ani;
 import com.kameri.app.databinding.KartAniBinding;
@@ -72,12 +77,9 @@ final class GaleriAdapter extends ListAdapter<Ani, GaleriAdapter.AniTutucu> {
                     && !new File(yol).isAbsolute()) {
                 yol = new File(context.getFilesDir(), yol).getAbsolutePath();
             }
-            Glide.with(binding.fotograf)
-                    .load(yol)
-                    .placeholder(R.drawable.galeri_fotograf)
-                    .error(R.drawable.galeri_fotograf)
-                    .centerCrop()
-                    .into(binding.fotograf);
+            final String kaynak = yol;
+            binding.fotoTekrar.setOnClickListener(v -> yukle(kaynak));
+            yukle(kaynak);
 
             String not = ani.notMetni == null ? "" : ani.notMetni.trim();
             binding.fotograf.setContentDescription(not.isEmpty()
@@ -88,6 +90,31 @@ final class GaleriAdapter extends ListAdapter<Ani, GaleriAdapter.AniTutucu> {
             binding.rozet.setText(duygu);
             binding.rozet.setBackgroundTintList(
                     ColorStateList.valueOf(context.getColor(rozetRengi(duygu))));
+        }
+
+        private void yukle(String kaynak) {
+            binding.fotoTekrar.setVisibility(View.GONE);
+            Glide.with(binding.fotograf)
+                    .load(kaynak)
+                    .placeholder(R.drawable.galeri_fotograf)
+                    .error(R.drawable.galeri_fotograf)
+                    .centerCrop()
+                    .listener(new RequestListener<Drawable>() {
+                        @Override
+                        public boolean onLoadFailed(GlideException e, Object model,
+                                Target<Drawable> target, boolean ilk) {
+                            binding.fotoTekrar.setVisibility(View.VISIBLE);
+                            return false;
+                        }
+
+                        @Override
+                        public boolean onResourceReady(Drawable veri, Object model,
+                                Target<Drawable> target, DataSource tur, boolean ilk) {
+                            binding.fotoTekrar.setVisibility(View.GONE);
+                            return false;
+                        }
+                    })
+                    .into(binding.fotograf);
         }
     }
 

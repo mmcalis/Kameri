@@ -3,6 +3,16 @@
 ## 26 Kasım 2026 — Muhammet Mustafa Çalış
 
 - Araç ve amaç — ChatGPT ile Java/XML proje iskeletini hazırlama.
+
+## 28 Kasım 2026 — T07 Ekran Taslakları ve Prototip Geçişleri
+
+- **Kullanılan AI / tasarım önerisi:** Dokuz ekranı ilk aşamada sade gri kutularla (kaba taslak) çizmek; `Silme Onayı` ve `Paylaşım Onayı` pencerelerini telefon ekranı dışına ayrı birer `Frame` olarak çıkarıp `Open overlay` / `Close overlay` ile bağlamak; oturumu kapalı kullanıcı için `Paylaş → Giriş / Profil → Paylaşım Onayı` yolunu çizip diğer oturum senaryolarını akış belgesinde not olarak belirtmek.
+- **Kendi verdiğim yerleşim ve tasarım kararı:** Alt ekranlarda başlık kutusunu sağ üst köşeye konumlandırmak; alt menü düğmelerini ve harita konum işaretlerini pembe, onay kutusu düğmelerini mor renkle ayırarak tıklanabilir alanları belirginleştirmek; `Albümler` ekranında `Albüm sil` etiketini ve dört otomatik albüm kutusunun (`Renk`, `Duygu`, `Şehir`, `Ay`) yerleşimini çerçeveye sığacak şekilde düzenlemek.
+- **Figma `Present` ile denenen geçişler:**
+  - `Ana Galeri (+) → Kamera ve Anı Ekle (Kaydet) → Anı Detayı (Bugünkü hâlini gör) → AI Zaman Karşılaştırma → ←`
+  - `Ana Galeri (Huzurlu)`, `Harita (Palandöken Anısı)` ve `Albümler (Örnek fotoğraf)` üzerinden `Anı Detayı`'na geçiş ve `←` (`Back`) ile geri dönüş
+  - `Temizlik Önerileri → Seçilenleri sil` (`On tap` / `Open overlay`) → `Silme Onayı → İptal` (`Close overlay`)
+  - `Anı Detayı → Paylaş → Giriş / Profil → Giriş Yap → Paylaşım Onayı → Akışta Paylaş → Sosyal Akış` ve 4 ana ekran arası alt menü geçişleri
 - Doğrudan kullandığım çıktı — [Aynen kullandığın kod veya önerileri yaz.]
 - Kendi yaptığım işlemler ve değişiklikler — [Gerçekte uyguladığın adımları yaz.]
 - Doğrulama — [Kullandığın cihaz veya emülatör, derleme sonucu ve ekranda gördüğün yazı.]
@@ -14,6 +24,14 @@
 - Doğrudan kullandığım çıktı - `docs/ai-api-karsilastirma.md` dosyasındaki karşılaştırma tablosu taslağı ve GitHub Desktop adımları.
 - Kendi yaptığım işlemler ve değişiklikler - Depoyu klonlayıp kendi `feature/` dalımı açtım, mevcut günlük formatına uygun kaydımı ekledim ve API kriterlerini Kameri'nin Ö4 gereksinimlerine göre kontrol ettim.
 - Doğrulama - VS Code'da Markdown dosyalarının düzgün görüntülendiği ve GitHub Desktop üzerinden PR oluşturulduğu doğrulandı.
+
+## 29 Kasım 2026 — Muhammet Mustafa Çalış — HSV renk denemesi ve K1
+
+- Araç ve amaç — ChatGPT’den renk testini çalıştırma, Logcat çıktısını yorumlama ve ölçümleri tabloya aktarma konusunda yardım aldım.
+- Doğrudan kullandığım çıktı — RenkEsigiDenemesiTest sınıfını, HSV ölçüm tablosunu ve sonuçları açıklamak için hazırlanan metin taslağını kullandım.
+- Kendi yaptığım çalışma — Altı fotoğraf seçtim ve testi Android emülatöründe çalıştırdım. Her fotoğrafın dosya adını, baskın rengini, HSV değerlerini ve çıkan kategoriyi docs/hsv-denemesi.md dosyasına kaydettim.
+- Doğrulama — Altı fotoğrafın her biri için bir ölçüm satırı aldım. Açık mavi dekor fotoğrafında (images (1).jpg) baskın renk #E8F0F8, doygunluk 0.065 çıktı. Bu değer 0.12 eşiğinin altında kaldığı için test fotoğrafı Monokrom olarak sınıflandırdı. Bu ilk denemede başlangıç eşiklerini korudum.
+- K1 durumu — Kendi renk denememi tamamladım. Teknoloji, roller, kapsam ve veri modeli için ekip teyidi bekleniyor.
 
 ## 29 Kasım 2026 — Baran Alihan Değer
 
@@ -52,6 +70,20 @@
 - Kendi yaptığı işlemler ve değişiklikler - `AppDatabase` bağlantısını yaptım, emülatörde gerçek fotoğraflarla test ettim; yüksek kontrastlı bulanık fotoğraflar için `BULANIKLIK_ESIGI` değerini `350.0` olarak kalibre ettim ve ham skoru kullanıcı için `%0–100` netlik yüzdesine çevirdim.
 - Doğrulama - Emülatörde fotoğraf seçimi, bulanıklık tespiti, onaylı silme ve Room veritabanı sayaç güncellemesi canlı olarak test edilip doğrulandı.
 
+### 3. Hafta — Ö4: Fotoğrafın Bugünkü Hâli & Before/After Altyapısı (Üye 3)
+- **Arayüz ve Before/After Karşılaştırma:** `activity_ai_bugunku_hal.xml` ve `AiBugunkuHalActivity.java` oluşturuldu. `SeekBar` ve `setClipBounds` kullanılarak orijinal ve dönüştürülmüş görseller arasında canlı kaydırmalı karşılaştırma eklendi.
+- **Şehir Seçici İyileştirmesi:** Yazım hatalarından kaynaklanan yanlış konum eşleşmelerini önlemek için serbest metin kutusu yerine 81 il ve büyük dünya şehirlerini içeren `AutoCompleteTextView` yapısına geçildi.
+- **Canlı Hava Durumu Entegrasyonu:** `HavaDurumuServisi.java` ile Open-Meteo Geocoding ve Forecast API üzerinden ücretsiz, anahtarsız anlık sıcaklık ve hava durumu verisi çekildi.
+- **Güvenli API Anahtarı Yönetimi:** `local.properties` ve `build.gradle.kts` (`BuildConfig.GEMINI_API_KEY`) üzerinden API anahtarı GitHub'a sızdırılmadan projeye bağlandı.
+- **Bellek ve Hata Yönetimi:** Yüksek çözünürlüklü fotoğraflarda bellek taşmasını (OOM) önlemek için `inSampleSize` ile ölçekli yükleme ve ağ kesintileri için kullanıcı dostu Türkçe hata mesajları eklendi.
+- **Not (AI Modeli):** Gemini ücretsiz katmanda doğrudan görsel üretim modelinin (`gemini-2.5-flash-preview-image`) `limit: 0` kota sınırına takıldığı tespit edildi; ekip kararıyla ücretsiz Vision analizi + hibrit dönüşüm veya alternatif görsel API entegrasyonu değerlendirilecek.
+
+### 15 Aralık 2026 — Muhammet Mustafa Çalış — T24 Yerel Efekt Yedeği
+- Araç ve amaç — ChatGPT ile internet bağlantısı olmadığında çalışabilecek yerel efekt mekanizmasının geliştirilmesi.
+- Doğrudan yararlandığım çıktı — Yerel efekt seçimi, bağlantı hatasında örnek bulut önizlemesi, efekt kaynağının gösterilmesi ve otomatik cihaz testi.
+- İncelediğim ve uyguladığım bölüm — Mevcut efekt motorunun çevrimdışı çalışması, karşılaştırma çubuğu ve orijinal fotoğrafın korunması.
+- Kontrol — Medium Phone API 37.0 emülatöründe yağmur, kar, bulut ve gece efektleri denendi. İnternet kesintisinde örnek bulut efekti gösterildi. Karşılaştırma çubuğu ve orijinal fotoğraf kontrol edildi. Otomatik cihaz testi başarılı oldu.
+- Sonuç ve kalan iş — API anahtarı tanımlı olmadığında yerel efekt motorunun devreye girdiği doğrulandı. Gemini ile gerçek görsel analizi ortak entegrasyon aşamasında kontrol edilecek.
 
 ## 4 Aralık 2026 — Muhammet Mustafa Çalış — T13 ana galeri
 
@@ -92,6 +124,55 @@
 - Doğrulama — Galeriden kayıt, not ve duygu araması, detay, güncelleme, silmeden vazgeçme, onaylı silme, yeniden açılış, Room tablosu ve dosya temizliği geçti. Kamera sonucunu #19’da belirttim.
 - Takip — Birleşik sürümün ekip incelemesi ve ana dala alınması.
 
+## 11 Aralık 2026 — Ö1 renk analizi — Muhammet Mustafa Çalış
+
+- Araç ve amaç — İlk haftanın HSV denemesini gerçek anı ekleme ve detay ekranlarına taşımak için ChatGPT kullandım.
+- Doğrudan kullandığım çıktı — Palette analizi, eşik sınıfı, renk önizlemesi, Room güncellemesi ve testler.
+- Kendi çalışmam — Değişiklikleri uyguladım. Örnekleri emülatöre aktardım, renkleri karşılaştırdım ve kaydedilen veriyi inceledim.
+- Doğrulama — 5/5 örnek geçti (Doğa #28A040, Sıcak #E04020, Soğuk #0068C0, Pastel #F0C8D8, Monokrom #808080). Yeniden açılışta renk bilgisi korundu; eski kayıt tamamlaması (cihaz testi verileri sıfırladığı için) ve not değişikliği sonrası renk koruması bu turda ayrıca denenmedi. Cihaz testleri (RenkAnaliziCihazTest) geçti. Gerçek fotoğraf gözlemi bu turda yapılmadı, yalnızca 5 tek renk örneği doğrulandı.
+- Takip — T19’da renk ve metin filtresini birlikte deneyeceğim.
+
+## 12 Aralık 2026 — T19 galeri renk filtresi — Muhammet Mustafa Çalış
+
+- Araç ve amaç — Renk filtresini not ve duygu aramasıyla birleştirmek için ChatGPT kullandım.
+- Doğrudan kullandığım çıktı — XML renk seçenekleri, galeri bağlantısı, birlikte filtreleme ve dört yeni birim testi.
+- Kendi çalışmam — Yamayı uyguladım, beş örnekle beklenen ve gerçek sonuçları karşılaştırdım.
+- Doğrulama — kis aramasıyla iki kış örneğini gördüm. Soğuk seçilince Kış gölü kaldı. Huzurlu ve Doğa ile yeşil kayıt geldi. Boş sonuç, döndürme ve iki tema sonucu geçti.
+- Takip — Ö5 albümleri ve ortak sürüm denemesi.
+
+## 12 Aralık 2026 — Ö5 albüm başlangıcı — Muhammet Mustafa Çalış
+
+- Araç ve amaç — Manuel ve otomatik albümler için ChatGPT kullandım.
+- Doğrudan kullandığım çıktı — Room albüm işlemleri, albüm ekranı, gruplama kuralları ve test sınıfları.
+- Kendi çalışmam — Ayrı dalda kodu uyguladım ve manuel albüm akışını örnek anılarla denedim.
+- Doğrulama — Oluşturma, ad değiştirme, üye ekleme ve çıkarma, yeniden açılış ve albüm silme sonucu geçti. Cihaz testleri (AlbumDaoCihazTest 2/2) ve 23 yerel test geçti.
+- Bekleyen — Otomatik grupları ve T20 ile gelen gerçek şehir bilgisini doğrulayacağım.
+
+## 13 Aralık 2026 — Muhammet Mustafa Çalış — Ö5 doğrulaması
+
+- Araç ve amaç — ChatGPT ile hazırlanan albüm deneme planını kullandım.
+- Kendi çalışmam — Renk, duygu, şehir ve ay gruplarını inceledim. Üyelik değişikliğini ve silme davranışını karşılaştırdım.
+- Sonuç — Renk geçti (5/5), duygu geçti (Yayla Huzurlu -> Mutlu -> Huzurlu), şehir T20 henüz bu dalda olmadığı için boş durumda çökmeden açıldı, ay geçti (2026-12), silme geçti (iki albüme bağlı geçici anı silinince iki üyelik de kalktı; döndürme ve açık/koyu tema geçti).
+- Bekleyen veya yaptığım düzeltme — Alihan’ın T20 konumAdi biçimiyle gerçek şehir grubu doğrulaması ve ekip dallarıyla K3 ortak sürüm kontrolü bekleniyor.
+
+## 16 Aralık 2026 — Muhammet Mustafa Çalış — SCRUM-34 ve Ö1 doğrulaması
+
+- Araç ve amaç — ChatGPT ile şehir gruplamasını T20 konum biçimiyle uyumlu hâle getirmek ve renk analizinin kalan kontrollerini tamamlamak.
+- Doğrudan kullandığım çıktı — KonumEtiketi sınıfı, albüm gruplaması değişikliği ve üç yeni birim testi.
+- Kendi çalışmam — Yamayı albüm dalına uyguladım. Eski ve yeni konum biçimlerini, aynı ilin farklı ilçelerini ve boş konum davranışını kontrol ettim.
+- Doğrulama — AlbumGruplariTest 7/7 başarılı. Gradle derlemesi ve birim testleri geçti.
+- Ö1 kontrolü — Gerçek fotoğrafta not ve duygu güncellendiğinde renk kategorisi ve HEX değeri korundu. Eski K2 kaydının renk bilgisi yeni sürümde tamamlandı. Okunamayan görsel kontrolü geçti.
+- Bekleyen — T20 ile gerçek konum kaydı ve ortak sürümde şehir gruplaması doğrulaması.
+
+## 17 Aralık 2026 — Muhammet Mustafa Çalış — T25 arayüz durumları
+
+- Araç ve amaç — Galeride yükleme, boş sonuç, görsel hatası ve çevrimdışı durumlarını ayırmak için ChatGPT kullandım.
+- Yararlanılan çıktı — İlk Room sonucunu bekleme, filtre temizleme, Glide ile görseli tekrar yükleme ve ağ uyarısı.
+- Uygulama ve gözlem — Ek gözlem kaydedilmedi.
+- Cihaz — pixel 5
+- Kontroller — Boş galeri — geçti • Arama ve filtre — geçti • Yükleme — geçti • Görseli yeniden deneme — geçti • Ağ kesintisi ve geri dönüş — geçti • Açık ve koyu tema — geçti.
+- Sonraki adım — Ekip incelemesi ve ortak sürüm kontrolü bekleniyor.
+
 ## 14 Aralık 2026 — Baran Alihan Değer (T20 GPS konum ve şehir adı)
 
 - Araç ve amaç — Claude ile anı ekleme ekranına konum izni, güncel konum alma ve şehir adını bulma özelliğinin eklenmesi.
@@ -115,6 +196,13 @@
 - Kendi yaptığım işlemler ve değişiklikler — Alan adları Kenan'ın akış ekranının okuduğu alanlarla (`yazarUid`, `yazarAd`, `fotoBase64`, `baskinRenkHex`, `notMetni`, `konumAdi`, `begeniSayisi`, `tarih`) aynı tutuldu; Storage ücretli olduğu için fotoğraf Firestore'a Base64 olarak yazılıyor; giriş yapılmadan paylaşım engellendi.
 - Doğrulama — `assembleDebug` hatasız derlendi; emülatörde detay ekranında buton göründü ve giriş yapılmadan basınca uyarı verdiği kontrol edildi. Gerçek Firestore gönderimi, giriş ekranı (Kenan) birleşince giriş yapılmış hesapla denenecek.
 
+## 15 Aralık 2026 - Kenan Berk Eriş (Giriş/Profil ve Sosyal Akış Modülü)
+
+- Araç ve amaç - Gemini ile Firebase Auth ve Firestore üzerine Giriş/Kayıt/Profil (`GirisProfilFragment`) ve Sosyal Akış (`AkisFragment`, `AkisAdapter`) ekranlarının geliştirilmesi.
+- Doğrudan kullandığım çıktı - Material 3 arayüz XML'leri (`fragment_giris_profil.xml`, `fragment_akis.xml`, `item_akis_paylasim.xml`, `bottom_sheet_yorumlar.xml`, `item_yorum.xml`), vektör ikonlar, Firestore Transaction beğeni mantığı ve `Palette` baskın renk çerçeveleme taslağı.
+- Kendi yaptığım işlemler ve değişiklikler - Mevcut `MainActivity` ve `BolumFragment` yapısına dokunmadan `kameri_gezinme.xml` üzerinden akış ve profil ekranlarını bağladım; profil fotoğrafı (Base64), biyografi, şifre sıfırlama, profil fotolu/yanıtlı/toplu silmeli modern yorum paneli, Tümü/Favorilerim filtresi, arka plan iş parçacığında (`Thread`) görsel sıkıştırma ve `MediaStore` ile galeriye indirme akışlarını ekleyip test ettim.
+- Doğrulama - Medium Phone API 37.0 emülatöründe hesap oluşturma, profil fotoğrafı/biyografi güncelleme, Base64 fotoğraf paylaşımı, baskın renk pastel çerçevesi, Transaction korumalı beğeni, yorum yanıtla/sil, favori filtresi ve galeriye indirme akışları 0 derleme hatasıyla doğrulandı.
+
 ## 16 Aralık 2026 — Baran Alihan Değer (T26 Haftalık temizlik bildirimi)
 
 - Araç ve amaç — Claude ile galeri temizliği için haftalık hatırlatma bildiriminin yazılması.
@@ -128,3 +216,10 @@
 - Doğrudan kullandığım çıktı — `fragment_harita.xml` (tam ekran harita ve "Konumlu anı yok" kartı), gezinme dosyasında Harita sekmesinin `HaritaFragment`'a bağlanması, internet izni, osmdroid bağımlılığı.
 - Kendi yaptığım işlemler ve değişiklikler — `HaritaFragment` sınıfını adım adım yazdım: OpenStreetMap ayarları, Türkiye merkezli başlangıç, `AniDao.konumlulariIzle()` sorgusu, LiveData ile pinlerin güncellenmesi ve pine dokununca `AniDetayActivity`'nin açılması. Google Maps yerine anahtar istemeyen OpenStreetMap seçildi; repo herkese açık olduğu için anahtar sızma riski yok.
 - Doğrulama — Emülatörde Harita sekmesinde Kadıköy anısının pini göründü, pine dokununca doğru anının detayı açıldı. Konumsuz anılar sorguya girmediği için pin oluşmuyor; harita konum izni istemediği için izin reddi uygulamayı etkilemiyor.
+
+## 17 Aralık 2026 — Kenan Berk Eriş (PR #37, #24 ve #23 Düzeltmeleri ve `main` Birleştirmeleri)
+
+- Araç ve amaç — Gemini ile PR inceleme geri bildirimlerinin uygulanması ve `main` dalı birleştirme çakışmalarının çözülmesi.
+- Doğrudan kullandığım çıktı — `GirisProfilFragment.java` içindeki `t.isSuccessful()` hata kontrolü, `TemizlikActivity.java` içindeki `delete()` sonuç doğrulaması ve `AndroidManifest.xml` / `docs/ai-gunlugu.md` birleştirme düzenlemeleri.
+- Kendi yaptığım işlemler ve değişiklikler — PR #37'de profil kaydı başarısız olursa açık hata mesajı gösterecek kontrolü ekledim; PR #24'te yalnızca gerçekten silinen dosyaların (`silinenSatir > 0`) veritabanında işaretlenmesini sağladım ve `main` çakışmalarını çözdüm; PR #23'te galeri ve dört ana sekmeyi koruyarak `main` birleştirmesini tamamladım.
+- Doğrulama — Medium Phone API 37.0 emülatöründe kayıt/giriş/profil düzenleme ve galeri temizliği (Tut, çoklu seçim, iptal, onaylı silme) akışları test edilip doğrulandı.

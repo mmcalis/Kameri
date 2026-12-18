@@ -1,0 +1,187 @@
+package com.kameri.app.ui;
+
+import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.text.TextUtils;
+import android.util.Base64;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.core.graphics.ColorUtils;
+import androidx.palette.graphics.Palette;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.kameri.app.R;
+import com.kameri.app.databinding.ItemAkisPaylasimBinding;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHolder> {
+
+    public static class Paylasim {
+        public String id;
+        public String yazarAd;
+        public String fotoBase64;
+        public String notMetni;
+        public String konumAdi;
+        public String baskinRenkHex;
+        public long begeniSayisi;
+        public boolean begenildiMi;
+        public boolean favoriMi;
+    }
+
+    public interface EtkilesimDinleyici {
+        void onBegenTiklandi(Paylasim paylasim);
+        void onYorumTiklandi(Paylasim paylasim);
+        void onFavoriTiklandi(Paylasim paylasim);
+        void onIndirTiklandi(Paylasim paylasim);
+    }
+
+    private final List<Paylasim> liste = new ArrayList<>();
+    private final EtkilesimDinleyici dinleyici;
+
+    public AkisAdapter(EtkilesimDinleyici dinleyici) {
+        this.dinleyici = dinleyici;
+    }
+
+    public void listeyiGuncelle(List<Paylasim> yeniListe) {
+        liste.clear();
+        liste.addAll(yeniListe);
+        notifyDataSetChanged();
+    }
+
+    @NonNull
+    @Override
+    public PaylasimViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        ItemAkisPaylasimBinding binding = ItemAkisPaylasimBinding.inflate(
+                LayoutInflater.from(parent.getContext()), parent, false);
+        return new PaylasimViewHolder(binding);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull PaylasimViewHolder holder, int position) {
+        Paylasim p = liste.get(position);
+        holder.binding.getRoot().setTag(p.id);
+        holder.binding.tvYazar.setText(!TextUtils.isEmpty(p.yazarAd) ? p.yazarAd : "Kullanıcı");
+
+        Bitmap fotoBitmap = null;
+        if (!TextUtils.isEmpty(p.fotoBase64)) {
+            try {
+                byte[] bytes = Base64.decode(p.fotoBase64, Base64.DEFAULT);
+                fotoBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                holder.binding.ivPaylasimFoto.setImageBitmap(fotoBitmap);
+                holder.binding.ivPaylasimFoto.setVisibility(View.VISIBLE);
+            } catch (Exception e) {
+                holder.binding.ivPaylasimFoto.setVisibility(View.GONE);
+            }
+        } else {
+            holder.binding.ivPaylasimFoto.setVisibility(View.GONE);
+        }
+
+        // Baskin renk varsa hemen uygula, yoksa eski paylasimlar icin asenkron cikar
+        if (!TextUtils.isEmpty(p.baskinRenkHex)) {
+            renkTemasiniUygula(holder, p.baskinRenkHex);
+        } else {
+            holder.binding.cardRenkRozeti.setVisibility(View.GONE);
+            if (fotoBitmap != null) {
+                final String beklenenId = p.id;
+                Palette.from(fotoBitmap).generate(palette -> {
+                    int varsayilan = Color.parseColor("#7A2840");
+                    int cikanRenk = palette != null
+                            ? palette.getVibrantColor(palette.getDominantColor(varsayilan))
+                            : varsayilan;
+                    p.baskinRenkHex = String.format("#%06X", (0xFFFFFF & cikanRenk));
+                    if (beklenenId != null && beklenenId.equals(holder.binding.getRoot().getTag())) {
+                        renkTemasiniUygula(holder, p.baskinRenkHex);
+                    }
+                });
+            }
+        }
+
+        if (!TextUtils.isEmpty(p.konumAdi)) {
+            holder.binding.tvKonum.setText(p.konumAdi);
+            holder.binding.tvKonum.setVisibility(View.VISIBLE);
+        } else {
+            holder.binding.tvKonum.setVisibility(View.GONE);
+        }
+
+        if (!TextUtils.isEmpty(p.notMetni)) {
+            holder.binding.tvNot.setText(p.notMetni);
+            holder.binding.tvNot.setVisibility(View.VISIBLE);
+        } else {
+            holder.binding.tvNot.setVisibility(View.GONE);
+        }
+
+        long guvenliBegeni = Math.max(0L, p.begeniSayisi);
+        holder.binding.btnBegen.setText(String.valueOf(guvenliBegeni));
+        if (p.begenildiMi) {
+            holder.binding.btnBegen.setIconResource(R.drawable.ic_kalp_dolu);
+            holder.binding.btnBegen.setIconTint(ColorStateList.valueOf(Color.parseColor("#D32F2F")));
+        } else {
+            holder.binding.btnBegen.setIconResource(R.drawable.ic_kalp_bos);
+            holder.binding.btnBegen.setIconTint(holder.binding.btnBegen.getTextColors());
+        }
+
+        if (p.favoriMi) {
+            holder.binding.btnFavori.setIconResource(R.drawable.ic_favori_dolu);
+        } else {
+            holder.binding.btnFavori.setIconResource(R.drawable.ic_favori_bos);
+        }
+
+        holder.binding.btnBegen.setOnClickListener(v -> {
+            if (dinleyici != null) dinleyici.onBegenTiklandi(p);
+        });
+        holder.binding.btnYorum.setOnClickListener(v -> {
+            if (dinleyici != null) dinleyici.onYorumTiklandi(p);
+        });
+        holder.binding.btnFavori.setOnClickListener(v -> {
+            if (dinleyici != null) dinleyici.onFavoriTiklandi(p);
+        });
+        holder.binding.btnIndir.setOnClickListener(v -> {
+            if (dinleyici != null) dinleyici.onIndirTiklandi(p);
+        });
+    }
+
+    private void renkTemasiniUygula(PaylasimViewHolder holder, String renkHex) {
+        try {
+            int baskinRenk = Color.parseColor(renkHex);
+            int pastelZemin = ColorUtils.blendARGB(baskinRenk, Color.WHITE, 0.76f);
+            int pastelCerceve = ColorUtils.blendARGB(baskinRenk, Color.WHITE, 0.42f);
+
+            holder.binding.getRoot().setCardBackgroundColor(pastelZemin);
+            holder.binding.getRoot().setStrokeColor(pastelCerceve);
+            holder.binding.getRoot().setStrokeWidth(Math.round(
+                    1.5f * holder.itemView.getResources().getDisplayMetrics().density));
+
+            holder.binding.cardRenkRozeti.setCardBackgroundColor(baskinRenk);
+            holder.binding.cardRenkRozeti.setVisibility(View.VISIBLE);
+
+            int anaYazi = Color.parseColor("#1C1B1F");
+            int ikincilYazi = Color.parseColor("#49454F");
+            holder.binding.tvYazar.setTextColor(anaYazi);
+            holder.binding.tvNot.setTextColor(anaYazi);
+            holder.binding.tvKonum.setTextColor(ikincilYazi);
+        } catch (Exception e) {
+            holder.binding.cardRenkRozeti.setVisibility(View.GONE);
+        }
+    }
+
+    @Override
+    public int getItemCount() {
+        return liste.size();
+    }
+
+    static class PaylasimViewHolder extends RecyclerView.ViewHolder {
+        final ItemAkisPaylasimBinding binding;
+
+        PaylasimViewHolder(ItemAkisPaylasimBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+        }
+    }
+}
