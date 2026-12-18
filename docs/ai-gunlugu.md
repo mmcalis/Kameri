@@ -9,10 +9,10 @@
 - **Kullanılan AI / tasarım önerisi:** Dokuz ekranı ilk aşamada sade gri kutularla (kaba taslak) çizmek; `Silme Onayı` ve `Paylaşım Onayı` pencerelerini telefon ekranı dışına ayrı birer `Frame` olarak çıkarıp `Open overlay` / `Close overlay` ile bağlamak; oturumu kapalı kullanıcı için `Paylaş → Giriş / Profil → Paylaşım Onayı` yolunu çizip diğer oturum senaryolarını akış belgesinde not olarak belirtmek.
 - **Kendi verdiğim yerleşim ve tasarım kararı:** Alt ekranlarda başlık kutusunu sağ üst köşeye konumlandırmak; alt menü düğmelerini ve harita konum işaretlerini pembe, onay kutusu düğmelerini mor renkle ayırarak tıklanabilir alanları belirginleştirmek; `Albümler` ekranında `Albüm sil` etiketini ve dört otomatik albüm kutusunun (`Renk`, `Duygu`, `Şehir`, `Ay`) yerleşimini çerçeveye sığacak şekilde düzenlemek.
 - **Figma `Present` ile denenen geçişler:**
-    - `Ana Galeri (+) → Kamera ve Anı Ekle (Kaydet) → Anı Detayı (Bugünkü hâlini gör) → AI Zaman Karşılaştırma → ←`
-    - `Ana Galeri (Huzurlu)`, `Harita (Palandöken Anısı)` ve `Albümler (Örnek fotoğraf)` üzerinden `Anı Detayı`'na geçiş ve `←` (`Back`) ile geri dönüş
-    - `Temizlik Önerileri → Seçilenleri sil` (`On tap` / `Open overlay`) → `Silme Onayı → İptal` (`Close overlay`)
-    - `Anı Detayı → Paylaş → Giriş / Profil → Giriş Yap → Paylaşım Onayı → Akışta Paylaş → Sosyal Akış` ve 4 ana ekran arası alt menü geçişleri
+  - `Ana Galeri (+) → Kamera ve Anı Ekle (Kaydet) → Anı Detayı (Bugünkü hâlini gör) → AI Zaman Karşılaştırma → ←`
+  - `Ana Galeri (Huzurlu)`, `Harita (Palandöken Anısı)` ve `Albümler (Örnek fotoğraf)` üzerinden `Anı Detayı`'na geçiş ve `←` (`Back`) ile geri dönüş
+  - `Temizlik Önerileri → Seçilenleri sil` (`On tap` / `Open overlay`) → `Silme Onayı → İptal` (`Close overlay`)
+  - `Anı Detayı → Paylaş → Giriş / Profil → Giriş Yap → Paylaşım Onayı → Akışta Paylaş → Sosyal Akış` ve 4 ana ekran arası alt menü geçişleri
 - Doğrudan kullandığım çıktı — [Aynen kullandığın kod veya önerileri yaz.]
 - Kendi yaptığım işlemler ve değişiklikler — [Gerçekte uyguladığın adımları yaz.]
 - Doğrulama — [Kullandığın cihaz veya emülatör, derleme sonucu ve ekranda gördüğün yazı.]
@@ -187,6 +187,13 @@
 - Doğrudan kullandığım çıktı — `HavaServisi` yardımcı sınıfı (koordinattan anlık sıcaklık ve hava kodu, Türkçe açıklama), anı ekleme ekranındaki hava satırı, detay ekranındaki "O gün vs. bugün" kartı, `ic_hava` simgesi ve `hava_metinleri.xml`.
 - Kendi yaptığım işlemler ve değişiklikler — Kenan'ın `HavaDurumuServisi` sınıfını inceledim; o şehir adıyla çalıştığı için T20'de kaydettiğimiz enlem/boylamı kullanan ayrı bir servis tercih ettim ve hava açıklamalarını onunkiyle aynı tuttum. API anahtarı gerektirmediği için repoya gizli bilgi girmedi.
 - Doğrulama — `assembleDebug` hatasız derlendi; emülatörde konum Kadıköy'e ayarlandı, formda "7°C · Parçalı Bulutlu" göründü, anı kaydedildi ve detay ekranındaki kartta "O gün" ve "Bugün" değerleri doğru geldi.
+
+## 15 Aralık 2026 - Kenan Berk Eriş (Giriş/Profil ve Sosyal Akış Modülü)
+
+- Araç ve amaç - Gemini ile Firebase Auth ve Firestore üzerine Giriş/Kayıt/Profil (`GirisProfilFragment`) ve Sosyal Akış (`AkisFragment`, `AkisAdapter`) ekranlarının geliştirilmesi.
+- Doğrudan kullandığım çıktı - Material 3 arayüz XML'leri (`fragment_giris_profil.xml`, `fragment_akis.xml`, `item_akis_paylasim.xml`, `bottom_sheet_yorumlar.xml`, `item_yorum.xml`), vektör ikonlar, Firestore Transaction beğeni mantığı ve `Palette` baskın renk çerçeveleme taslağı.
+- Kendi yaptığım işlemler ve değişiklikler - Mevcut `MainActivity` ve `BolumFragment` yapısına dokunmadan `kameri_gezinme.xml` üzerinden akış ve profil ekranlarını bağladım; profil fotoğrafı (Base64), biyografi, şifre sıfırlama, profil fotolu/yanıtlı/toplu silmeli modern yorum paneli, Tümü/Favorilerim filtresi, arka plan iş parçacığında (`Thread`) görsel sıkıştırma ve `MediaStore` ile galeriye indirme akışlarını ekleyip test ettim.
+- Doğrulama - Medium Phone API 37.0 emülatöründe hesap oluşturma, profil fotoğrafı/biyografi güncelleme, Base64 fotoğraf paylaşımı, baskın renk pastel çerçevesi, Transaction korumalı beğeni, yorum yanıtla/sil, favori filtresi ve galeriye indirme akışları 0 derleme hatasıyla doğrulandı.
 
 ## 16 Aralık 2026 — Baran Alihan Değer (T26 Haftalık temizlik bildirimi)
 
