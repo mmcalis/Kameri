@@ -11,7 +11,7 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- GİRİŞ / KAYIT FORMU -->
+        <!-- SADECE GİRİŞ EKRANI -->
         <LinearLayout
             android:id="@+id/giris_alani"
             android:layout_width="match_parent"
@@ -21,7 +21,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Kameri Hesabı"
+                android:text="Giriş Yap"
                 android:textSize="24sp"
                 android:textStyle="bold" />
 
@@ -29,26 +29,46 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:layout_marginBottom="20dp"
-                android:text="Anılarını sosyal akışta paylaşmak için giriş yap veya hesap oluştur."
+                android:layout_marginBottom="16dp"
+                android:alpha="0.75"
+                android:text="Kameri hesabına giriş yaparak sosyal akışta paylaşım ve yorum yapabilirsin."
                 android:textSize="14sp" />
 
-            <com.google.android.material.textfield.TextInputLayout
+            <!-- Cihazdaki Kayıtlı Hesaplar (Hızlı Seçim) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/kayitli_hesaplar_karti"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Ad Soyad (Kayıt için)">
+                android:layout_marginBottom="16dp"
+                android:visibility="gone"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="1dp">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_ad_soyad"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textPersonName" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="6dp"
+                        android:text="Kayıtlı Hesaplar"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/kayitli_hesaplar_listesi"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
                 android:hint="E-posta">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -62,7 +82,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="Şifre (en az 6 karakter)"
+                android:hint="Şifre"
                 app:endIconMode="password_toggle">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -73,22 +93,31 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_sifremi_unuttum"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:text="Şifremi Unuttum"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_giris_yap"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="8dp"
                 android:text="Giriş Yap" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_kayit_ol"
+                android:id="@+id/btn_kayit_ekranina_git"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Yeni Hesap Oluştur" />
+                android:layout_marginTop="10dp"
+                android:text="Hesabın yok mu? Yeni Hesap Oluştur" />
         </LinearLayout>
 
-        <!-- PROFİL ALANI -->
+        <!-- PROFİL VE DETAYLI HESAP AYARLARI -->
         <LinearLayout
             android:id="@+id/profil_alani"
             android:layout_width="match_parent"
@@ -99,14 +128,14 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Profilim"
-                android:textSize="24sp"
+                android:text="Profil ve Hesap Ayarları"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="14dp"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="2dp">
 
@@ -166,20 +195,37 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tv_profil_kullanici_adi"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@kullanici"
+                            android:textColor="?attr/colorPrimary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
                             android:id="@+id/tv_profil_eposta"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:alpha="0.7"
                             android:text="eposta@ornek.com"
-                            android:textSize="13sp" />
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/tv_eposta_durum"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="E-posta doğrulanmadı"
+                            android:textSize="11sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_foto_degistir"
                             style="@style/Widget.Material3.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="34dp"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="2dp"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
                             android:minWidth="0dp"
@@ -191,10 +237,19 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- PROFİL BİLGİLERİ -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Profil Bilgileri"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="10dp"
                 android:hint="Görünen Ad">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -207,7 +262,22 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
+                android:hint="Kullanıcı Adı (Paylaşım için zorunlu)"
+                app:prefixText="@">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_kullanici_adi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textNoSuggestions"
+                    android:maxLength="20" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
                 android:hint="Hakkımda / Biyografi">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -218,27 +288,67 @@
                     android:maxLines="3" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/sw_gizli_hesap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Gizli hesap (profil detaylarını gizle)" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_ad_guncelle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="Profili Kaydet" />
+                android:layout_marginTop="10dp"
+                android:text="Değişiklikleri Kaydet" />
+
+            <!-- GÜVENLİK VE HESAP İŞLEMLERİ -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Güvenlik ve Hesap Yönetimi"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_sifre_sifirla"
+                android:id="@+id/btn_sifre_degistir"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="8dp"
+                android:text="Şifreyi Değiştir" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_eposta_dogrula"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="E-posta Doğrulama Bağlantısı Gönder" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_sifre_sifirla"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:text="Şifre Sıfırlama E-postası Gönder" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_hesap_degistir"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Hesap Değiştir / Başka Hesap Ekle" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_cikis_yap"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:text="Çıkış Yap" />
         </LinearLayout>
 

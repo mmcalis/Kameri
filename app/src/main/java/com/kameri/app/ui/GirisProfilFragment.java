@@ -1,12 +1,16 @@
 package com.kameri.app.ui;
 
+import android.app.AlertDialog;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.view.View;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -14,28 +18,37 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.button.MaterialButton;
+import com.google.firebase.auth.AuthCredential;
+import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
 import com.kameri.app.R;
 import com.kameri.app.databinding.FragmentGirisProfilBinding;
+import com.kameri.app.util.KayitliHesapYoneticisi;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /**
- * Kameri - Giris, Kayit ve Profil (fotograf, ad, biyografi, sifre sifirlama) yonetim ekrani.
+ * Kameri - Giriş Ekranı (oturum kapalıyken) ve Detaylı Profil / Hesap Ayarları (oturum açıkken).
+ * Kayıt ekranı ayrı olarak KayitFragment içinde tutulur.
  */
 public class GirisProfilFragment extends Fragment {
 
     private FragmentGirisProfilBinding binding;
     private FirebaseAuth auth;
     private FirebaseFirestore db;
+    private String mevcutKullaniciAdi = "";
 
     private final ActivityResultLauncher<String> profilFotoSecici =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
@@ -55,18 +68,33 @@ public class GirisProfilFragment extends Fragment {
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
+        // Giriş ekranı butonları
         binding.btnGirisYap.setOnClickListener(v -> girisYap());
-        binding.btnKayitOl.setOnClickListener(v -> kayitOl());
+        binding.btnSifremiUnuttum.setOnClickListener(v -> girisEkranindanSifreSifirla());
+        binding.btnKayitEkraninaGit.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.giristen_kayita));
+
+        // Profil ve hesap ayarları butonları
         binding.btnAdGuncelle.setOnClickListener(v -> profiliKaydet());
         binding.btnFotoDegistir.setOnClickListener(v -> profilFotoSecici.launch("image/*"));
         binding.profilFotoKutusu.setOnClickListener(v -> profilFotoSecici.launch("image/*"));
+        binding.btnSifreDegistir.setOnClickListener(v -> sifreDegistirDiyalogAc());
+        binding.btnEpostaDogrula.setOnClickListener(v -> epostaDogrulamaGonder());
         binding.btnSifreSifirla.setOnClickListener(v -> sifreSifirlaGonder());
+        binding.btnHesapDegistir.setOnClickListener(v -> hesapDegistirDiyalogAc());
         binding.btnCikisYap.setOnClickListener(v -> {
             auth.signOut();
+            binding.etSifre.setText("");
             durumGoster("Çıkış yapıldı.");
             ekraniGuncelle();
         });
 
+        ekraniGuncelle();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
         ekraniGuncelle();
     }
 
@@ -76,11 +104,41 @@ public class GirisProfilFragment extends Fragment {
         if (kullanici == null) {
             binding.girisAlani.setVisibility(View.VISIBLE);
             binding.profilAlani.setVisibility(View.GONE);
+            kayitliHesaplariGoster();
         } else {
             binding.girisAlani.setVisibility(View.GONE);
             binding.profilAlani.setVisibility(View.VISIBLE);
             binding.tvProfilEposta.setText(kullanici.getEmail() != null ? kullanici.getEmail() : "");
+            boolean dogrulandi = kullanici.isEmailVerified();
+            binding.tvEpostaDurum.setText(dogrulandi ? "E-posta doğrulandı" : "E-posta doğrulanmadı");
+            binding.btnEpostaDogrula.setVisibility(dogrulandi ? View.GONE : View.VISIBLE);
             kullaniciBilgisiniYukle(kullanici);
+        }
+    }
+
+    private void kayitliHesaplariGoster() {
+        if (binding == null) return;
+        List<KayitliHesapYoneticisi.HesapBilgisi> hesaplar = KayitliHesapYoneticisi.hesaplariGetir(requireContext());
+        binding.kayitliHesaplarListesi.removeAllViews();
+
+        if (hesaplar.isEmpty()) {
+            binding.kayitliHesaplarKarti.setVisibility(View.GONE);
+            return;
+        }
+
+        binding.kayitliHesaplarKarti.setVisibility(View.VISIBLE);
+        for (KayitliHesapYoneticisi.HesapBilgisi h : hesaplar) {
+            MaterialButton btn = new MaterialButton(requireContext(), null,
+                    com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            btn.setText(h.gorunenEtiket() + " (" + h.eposta + ")");
+            btn.setAllCaps(false);
+            btn.setOnClickListener(v -> {
+                binding.etEposta.setText(h.eposta);
+                binding.etSifre.setText("");
+                binding.etSifre.requestFocus();
+                Toast.makeText(requireContext(), h.eposta + " seçildi, şifreni girip giriş yapabilirsin.", Toast.LENGTH_SHORT).show();
+            });
+            binding.kayitliHesaplarListesi.addView(btn);
         }
     }
 
@@ -92,20 +150,38 @@ public class GirisProfilFragment extends Fragment {
                     if (TextUtils.isEmpty(ad)) {
                         ad = kullanici.getEmail() != null ? kullanici.getEmail().split("@")[0] : "Kullanıcı";
                     }
+                    String kullaniciAdi = doc.getString("kullaniciAdi");
+                    mevcutKullaniciAdi = kullaniciAdi != null ? kullaniciAdi.trim() : "";
+
                     binding.tvProfilAd.setText(ad);
+                    binding.tvProfilKullaniciAdi.setText(
+                            TextUtils.isEmpty(mevcutKullaniciAdi)
+                                    ? "Kullanıcı adı seçilmedi"
+                                    : "@" + mevcutKullaniciAdi
+                    );
                     binding.tvProfilHarf.setText(ad.substring(0, 1).toUpperCase(Locale.ROOT));
                     binding.etYeniAd.setText(ad);
+                    binding.etKullaniciAdi.setText(mevcutKullaniciAdi);
 
                     String biyo = doc.getString("biyografi");
                     binding.etBiyografi.setText(biyo != null ? biyo : "");
 
+                    Boolean gizli = doc.getBoolean("gizliHesap");
+                    binding.swGizliHesap.setChecked(Boolean.TRUE.equals(gizli));
+
                     String fotoBase64 = doc.getString("profilFotoBase64");
                     profilFotosuGoster(fotoBase64);
+
+                    if (!TextUtils.isEmpty(kullanici.getEmail())) {
+                        KayitliHesapYoneticisi.hesapKaydet(
+                                requireContext(), kullanici.getUid(), kullanici.getEmail(), ad, mevcutKullaniciAdi);
+                    }
                 })
                 .addOnFailureListener(e -> {
                     if (binding == null) return;
                     String varsayilan = kullanici.getEmail() != null ? kullanici.getEmail().split("@")[0] : "Kullanıcı";
                     binding.tvProfilAd.setText(varsayilan);
+                    binding.tvProfilKullaniciAdi.setText("Kullanıcı adı seçilmedi");
                     binding.tvProfilHarf.setText(varsayilan.substring(0, 1).toUpperCase(Locale.ROOT));
                 });
     }
@@ -193,6 +269,7 @@ public class GirisProfilFragment extends Fragment {
         auth.signInWithEmailAndPassword(eposta, sifre)
                 .addOnSuccessListener(sonuc -> {
                     yukleniyorAyarla(false);
+                    binding.etSifre.setText("");
                     durumGoster("Giriş başarılı.");
                     ekraniGuncelle();
                 })
@@ -202,51 +279,21 @@ public class GirisProfilFragment extends Fragment {
                 });
     }
 
-    private void kayitOl() {
-        String ad = metinAl(binding.etAdSoyad.getText());
+    private void girisEkranindanSifreSifirla() {
         String eposta = metinAl(binding.etEposta.getText());
-        String sifre = metinAl(binding.etSifre.getText());
-
-        if (TextUtils.isEmpty(eposta) || sifre.length() < 6) {
-            durumGoster("Geçerli bir e-posta ve en az 6 karakterli şifre girin.");
+        if (TextUtils.isEmpty(eposta) || !eposta.contains("@")) {
+            durumGoster("Şifre sıfırlamak için önce e-posta adresini yaz.");
             return;
         }
-        if (TextUtils.isEmpty(ad)) {
-            ad = eposta.split("@")[0];
-        }
-
-        String finalAd = ad;
         yukleniyorAyarla(true);
-        auth.createUserWithEmailAndPassword(eposta, sifre)
-                .addOnSuccessListener(sonuc -> {
-                    FirebaseUser kullanici = sonuc.getUser();
-                    if (kullanici != null) {
-                        Map<String, Object> veri = new HashMap<>();
-                        veri.put("ad", finalAd);
-                        veri.put("biyografi", "");
-                        veri.put("profilFotoBase64", "");
-                        db.collection("users").document(kullanici.getUid())
-                                .set(veri, SetOptions.merge())
-                                .addOnCompleteListener(t -> {
-                                    yukleniyorAyarla(false);
-                                    if (t.isSuccessful()) {
-                                        durumGoster("Hesap oluşturuldu.");
-                                    } else {
-                                        String hata = t.getException() != null
-                                                ? t.getException().getLocalizedMessage()
-                                                : "Bilinmeyen hata";
-                                        durumGoster("Hesap açıldı ancak profil kaydedilemedi: " + hata);
-                                    }
-                                    ekraniGuncelle();
-                                });
-                    } else {
-                        yukleniyorAyarla(false);
-                        ekraniGuncelle();
-                    }
+        auth.sendPasswordResetEmail(eposta)
+                .addOnSuccessListener(unused -> {
+                    yukleniyorAyarla(false);
+                    Toast.makeText(requireContext(), "Şifre sıfırlama bağlantısı gönderildi.", Toast.LENGTH_LONG).show();
                 })
                 .addOnFailureListener(e -> {
                     yukleniyorAyarla(false);
-                    durumGoster("Kayıt başarısız: " + e.getLocalizedMessage());
+                    durumGoster("Hata: " + e.getLocalizedMessage());
                 });
     }
 
@@ -255,29 +302,136 @@ public class GirisProfilFragment extends Fragment {
         if (kullanici == null) return;
 
         String yeniAd = metinAl(binding.etYeniAd.getText());
+        String yeniKullaniciAdi = kullaniciAdiTemizle(metinAl(binding.etKullaniciAdi.getText()));
         String biyografi = metinAl(binding.etBiyografi.getText());
+        boolean gizliHesap = binding.swGizliHesap.isChecked();
+
         if (TextUtils.isEmpty(yeniAd)) {
-            durumGoster("Ad boş bırakılamaz.");
+            durumGoster("Görünen ad boş bırakılamaz.");
+            return;
+        }
+        if (yeniKullaniciAdi.length() < 3 || !yeniKullaniciAdi.matches("^[a-z0-9._]{3,20}$")) {
+            durumGoster("Kullanıcı adı 3–20 karakter olmalı ve yalnızca küçük harf, rakam, nokta veya alt çizgi içermelidir.");
             return;
         }
 
         yukleniyorAyarla(true);
+        if (yeniKullaniciAdi.equals(mevcutKullaniciAdi)) {
+            profiliVeritabaninaYaz(kullanici, yeniAd, yeniKullaniciAdi, biyografi, gizliHesap);
+            return;
+        }
+
+        db.collection("users")
+                .whereEqualTo("kullaniciAdi", yeniKullaniciAdi)
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    if (binding == null) return;
+                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                        if (!doc.getId().equals(kullanici.getUid())) {
+                            yukleniyorAyarla(false);
+                            durumGoster("@" + yeniKullaniciAdi + " kullanıcı adı başka bir kullanıcı tarafından alınmış.");
+                            return;
+                        }
+                    }
+                    profiliVeritabaninaYaz(kullanici, yeniAd, yeniKullaniciAdi, biyografi, gizliHesap);
+                })
+                .addOnFailureListener(e -> {
+                    yukleniyorAyarla(false);
+                    durumGoster("Kullanıcı adı kontrol hatası: " + e.getLocalizedMessage());
+                });
+    }
+
+    private void profiliVeritabaninaYaz(FirebaseUser kullanici, String yeniAd, String yeniKullaniciAdi,
+                                        String biyografi, boolean gizliHesap) {
         Map<String, Object> veri = new HashMap<>();
         veri.put("ad", yeniAd);
+        veri.put("kullaniciAdi", yeniKullaniciAdi);
         veri.put("biyografi", biyografi);
+        veri.put("gizliHesap", gizliHesap);
+
         db.collection("users").document(kullanici.getUid())
                 .set(veri, SetOptions.merge())
                 .addOnSuccessListener(unused -> {
                     yukleniyorAyarla(false);
+                    mevcutKullaniciAdi = yeniKullaniciAdi;
                     if (binding != null) {
                         binding.tvProfilAd.setText(yeniAd);
+                        binding.tvProfilKullaniciAdi.setText("@" + yeniKullaniciAdi);
                         binding.tvProfilHarf.setText(yeniAd.substring(0, 1).toUpperCase(Locale.ROOT));
                     }
-                    Toast.makeText(requireContext(), "Profil güncellendi.", Toast.LENGTH_SHORT).show();
+                    if (!TextUtils.isEmpty(kullanici.getEmail())) {
+                        KayitliHesapYoneticisi.hesapKaydet(
+                                requireContext(), kullanici.getUid(), kullanici.getEmail(), yeniAd, yeniKullaniciAdi);
+                    }
+                    Toast.makeText(requireContext(), "Profil ve hesap ayarları kaydedildi.", Toast.LENGTH_SHORT).show();
                 })
                 .addOnFailureListener(e -> {
                     yukleniyorAyarla(false);
                     durumGoster("Güncelleme hatası: " + e.getLocalizedMessage());
+                });
+    }
+
+    private void sifreDegistirDiyalogAc() {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null || TextUtils.isEmpty(kullanici.getEmail())) return;
+
+        LinearLayout layout = new LinearLayout(requireContext());
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(48, 24, 48, 8);
+
+        EditText etMevcut = new EditText(requireContext());
+        etMevcut.setHint("Mevcut şifreniz");
+        etMevcut.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        layout.addView(etMevcut);
+
+        EditText etYeni = new EditText(requireContext());
+        etYeni.setHint("Yeni şifre (en az 6 karakter)");
+        etYeni.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        layout.addView(etYeni);
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Şifre Değiştir")
+                .setView(layout)
+                .setPositiveButton("Güncelle", (d, w) -> {
+                    String mevcutSifre = metinAl(etMevcut.getText());
+                    String yeniSifre = metinAl(etYeni.getText());
+                    if (TextUtils.isEmpty(mevcutSifre) || yeniSifre.length() < 6) {
+                        Toast.makeText(requireContext(), "Mevcut şifreyi ve en az 6 karakterli yeni şifreyi girin.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    yukleniyorAyarla(true);
+                    AuthCredential cred = EmailAuthProvider.getCredential(kullanici.getEmail(), mevcutSifre);
+                    kullanici.reauthenticate(cred)
+                            .addOnSuccessListener(unused -> kullanici.updatePassword(yeniSifre)
+                                    .addOnSuccessListener(u2 -> {
+                                        yukleniyorAyarla(false);
+                                        Toast.makeText(requireContext(), "Şifreniz başarıyla güncellendi.", Toast.LENGTH_LONG).show();
+                                    })
+                                    .addOnFailureListener(e -> {
+                                        yukleniyorAyarla(false);
+                                        durumGoster("Şifre güncellenemedi: " + e.getLocalizedMessage());
+                                    }))
+                            .addOnFailureListener(e -> {
+                                yukleniyorAyarla(false);
+                                durumGoster("Mevcut şifre doğrulanamadı: " + e.getLocalizedMessage());
+                            });
+                })
+                .setNegativeButton("Vazgeç", null)
+                .show();
+    }
+
+    private void epostaDogrulamaGonder() {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null) return;
+        yukleniyorAyarla(true);
+        kullanici.sendEmailVerification()
+                .addOnSuccessListener(unused -> {
+                    yukleniyorAyarla(false);
+                    Toast.makeText(requireContext(), "Doğrulama bağlantısı e-postana gönderildi.", Toast.LENGTH_LONG).show();
+                })
+                .addOnFailureListener(e -> {
+                    yukleniyorAyarla(false);
+                    durumGoster("Hata: " + e.getLocalizedMessage());
                 });
     }
 
@@ -297,14 +451,99 @@ public class GirisProfilFragment extends Fragment {
                 });
     }
 
+    private void hesapDegistirDiyalogAc() {
+        FirebaseUser aktif = auth.getCurrentUser();
+        String aktifEposta = aktif != null && aktif.getEmail() != null ? aktif.getEmail() : "";
+        List<KayitliHesapYoneticisi.HesapBilgisi> hesaplar = KayitliHesapYoneticisi.hesaplariGetir(requireContext());
+
+        String[] secenekler = new String[hesaplar.size() + 1];
+        for (int i = 0; i < hesaplar.size(); i++) {
+            KayitliHesapYoneticisi.HesapBilgisi h = hesaplar.get(i);
+            String aktifIsaret = h.eposta.equalsIgnoreCase(aktifEposta) ? " (Aktif)" : "";
+            secenekler[i] = h.gorunenEtiket() + "\n" + h.eposta + aktifIsaret;
+        }
+        secenekler[hesaplar.size()] = "+ Başka Hesapla Giriş Yap";
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Hesaplar Arası Geçiş")
+                .setItems(secenekler, (dialog, which) -> {
+                    if (which == hesaplar.size()) {
+                        auth.signOut();
+                        binding.etEposta.setText("");
+                        binding.etSifre.setText("");
+                        ekraniGuncelle();
+                        return;
+                    }
+                    KayitliHesapYoneticisi.HesapBilgisi secilen = hesaplar.get(which);
+                    if (secilen.eposta.equalsIgnoreCase(aktifEposta)) {
+                        Toast.makeText(requireContext(), "Zaten bu hesaptasınız.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    hizliHesapGecisSifreSor(secilen);
+                })
+                .setNegativeButton("Kapat", null)
+                .show();
+    }
+
+    private void hizliHesapGecisSifreSor(KayitliHesapYoneticisi.HesapBilgisi hedef) {
+        EditText etSifre = new EditText(requireContext());
+        etSifre.setHint(hedef.eposta + " şifresi");
+        etSifre.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+
+        LinearLayout layout = new LinearLayout(requireContext());
+        layout.setPadding(48, 24, 48, 8);
+        layout.addView(etSifre, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle(hedef.gorunenEtiket() + " Hesabına Geç")
+                .setView(layout)
+                .setPositiveButton("Geçiş Yap", (d, w) -> {
+                    String sifre = metinAl(etSifre.getText());
+                    if (TextUtils.isEmpty(sifre)) {
+                        Toast.makeText(requireContext(), "Şifre boş bırakılamaz.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    yukleniyorAyarla(true);
+                    auth.signInWithEmailAndPassword(hedef.eposta, sifre)
+                            .addOnSuccessListener(sonuc -> {
+                                yukleniyorAyarla(false);
+                                Toast.makeText(requireContext(), hedef.gorunenEtiket() + " hesabına geçildi.", Toast.LENGTH_SHORT).show();
+                                ekraniGuncelle();
+                            })
+                            .addOnFailureListener(e -> {
+                                yukleniyorAyarla(false);
+                                durumGoster("Hesap geçişi başarısız: " + e.getLocalizedMessage());
+                            });
+                })
+                .setNeutralButton("Listeden Kaldır", (d, w) -> {
+                    KayitliHesapYoneticisi.hesapSil(requireContext(), hedef.eposta);
+                    Toast.makeText(requireContext(), "Hesap listeden kaldırıldı.", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("İptal", null)
+                .show();
+    }
+
+    private String kullaniciAdiTemizle(String ham) {
+        if (ham == null) return "";
+        String temiz = ham.trim().toLowerCase(Locale.ROOT).replace(" ", "_");
+        if (temiz.startsWith("@")) {
+            temiz = temiz.substring(1);
+        }
+        return temiz.replaceAll("[^a-z0-9._]", "");
+    }
+
     private void yukleniyorAyarla(boolean aktif) {
         if (binding == null) return;
         binding.yukleniyor.setVisibility(aktif ? View.VISIBLE : View.GONE);
         binding.btnGirisYap.setEnabled(!aktif);
-        binding.btnKayitOl.setEnabled(!aktif);
+        binding.btnKayitEkraninaGit.setEnabled(!aktif);
         binding.btnAdGuncelle.setEnabled(!aktif);
         binding.btnFotoDegistir.setEnabled(!aktif);
+        binding.btnSifreDegistir.setEnabled(!aktif);
         binding.btnSifreSifirla.setEnabled(!aktif);
+        binding.btnEpostaDogrula.setEnabled(!aktif);
+        binding.btnHesapDegistir.setEnabled(!aktif);
     }
 
     private void durumGoster(String mesaj) {

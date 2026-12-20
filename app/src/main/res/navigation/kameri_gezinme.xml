@@ -35,5 +35,14 @@
     <fragment
         android:id="@+id/giris_profil_ekrani"
         android:name="com.kameri.app.ui.GirisProfilFragment"
-        android:label="Giriş / Profil" />
+        android:label="Hesap / Profil">
+        <action
+            android:id="@+id/giristen_kayita"
+            app:destination="@id/kayit_ekrani" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/kayit_ekrani"
+        android:name="com.kameri.app.ui.KayitFragment"
+        android:label="Yeni Hesap Oluştur" />
 </navigation>
