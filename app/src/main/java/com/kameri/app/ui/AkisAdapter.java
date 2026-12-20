@@ -31,6 +31,7 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
         public String konumAdi;
         public String baskinRenkHex;
         public long begeniSayisi;
+        public long yorumSayisi;
         public boolean begenildiMi;
         public boolean favoriMi;
     }
@@ -126,6 +127,9 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
             holder.binding.btnBegen.setIconResource(R.drawable.ic_kalp_bos);
             holder.binding.btnBegen.setIconTint(holder.binding.btnBegen.getTextColors());
         }
+
+        long guvenliYorum = Math.max(0L, p.yorumSayisi);
+        holder.binding.btnYorum.setText(String.valueOf(guvenliYorum));
 
         if (p.favoriMi) {
             holder.binding.btnFavori.setIconResource(R.drawable.ic_favori_dolu);

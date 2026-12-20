@@ -229,3 +229,10 @@
 - Araç — ChatGPT ile bağlantı yaması ve test planı hazırladım.
 - Kendi kontrolüm — Medium Phone API 37.0 emülatöründe anı detayından Bugünkü hâlini gör düğmesiyle aynı fotoğrafın ve şehir bilgisinin aktarıldığını, konumsuz anıda önceki şehrin taşınmadığını, internet kapalıyken yerel Kar efekti ile önce/sonra çubuğunun çalıştığını ve geri dönünce orijinal anının korunduğunu doğruladım.
 - Kalan — Ortak sürümde inceleme ve onay sonrası son doğrulama.
+
+## 20 Aralık 2026 — Kenan Berk Eriş (Hesap Sistemi, Kullanıcı Adı ve Akış Güncellemesi)
+
+- Araç ve amaç — Gemini ile giriş ve kayıt ekranlarının ayrılması, benzersiz `@kullaniciAdi` (nickname) zorunluluğu, güçlü şifre önerici, cihazda kayıtlı hesaplar arası geçiş ve YouTube tarzı sağ üst profil menüsünün geliştirilmesi.
+- Doğrudan kullandığım çıktı — `KayitliHesapYoneticisi.java`, `KayitFragment.java`, `fragment_kayit.xml` taslakları ile `GirisProfilFragment`, `AkisFragment` ve `AkisAdapter` güncellemeleri.
+- Kendi yaptığım işlemler ve değişiklikler — `kameri_gezinme.xml` üzerinden ayrı kayıt ekranını bağladım; paylaşım için kullanıcı adı zorunluluğu, eski paylaşım ve yorumlarda güncel kullanıcı adının gösterimi, kartlarda toplam yorum sayısı, güçlü şifre üretici/sayacı ve sağ üst profil görselinden hızlı hesap geçişi akışlarını entegre ettim.
+- Doğrulama — Medium Phone API 37.0 emülatöründe yeni kayıt, kullanıcı adı benzersizlik kontrolü, güçlü şifre önerici, profil ayarları, hesaplar arası geçiş, yorum sayısı ve güncel `@kullaniciAdi` görünümü 0 derleme hatasıyla test edilip doğrulandı.
