@@ -3,5 +3,11 @@
     <string name="galeri_arama">Not veya duygu ara</string>
     <string name="galeri_aramayi_temizle">Aramayı temizle</string>
     <string name="arama_bos_baslik">Eşleşen anı bulunamadı</string>
-    <string name="arama_bos_aciklama">Başka bir not veya duygu dene. Tüm anılarını görmek için aramayı temizle.</string>
+    <string name="arama_bos_aciklama">Aramayı temizle ve renk filtresinden Tümü seçeneğini seç.</string>
+    <string name="filtre_tumu">Tümü</string>
+    <string name="filtre_sicak">Sıcak</string>
+    <string name="filtre_soguk">Soğuk</string>
+    <string name="filtre_doga">Doğa</string>
+    <string name="filtre_pastel">Pastel</string>
+    <string name="filtre_monokrom">Monokrom</string>
 </resources>

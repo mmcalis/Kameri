@@ -1,0 +1,757 @@
+package com.kameri.app.ui;
+
+import android.app.AlertDialog;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.text.TextUtils;
+import android.util.Base64;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
+import androidx.palette.graphics.Palette;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.button.MaterialButton;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.WriteBatch;
+import com.kameri.app.R;
+import com.kameri.app.databinding.BottomSheetYorumlarBinding;
+import com.kameri.app.databinding.FragmentAkisBinding;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Kameri - Sosyal Akis ekrani.
+ * Firestore posts, likes (Transaction korumali), comments (profil fotolu, yanit + toplu silme),
+ * favoriler (users/{uid}/favorites), baskin renk (Palette) ve galeriye indirme.
+ */
+public class AkisFragment extends Fragment {
+
+    private FragmentAkisBinding binding;
+    private FirebaseAuth auth;
+    private FirebaseFirestore db;
+    private AkisAdapter adapter;
+
+    private final List<AkisAdapter.Paylasim> tumListe = new ArrayList<>();
+    private final Set<String> favoriIdleri = new HashSet<>();
+    private boolean sadeceFavoriler = false;
+
+    private final Map<String, Bitmap> avatarOnbellek = new HashMap<>();
+    private final Set<String> avatarYuklenenler = new HashSet<>();
+
+    private final ActivityResultLauncher<String> fotoSecici =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null) {
+                    paylasimDiyalogunuAc(uri);
+                }
+            });
+
+    public AkisFragment() {
+        super(R.layout.fragment_akis);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        binding = FragmentAkisBinding.bind(view);
+        auth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
+
+        // Profilden yeni fotograf secip donuldugunde guncel avatarlarin cekilmesi icin temizle
+        avatarOnbellek.clear();
+        avatarYuklenenler.clear();
+
+        adapter = new AkisAdapter(new AkisAdapter.EtkilesimDinleyici() {
+            @Override
+            public void onBegenTiklandi(AkisAdapter.Paylasim paylasim) {
+                begeniyiDegistir(paylasim);
+            }
+
+            @Override
+            public void onYorumTiklandi(AkisAdapter.Paylasim paylasim) {
+                yorumPaneliniAc(paylasim);
+            }
+
+            @Override
+            public void onFavoriTiklandi(AkisAdapter.Paylasim paylasim) {
+                favoriyiDegistir(paylasim);
+            }
+
+            @Override
+            public void onIndirTiklandi(AkisAdapter.Paylasim paylasim) {
+                fotografiGaleriyeIndir(paylasim);
+            }
+        });
+
+        binding.rvAkis.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.rvAkis.setAdapter(adapter);
+
+        binding.btnProfil.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.giris_profil_ekrani));
+
+        binding.btnYeniPaylasim.setOnClickListener(v -> {
+            if (auth.getCurrentUser() == null) {
+                Toast.makeText(requireContext(), "Paylaşım yapmak için önce giriş yapmalısın.", Toast.LENGTH_SHORT).show();
+                NavHostFragment.findNavController(this).navigate(R.id.giris_profil_ekrani);
+                return;
+            }
+            fotoSecici.launch("image/*");
+        });
+
+        binding.btnFiltreTumu.setOnClickListener(v -> {
+            sadeceFavoriler = false;
+            filtreButonlariniGuncelle();
+            listeyiFiltreleVeGoster();
+        });
+
+        binding.btnFiltreFavoriler.setOnClickListener(v -> {
+            if (auth.getCurrentUser() == null) {
+                Toast.makeText(requireContext(), "Favorilerini görmek için giriş yapmalısın.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            sadeceFavoriler = true;
+            filtreButonlariniGuncelle();
+            listeyiFiltreleVeGoster();
+        });
+
+        filtreButonlariniGuncelle();
+        favorileriYukle();
+        akisiYukle();
+    }
+
+    private void filtreButonlariniGuncelle() {
+        if (binding == null) return;
+        int seciliArkaPlan = Color.parseColor("#F3D6DF");
+        int cerceve = Color.parseColor("#8A6D75");
+        int kalinlik = Math.round(getResources().getDisplayMetrics().density);
+
+        if (sadeceFavoriler) {
+            binding.btnFiltreFavoriler.setBackgroundTintList(ColorStateList.valueOf(seciliArkaPlan));
+            binding.btnFiltreFavoriler.setStrokeWidth(0);
+            binding.btnFiltreTumu.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
+            binding.btnFiltreTumu.setStrokeColor(ColorStateList.valueOf(cerceve));
+            binding.btnFiltreTumu.setStrokeWidth(kalinlik);
+        } else {
+            binding.btnFiltreTumu.setBackgroundTintList(ColorStateList.valueOf(seciliArkaPlan));
+            binding.btnFiltreTumu.setStrokeWidth(0);
+            binding.btnFiltreFavoriler.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
+            binding.btnFiltreFavoriler.setStrokeColor(ColorStateList.valueOf(cerceve));
+            binding.btnFiltreFavoriler.setStrokeWidth(kalinlik);
+        }
+    }
+
+    private void favorileriYukle() {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null) return;
+        db.collection("users").document(kullanici.getUid())
+                .collection("favorites")
+                .addSnapshotListener((snapshot, error) -> {
+                    if (error != null || snapshot == null) return;
+                    favoriIdleri.clear();
+                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                        favoriIdleri.add(doc.getId());
+                    }
+                    for (AkisAdapter.Paylasim p : tumListe) {
+                        p.favoriMi = favoriIdleri.contains(p.id);
+                    }
+                    listeyiFiltreleVeGoster();
+                });
+    }
+
+    private void akisiYukle() {
+        if (binding == null) return;
+        binding.akisYukleniyor.setVisibility(View.VISIBLE);
+
+        db.collection("posts")
+                .orderBy("tarih", Query.Direction.DESCENDING)
+                .limit(30)
+                .addSnapshotListener((snapshot, error) -> {
+                    if (binding == null) return;
+                    binding.akisYukleniyor.setVisibility(View.GONE);
+                    if (error != null || snapshot == null) {
+                        return;
+                    }
+
+                    tumListe.clear();
+                    FirebaseUser kullanici = auth.getCurrentUser();
+
+                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                        AkisAdapter.Paylasim p = new AkisAdapter.Paylasim();
+                        p.id = doc.getId();
+                        p.yazarAd = doc.getString("yazarAd");
+                        p.fotoBase64 = doc.getString("fotoBase64");
+                        p.notMetni = doc.getString("notMetni");
+                        p.konumAdi = doc.getString("konumAdi");
+                        p.baskinRenkHex = doc.getString("baskinRenkHex");
+                        Long begeni = doc.getLong("begeniSayisi");
+                        p.begeniSayisi = begeni != null ? Math.max(0L, begeni) : 0L;
+                        p.favoriMi = favoriIdleri.contains(p.id);
+                        tumListe.add(p);
+
+                        if (kullanici != null) {
+                            db.collection("posts").document(p.id)
+                                    .collection("likes").document(kullanici.getUid())
+                                    .get()
+                                    .addOnSuccessListener(likeDoc -> {
+                                        p.begenildiMi = likeDoc.exists();
+                                        listeyiFiltreleVeGoster();
+                                    });
+                        }
+                    }
+
+                    listeyiFiltreleVeGoster();
+                });
+    }
+
+    private void listeyiFiltreleVeGoster() {
+        if (binding == null) return;
+        List<AkisAdapter.Paylasim> gorunen = new ArrayList<>();
+        for (AkisAdapter.Paylasim p : tumListe) {
+            if (!sadeceFavoriler || p.favoriMi) {
+                gorunen.add(p);
+            }
+        }
+        adapter.listeyiGuncelle(gorunen);
+        if (gorunen.isEmpty()) {
+            binding.tvAkisBos.setText(sadeceFavoriler
+                    ? "Henüz favori anın yok. Kartlardaki yer imi ikonuyla ekleyebilirsin."
+                    : "Henüz paylaşım yok. İlk anıyı sen paylaş!");
+            binding.tvAkisBos.setVisibility(View.VISIBLE);
+        } else {
+            binding.tvAkisBos.setVisibility(View.GONE);
+        }
+    }
+
+    private void paylasimDiyalogunuAc(Uri fotoUri) {
+        LinearLayout layout = new LinearLayout(requireContext());
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(48, 24, 48, 8);
+
+        EditText etNot = new EditText(requireContext());
+        etNot.setHint("Anı notu (isteğe bağlı)");
+        layout.addView(etNot);
+
+        EditText etKonum = new EditText(requireContext());
+        etKonum.setHint("Konum / Şehir (isteğe bağlı)");
+        layout.addView(etKonum);
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Akışta Paylaş")
+                .setView(layout)
+                .setPositiveButton("Paylaş", (d, w) -> {
+                    String notMetni = etNot.getText().toString().trim();
+                    String konum = etKonum.getText().toString().trim();
+                    paylasimiGonder(fotoUri, notMetni, konum);
+                })
+                .setNegativeButton("İptal", null)
+                .show();
+    }
+
+    private void paylasimiGonder(Uri fotoUri, String notMetni, String konumAdi) {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null) return;
+        Context appContext = requireContext().getApplicationContext();
+
+        new Thread(() -> {
+            Bitmap kucuk = uriKucukBitmapOku(appContext, fotoUri);
+            if (kucuk == null) {
+                if (getActivity() != null) {
+                    getActivity().runOnUiThread(() ->
+                            Toast.makeText(appContext, "Fotoğraf okunamadı.", Toast.LENGTH_SHORT).show());
+                }
+                return;
+            }
+
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            kucuk.compress(Bitmap.CompressFormat.JPEG, 70, baos);
+            String base64Foto = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+
+            Palette palette = Palette.from(kucuk).generate();
+            kucuk.recycle();
+
+            int varsayilan = Color.parseColor("#7A2840");
+            int baskinRenk = palette.getVibrantColor(palette.getDominantColor(varsayilan));
+            String renkHex = String.format("#%06X", (0xFFFFFF & baskinRenk));
+
+            kullaniciAdiniAl(kullanici, yazarAd -> {
+                Map<String, Object> post = new HashMap<>();
+                post.put("yazarUid", kullanici.getUid());
+                post.put("yazarAd", yazarAd);
+                post.put("fotoBase64", base64Foto);
+                post.put("baskinRenkHex", renkHex);
+                post.put("notMetni", notMetni);
+                post.put("konumAdi", konumAdi);
+                post.put("begeniSayisi", 0L);
+                post.put("tarih", System.currentTimeMillis());
+
+                db.collection("posts").add(post)
+                        .addOnSuccessListener(ref ->
+                                Toast.makeText(appContext, "Anı paylaşıldı!", Toast.LENGTH_SHORT).show())
+                        .addOnFailureListener(e ->
+                                Toast.makeText(appContext, "Paylaşım hatası: " + e.getLocalizedMessage(), Toast.LENGTH_SHORT).show());
+            });
+        }).start();
+    }
+
+    private Bitmap uriKucukBitmapOku(Context context, Uri uri) {
+        final int maksKenar = 720;
+        try (InputStream is = context.getContentResolver().openInputStream(uri)) {
+            if (is == null) return null;
+            Bitmap orijinal = BitmapFactory.decodeStream(is);
+            if (orijinal == null) return null;
+
+            int w = orijinal.getWidth();
+            int h = orijinal.getHeight();
+            if (w > maksKenar || h > maksKenar) {
+                float oran = Math.min((float) maksKenar / w, (float) maksKenar / h);
+                Bitmap kucuk = Bitmap.createScaledBitmap(orijinal, Math.round(w * oran), Math.round(h * oran), true);
+                orijinal.recycle();
+                return kucuk;
+            }
+            return orijinal;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void begeniyiDegistir(AkisAdapter.Paylasim paylasim) {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null) {
+            Toast.makeText(requireContext(), "Beğenmek için giriş yapmalısın.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        DocumentReference postRef = db.collection("posts").document(paylasim.id);
+        DocumentReference likeRef = postRef.collection("likes").document(kullanici.getUid());
+
+        // Transaction ile sayacin asla 0'in altina dusmemesini garanti et
+        db.runTransaction(transaction -> {
+            DocumentSnapshot postSnap = transaction.get(postRef);
+            DocumentSnapshot likeSnap = transaction.get(likeRef);
+            Long mevcut = postSnap.getLong("begeniSayisi");
+            long guvenliMevcut = mevcut != null ? Math.max(0L, mevcut) : 0L;
+
+            if (likeSnap.exists()) {
+                transaction.delete(likeRef);
+                transaction.update(postRef, "begeniSayisi", Math.max(0L, guvenliMevcut - 1));
+                return false;
+            } else {
+                Map<String, Object> veri = new HashMap<>();
+                veri.put("tarih", System.currentTimeMillis());
+                transaction.set(likeRef, veri);
+                transaction.update(postRef, "begeniSayisi", guvenliMevcut + 1);
+                return true;
+            }
+        }).addOnSuccessListener(yeniDurum -> {
+            paylasim.begenildiMi = Boolean.TRUE.equals(yeniDurum);
+            listeyiFiltreleVeGoster();
+        });
+    }
+
+    private void favoriyiDegistir(AkisAdapter.Paylasim paylasim) {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null) {
+            Toast.makeText(requireContext(), "Favorilere eklemek için giriş yapmalısın.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        DocumentReference favRef = db.collection("users").document(kullanici.getUid())
+                .collection("favorites").document(paylasim.id);
+
+        if (paylasim.favoriMi) {
+            favRef.delete();
+            Toast.makeText(requireContext(), "Favorilerden çıkarıldı.", Toast.LENGTH_SHORT).show();
+        } else {
+            Map<String, Object> veri = new HashMap<>();
+            veri.put("tarih", System.currentTimeMillis());
+            favRef.set(veri);
+            Toast.makeText(requireContext(), "Favorilere eklendi.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void fotografiGaleriyeIndir(AkisAdapter.Paylasim paylasim) {
+        if (TextUtils.isEmpty(paylasim.fotoBase64)) {
+            Toast.makeText(requireContext(), "İndirilecek fotoğraf yok.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            byte[] bytes = Base64.decode(paylasim.fotoBase64, Base64.DEFAULT);
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.Images.Media.DISPLAY_NAME, "Kameri_" + System.currentTimeMillis() + ".jpg");
+            values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Kameri");
+            }
+            Uri uri = requireContext().getContentResolver()
+                    .insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+            if (uri != null) {
+                try (OutputStream os = requireContext().getContentResolver().openOutputStream(uri)) {
+                    if (os != null) {
+                        os.write(bytes);
+                        Toast.makeText(requireContext(), "Fotoğraf galeriye (Pictures/Kameri) kaydedildi.", Toast.LENGTH_LONG).show();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Toast.makeText(requireContext(), "İndirme hatası: " + e.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private static class YorumItem {
+        String id;
+        String yazarUid;
+        String yazarAd;
+        String metin;
+        long tarih;
+        long begeniSayisi;
+        boolean begenildiMi;
+        String ustYorumId;
+        String yanitlananAd;
+    }
+
+    private void yorumPaneliniAc(AkisAdapter.Paylasim paylasim) {
+        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        BottomSheetYorumlarBinding sheetBinding = BottomSheetYorumlarBinding.inflate(getLayoutInflater());
+        sheet.setContentView(sheetBinding.getRoot());
+
+        final String[] aktifUstYorumId = {null};
+        final String[] aktifYanitlananAd = {null};
+
+        List<YorumItem> siraliYorumlar = new ArrayList<>();
+        DocumentReference postRef = db.collection("posts").document(paylasim.id);
+        float yogunluk = getResources().getDisplayMetrics().density;
+
+        RecyclerView.Adapter<RecyclerView.ViewHolder> yorumAdapter = new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            @NonNull
+            @Override
+            public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+                View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_yorum, parent, false);
+                return new RecyclerView.ViewHolder(v) {};
+            }
+
+            @Override
+            public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+                YorumItem y = siraliYorumlar.get(position);
+                View itemView = holder.itemView;
+
+                TextView tvAvatar = itemView.findViewById(R.id.tv_avatar_harf);
+                ImageView ivAvatar = itemView.findViewById(R.id.iv_yorum_avatar);
+                TextView tvYazar = itemView.findViewById(R.id.tv_yorum_yazar);
+                TextView tvZaman = itemView.findViewById(R.id.tv_yorum_zaman);
+                TextView tvYanitEtiket = itemView.findViewById(R.id.tv_yanit_etiketi);
+                TextView tvMetin = itemView.findViewById(R.id.tv_yorum_metin);
+                MaterialButton btnBegen = itemView.findViewById(R.id.btn_yorum_begen);
+                TextView btnYanitla = itemView.findViewById(R.id.btn_yorum_yanitla);
+                TextView btnSil = itemView.findViewById(R.id.btn_yorum_sil);
+
+                String ad = !TextUtils.isEmpty(y.yazarAd) ? y.yazarAd : "Kullanıcı";
+                tvAvatar.setText(ad.substring(0, 1).toUpperCase(Locale.ROOT));
+
+                if (!TextUtils.isEmpty(y.yazarUid) && avatarOnbellek.containsKey(y.yazarUid)) {
+                    ivAvatar.setImageBitmap(avatarOnbellek.get(y.yazarUid));
+                    ivAvatar.setVisibility(View.VISIBLE);
+                    tvAvatar.setVisibility(View.GONE);
+                } else {
+                    ivAvatar.setVisibility(View.GONE);
+                    tvAvatar.setVisibility(View.VISIBLE);
+                    if (!TextUtils.isEmpty(y.yazarUid) && !avatarYuklenenler.contains(y.yazarUid)) {
+                        avatarYuklenenler.add(y.yazarUid);
+                        db.collection("users").document(y.yazarUid).get()
+                                .addOnSuccessListener(userDoc -> {
+                                    String base64 = userDoc.getString("profilFotoBase64");
+                                    if (!TextUtils.isEmpty(base64)) {
+                                        try {
+                                            byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                                            Bitmap bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                                            if (bmp != null) {
+                                                avatarOnbellek.put(y.yazarUid, bmp);
+                                                notifyDataSetChanged();
+                                            }
+                                        } catch (Exception ignored) {
+                                        }
+                                    }
+                                });
+                    }
+                }
+
+                tvYazar.setText(ad);
+                tvZaman.setText(zamanFarkiYaz(y.tarih));
+                tvMetin.setText(y.metin != null ? y.metin : "");
+
+                boolean yanitMi = !TextUtils.isEmpty(y.ustYorumId);
+                int solBosluk = Math.round((yanitMi ? 36 : 4) * yogunluk);
+                itemView.setPadding(solBosluk, itemView.getPaddingTop(), itemView.getPaddingRight(), itemView.getPaddingBottom());
+
+                if (yanitMi && !TextUtils.isEmpty(y.yanitlananAd)) {
+                    tvYanitEtiket.setText("@" + y.yanitlananAd);
+                    tvYanitEtiket.setVisibility(View.VISIBLE);
+                } else {
+                    tvYanitEtiket.setVisibility(View.GONE);
+                }
+
+                btnBegen.setText(String.valueOf(Math.max(0L, y.begeniSayisi)));
+                if (y.begenildiMi) {
+                    btnBegen.setIconResource(R.drawable.ic_kalp_dolu);
+                    btnBegen.setIconTint(ColorStateList.valueOf(Color.parseColor("#D32F2F")));
+                } else {
+                    btnBegen.setIconResource(R.drawable.ic_kalp_bos);
+                    btnBegen.setIconTint(btnBegen.getTextColors());
+                }
+
+                btnBegen.setOnClickListener(v -> yorumBegenisiniDegistir(postRef, y, this));
+
+                btnYanitla.setOnClickListener(v -> {
+                    aktifUstYorumId[0] = yanitMi ? y.ustYorumId : y.id;
+                    aktifYanitlananAd[0] = ad;
+                    sheetBinding.tvYanitBilgi.setText("@" + ad + " kişisine yanıt veriliyor");
+                    sheetBinding.yanitBilgiAlani.setVisibility(View.VISIBLE);
+                    sheetBinding.etYorumYaz.requestFocus();
+                });
+
+                FirebaseUser mevcut = auth.getCurrentUser();
+                boolean kendiYorumu = mevcut != null && mevcut.getUid().equals(y.yazarUid);
+                btnSil.setVisibility(kendiYorumu ? View.VISIBLE : View.GONE);
+                btnSil.setOnClickListener(v ->
+                        new AlertDialog.Builder(requireContext())
+                                .setTitle("Yorumu Sil")
+                                .setMessage(yanitMi
+                                        ? "Bu yanıtı silmek istediğine emin misin?"
+                                        : "Bu yorumu ve altındaki yanıtları silmek istediğine emin misin?")
+                                .setPositiveButton("Sil", (d, w) -> yorumuVeYanitlariniSil(postRef, y.id))
+                                .setNegativeButton("Vazgeç", null)
+                                .show()
+                );
+            }
+
+            @Override
+            public int getItemCount() {
+                return siraliYorumlar.size();
+            }
+        };
+
+        sheetBinding.rvYorumlar.setLayoutManager(new LinearLayoutManager(requireContext()));
+        sheetBinding.rvYorumlar.setAdapter(yorumAdapter);
+
+        sheetBinding.btnYanitIptal.setOnClickListener(v -> {
+            aktifUstYorumId[0] = null;
+            aktifYanitlananAd[0] = null;
+            sheetBinding.yanitBilgiAlani.setVisibility(View.GONE);
+        });
+
+        ListenerRegistration dinleyici = postRef.collection("comments")
+                .orderBy("tarih", Query.Direction.ASCENDING)
+                .addSnapshotListener((snapshot, error) -> {
+                    if (error != null || snapshot == null) return;
+
+                    List<YorumItem> anaYorumlar = new ArrayList<>();
+                    Map<String, List<YorumItem>> yanitHaritasi = new HashMap<>();
+                    FirebaseUser kullanici = auth.getCurrentUser();
+
+                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                        YorumItem y = new YorumItem();
+                        y.id = doc.getId();
+                        y.yazarUid = doc.getString("yazarUid");
+                        y.yazarAd = doc.getString("yazarAd");
+                        y.metin = doc.getString("metin");
+                        Long t = doc.getLong("tarih");
+                        y.tarih = t != null ? t : 0L;
+                        Long b = doc.getLong("begeniSayisi");
+                        y.begeniSayisi = b != null ? Math.max(0L, b) : 0L;
+                        y.ustYorumId = doc.getString("ustYorumId");
+                        y.yanitlananAd = doc.getString("yanitlananAd");
+
+                        if (TextUtils.isEmpty(y.ustYorumId)) {
+                            anaYorumlar.add(y);
+                        } else {
+                            List<YorumItem> altListe = yanitHaritasi.get(y.ustYorumId);
+                            if (altListe == null) {
+                                altListe = new ArrayList<>();
+                                yanitHaritasi.put(y.ustYorumId, altListe);
+                            }
+                            altListe.add(y);
+                        }
+
+                        if (kullanici != null) {
+                            postRef.collection("comments").document(y.id)
+                                    .collection("likes").document(kullanici.getUid())
+                                    .get()
+                                    .addOnSuccessListener(likeDoc -> {
+                                        y.begenildiMi = likeDoc.exists();
+                                        yorumAdapter.notifyDataSetChanged();
+                                    });
+                        }
+                    }
+
+                    // Yalnizca ana yorumlari ve onlara bagli yanitlari listele (yetim yanitlari gosterme)
+                    siraliYorumlar.clear();
+                    for (YorumItem ana : anaYorumlar) {
+                        siraliYorumlar.add(ana);
+                        List<YorumItem> altlar = yanitHaritasi.get(ana.id);
+                        if (altlar != null) {
+                            siraliYorumlar.addAll(altlar);
+                        }
+                    }
+
+                    yorumAdapter.notifyDataSetChanged();
+                    sheetBinding.tvYorumSayisi.setText(String.valueOf(siraliYorumlar.size()));
+                    sheetBinding.tvYorumBos.setVisibility(siraliYorumlar.isEmpty() ? View.VISIBLE : View.GONE);
+                });
+
+        sheetBinding.btnYorumGonder.setOnClickListener(v -> {
+            FirebaseUser kullanici = auth.getCurrentUser();
+            if (kullanici == null) {
+                Toast.makeText(requireContext(), "Yorum için giriş yapmalısın.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String metin = sheetBinding.etYorumYaz.getText() != null
+                    ? sheetBinding.etYorumYaz.getText().toString().trim() : "";
+            if (TextUtils.isEmpty(metin)) return;
+
+            String gonderilecekUstId = aktifUstYorumId[0];
+            String gonderilecekYanitAd = aktifYanitlananAd[0];
+
+            sheetBinding.etYorumYaz.setText("");
+            aktifUstYorumId[0] = null;
+            aktifYanitlananAd[0] = null;
+            sheetBinding.yanitBilgiAlani.setVisibility(View.GONE);
+
+            kullaniciAdiniAl(kullanici, yazarAd -> {
+                Map<String, Object> yorum = new HashMap<>();
+                yorum.put("yazarUid", kullanici.getUid());
+                yorum.put("yazarAd", yazarAd);
+                yorum.put("metin", metin);
+                yorum.put("tarih", System.currentTimeMillis());
+                yorum.put("begeniSayisi", 0L);
+                if (!TextUtils.isEmpty(gonderilecekUstId)) {
+                    yorum.put("ustYorumId", gonderilecekUstId);
+                    yorum.put("yanitlananAd", gonderilecekYanitAd);
+                }
+                postRef.collection("comments").add(yorum);
+            });
+        });
+
+        sheet.setOnDismissListener(d -> dinleyici.remove());
+        sheet.show();
+    }
+
+    private void yorumuVeYanitlariniSil(DocumentReference postRef, String yorumId) {
+        postRef.collection("comments")
+                .whereEqualTo("ustYorumId", yorumId)
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    WriteBatch batch = db.batch();
+                    batch.delete(postRef.collection("comments").document(yorumId));
+                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                        batch.delete(doc.getReference());
+                    }
+                    batch.commit();
+                });
+    }
+
+    private void yorumBegenisiniDegistir(DocumentReference postRef, YorumItem yorum, RecyclerView.Adapter<?> yorumAdapter) {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null) {
+            Toast.makeText(requireContext(), "Beğenmek için giriş yapmalısın.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        DocumentReference yorumRef = postRef.collection("comments").document(yorum.id);
+        DocumentReference likeRef = yorumRef.collection("likes").document(kullanici.getUid());
+
+        db.runTransaction(transaction -> {
+            DocumentSnapshot ySnap = transaction.get(yorumRef);
+            DocumentSnapshot lSnap = transaction.get(likeRef);
+            Long mevcut = ySnap.getLong("begeniSayisi");
+            long guvenliMevcut = mevcut != null ? Math.max(0L, mevcut) : 0L;
+
+            if (lSnap.exists()) {
+                transaction.delete(likeRef);
+                transaction.update(yorumRef, "begeniSayisi", Math.max(0L, guvenliMevcut - 1));
+                return false;
+            } else {
+                Map<String, Object> veri = new HashMap<>();
+                veri.put("tarih", System.currentTimeMillis());
+                transaction.set(likeRef, veri);
+                transaction.update(yorumRef, "begeniSayisi", guvenliMevcut + 1);
+                return true;
+            }
+        }).addOnSuccessListener(yeniDurum -> {
+            yorum.begenildiMi = Boolean.TRUE.equals(yeniDurum);
+            yorumAdapter.notifyDataSetChanged();
+        });
+    }
+
+    private String zamanFarkiYaz(long tarihMs) {
+        if (tarihMs <= 0) return "";
+        long farkSn = Math.max(0, (System.currentTimeMillis() - tarihMs) / 1000);
+        if (farkSn < 60) return "Az önce";
+        long farkDk = farkSn / 60;
+        if (farkDk < 60) return farkDk + " dk";
+        long farkSa = farkDk / 60;
+        if (farkSa < 24) return farkSa + " sa";
+        long farkGun = farkSa / 24;
+        return farkGun + " gün";
+    }
+
+    private interface AdCallback {
+        void onAdHazir(String ad);
+    }
+
+    private void kullaniciAdiniAl(FirebaseUser kullanici, AdCallback callback) {
+        String varsayilan = kullanici.getEmail() != null ? kullanici.getEmail().split("@")[0] : "Kullanıcı";
+        db.collection("users").document(kullanici.getUid()).get()
+                .addOnCompleteListener(task -> {
+                    String ad = varsayilan;
+                    if (task.isSuccessful() && task.getResult() != null) {
+                        String kayitliAd = task.getResult().getString("ad");
+                        if (!TextUtils.isEmpty(kayitliAd)) {
+                            ad = kayitliAd;
+                        }
+                    }
+                    callback.onAdHazir(ad);
+                });
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+}

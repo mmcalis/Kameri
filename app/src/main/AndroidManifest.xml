@@ -14,7 +14,7 @@
     <!-- T20: Anının çekildiği yerin konumu ve şehir adı için -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <!-- Geocoder (koordinattan şehir adı) internet kullanır -->
+    <!-- Geocoder (koordinattan şehir adı) ve Ö4 AI servisleri internet kullanır -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <uses-feature
@@ -55,10 +55,13 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ui.AiBugunkuHalActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.AniEkleActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-
         <activity
             android:name=".ui.AniDetayActivity"
             android:exported="false"
