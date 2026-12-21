@@ -99,7 +99,6 @@ public class AkisFragment extends Fragment {
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        // Profilden yeni fotograf veya kullanici adi degistirip donuldugunde guncel verilerin cekilmesi icin temizle
         avatarOnbellek.clear();
         yazarAdOnbellek.clear();
         avatarYuklenenler.clear();
@@ -143,7 +142,6 @@ public class AkisFragment extends Fragment {
                 NavHostFragment.findNavController(this).navigate(R.id.giris_profil_ekrani);
                 return;
             }
-            // Paylaşım yapabilmek için kullanıcı adı (nickname) zorunlu
             db.collection("users").document(kullanici.getUid()).get()
                     .addOnSuccessListener(doc -> {
                         if (binding == null) return;
@@ -400,20 +398,29 @@ public class AkisFragment extends Fragment {
 
     private void filtreButonlariniGuncelle() {
         if (binding == null) return;
-        int seciliArkaPlan = Color.parseColor("#F3D6DF");
-        int cerceve = Color.parseColor("#8A6D75");
+        int seciliArkaPlan = Color.parseColor("#0F766E");
+        int seciliYazi = Color.WHITE;
+        int normalArkaPlan = Color.WHITE;
+        int normalYazi = Color.parseColor("#1E293B");
+        int cerceve = Color.parseColor("#CBD5E1");
         int kalinlik = Math.round(getResources().getDisplayMetrics().density);
 
         if (sadeceFavoriler) {
             binding.btnFiltreFavoriler.setBackgroundTintList(ColorStateList.valueOf(seciliArkaPlan));
+            binding.btnFiltreFavoriler.setTextColor(seciliYazi);
             binding.btnFiltreFavoriler.setStrokeWidth(0);
-            binding.btnFiltreTumu.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
+
+            binding.btnFiltreTumu.setBackgroundTintList(ColorStateList.valueOf(normalArkaPlan));
+            binding.btnFiltreTumu.setTextColor(normalYazi);
             binding.btnFiltreTumu.setStrokeColor(ColorStateList.valueOf(cerceve));
             binding.btnFiltreTumu.setStrokeWidth(kalinlik);
         } else {
             binding.btnFiltreTumu.setBackgroundTintList(ColorStateList.valueOf(seciliArkaPlan));
+            binding.btnFiltreTumu.setTextColor(seciliYazi);
             binding.btnFiltreTumu.setStrokeWidth(0);
-            binding.btnFiltreFavoriler.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
+
+            binding.btnFiltreFavoriler.setBackgroundTintList(ColorStateList.valueOf(normalArkaPlan));
+            binding.btnFiltreFavoriler.setTextColor(normalYazi);
             binding.btnFiltreFavoriler.setStrokeColor(ColorStateList.valueOf(cerceve));
             binding.btnFiltreFavoriler.setStrokeWidth(kalinlik);
         }
@@ -476,7 +483,6 @@ public class AkisFragment extends Fragment {
                         p.favoriMi = favoriIdleri.contains(p.id);
                         tumListe.add(p);
 
-                        // Eski paylasimlarda da yazarin guncel kullanici adini cek
                         if (!TextUtils.isEmpty(yazarUid) && !yazarAdOnbellek.containsKey(yazarUid)) {
                             db.collection("users").document(yazarUid).get()
                                     .addOnSuccessListener(userDoc -> {
@@ -495,7 +501,6 @@ public class AkisFragment extends Fragment {
                                     });
                         }
 
-                        // Her paylasimin toplam yorum sayisini cek
                         db.collection("posts").document(p.id)
                                 .collection("comments")
                                 .get()
@@ -585,7 +590,7 @@ public class AkisFragment extends Fragment {
             Palette palette = Palette.from(kucuk).generate();
             kucuk.recycle();
 
-            int varsayilan = Color.parseColor("#7A2840");
+            int varsayilan = Color.parseColor("#0F766E");
             int baskinRenk = palette.getVibrantColor(palette.getDominantColor(varsayilan));
             String renkHex = String.format("#%06X", (0xFFFFFF & baskinRenk));
 
@@ -826,7 +831,7 @@ public class AkisFragment extends Fragment {
                 btnBegen.setText(String.valueOf(Math.max(0L, y.begeniSayisi)));
                 if (y.begenildiMi) {
                     btnBegen.setIconResource(R.drawable.ic_kalp_dolu);
-                    btnBegen.setIconTint(ColorStateList.valueOf(Color.parseColor("#D32F2F")));
+                    btnBegen.setIconTint(ColorStateList.valueOf(Color.parseColor("#E11D48")));
                 } else {
                     btnBegen.setIconResource(R.drawable.ic_kalp_bos);
                     btnBegen.setIconTint(btnBegen.getTextColors());
