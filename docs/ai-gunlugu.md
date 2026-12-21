@@ -247,3 +247,12 @@
 - Doğrudan kullandığım çıktı — `KayitliHesapYoneticisi.java`, `KayitFragment.java`, `fragment_kayit.xml` taslakları ile `GirisProfilFragment`, `AkisFragment` ve `AkisAdapter` güncellemeleri.
 - Kendi yaptığım işlemler ve değişiklikler — `kameri_gezinme.xml` üzerinden ayrı kayıt ekranını bağladım; paylaşım için kullanıcı adı zorunluluğu, eski paylaşım ve yorumlarda güncel kullanıcı adının gösterimi, kartlarda toplam yorum sayısı, güçlü şifre üretici/sayacı ve sağ üst profil görselinden hızlı hesap geçişi akışlarını entegre ettim.
 - Doğrulama — Medium Phone API 37.0 emülatöründe yeni kayıt, kullanıcı adı benzersizlik kontrolü, güçlü şifre önerici, profil ayarları, hesaplar arası geçiş, yorum sayısı ve güncel `@kullaniciAdi` görünümü 0 derleme hatasıyla test edilip doğrulandı.
+
+## 21 Aralık 2026 — Muhammet Mustafa Çalış — Temel renkler ve renkli etiketler
+
+- Araç ve amaç — ChatGPT desteğiyle mevcut baskın renk analizinin kullanıcı açısından daha anlaşılır hâle getirilmesi.
+- Yararlanılan çıktı — HEX değerlerinden 12 temel renk belirleme, renk adına göre filtreleme, otomatik albüm gruplaması ve renkli etiket tasarımı.
+- Kendi çalışmam — Değişiklikleri ayrı geliştirme dalında uyguladım. APK oluşturarak cihaz üzerinde denedim.
+- Teknik yaklaşım — Mevcut HSV kategorileri ve Room veritabanı korundu. Renk isimleri kayıtlı HEX değerlerinden hesaplandı.
+- Sonuç — Renk isimleri, renk seçim düğmesi, anı sayısına göre sıralanan renk albümleri ve renkli etiketler uygulamaya eklendi.
+- Doğrulama — Cihaz üzerinde yeni özellikleri test ettim.
