@@ -71,4 +71,26 @@ public class RenkFiltresiTest {
         arama.guncelle(Collections.singletonList(c));
         assertEquals(Collections.singletonList(c), arama.ara("", null, "Siyah"));
     }
+
+    @Test public void maviDairesiFarkliMaviTonlariniBirlikteBulur() {
+        a.baskinRenkHex = "#87CEEB";
+        b.baskinRenkHex = "#000080";
+        c.baskinRenkHex = "#FFDA32";
+        a.renkKategorisi = b.renkKategorisi = "Soğuk";
+        arama.guncelle(Arrays.asList(a, c, b));
+        assertEquals(Arrays.asList(a, b), arama.ara("", null, "Mavi"));
+        assertEquals(Collections.singletonList(c), arama.ara("", null, "Sarı"));
+        assertEquals(Arrays.asList(a, c, b), arama.ara("", null, null));
+    }
+
+    @Test public void paletAramaVeKategoriyeUyanSecenekleriKullanir() {
+        a.baskinRenkHex = "#C62828";
+        b.baskinRenkHex = "#195FC2";
+        arama.guncelle(Arrays.asList(a, b, c));
+        assertEquals(2, AlbumGruplari.grupla(arama.ara("kis", null),
+                AlbumGruplari.TEMEL_RENK).size());
+        assertEquals(Collections.singleton("Mavi"), AlbumGruplari.grupla(
+                arama.ara("kis", "Soğuk"), AlbumGruplari.TEMEL_RENK).keySet());
+        assertEquals(Collections.singletonList(b), arama.ara("göl", null, null));
+    }
 }
