@@ -6,6 +6,7 @@
         <item>Duygu</item>
         <item>Şehir</item>
         <item>Ay</item>
+        <item>Temel renk</item>
     </string-array>
     <string name="album_tur_sec">Albüm türü seç</string>
     <string name="album_tur_dugme">Tür · %1$s ▾</string>
@@ -27,4 +28,5 @@
     <string name="album_otomatik_bos">Bu türde bilgi içeren bir anı kaydettiğinde albüm burada oluşacak.</string>
     <string name="album_sehir_bos">Şehir bilgisi olan bir anı kaydedildiğinde burada görünecek.</string>
     <string name="album_yardim">Tür düğmesinden gruplamayı, albüm adından görmek istediğin albümü seç.</string>
+    <string name="album_temel_renk_yardim">Renkler anı sayısına göre sıralanır. Diğerlerini görmek için renk adına dokun.</string>
 </resources>

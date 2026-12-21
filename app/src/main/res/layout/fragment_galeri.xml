@@ -45,23 +45,30 @@
             android:saveEnabled="true" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <HorizontalScrollView
-        android:id="@+id/filtre_kaydirma"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:scrollbars="horizontal"
-        android:clipToPadding="false"
-        android:paddingStart="15dp"
-        android:paddingEnd="15dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/renk_secimi"
-            android:layout_width="wrap_content"
+        <HorizontalScrollView
+            android:id="@+id/filtre_kaydirma"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            app:checkedChip="@id/filtre_tumu"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
+            android:layout_weight="1"
+            android:scrollbars="horizontal"
+            android:clipToPadding="false"
+            android:paddingStart="15dp"
+            android:paddingEnd="8dp">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/renk_secimi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:checkedChip="@id/filtre_tumu"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/filtre_tumu"
@@ -104,8 +111,25 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/filtre_monokrom" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/temel_renk_sec"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="15dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:maxWidth="148dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:enabled="false"
+            android:text="@string/temel_renk_dugme"
+            app:cornerRadius="12dp" />
+    </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/filtre_sifirla"

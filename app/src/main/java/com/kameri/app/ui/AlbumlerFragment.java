@@ -151,11 +151,20 @@ public final class AlbumlerFragment extends Fragment {
                 if (grup == null || !gruplar.containsKey(grup)) grup = adlar[0];
                 baslik = grup;
                 sonuc.addAll(gruplar.get(grup));
-                b.sec.setOnClickListener(v -> pencere = new MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(R.string.album_sec).setItems(adlar, (d, i) -> {
-                            grup = adlar[i];
-                            goster();
-                        }).show());
+                if (tur == AlbumGruplari.TEMEL_RENK) {
+                    mesaj = R.string.album_temel_renk_yardim;
+                    b.sec.setOnClickListener(v -> pencere = RenkGosterimi.sec(
+                            requireContext(), gruplar, grup, null, ad -> {
+                                grup = ad;
+                                goster();
+                            }));
+                } else {
+                    b.sec.setOnClickListener(v -> pencere = new MaterialAlertDialogBuilder(requireContext())
+                            .setTitle(R.string.album_sec).setItems(adlar, (d, i) -> {
+                                grup = adlar[i];
+                                goster();
+                            }).show());
+                }
             } else {
                 mesaj = tur == AlbumGruplari.SEHIR
                         ? R.string.album_sehir_bos : R.string.album_otomatik_bos;
@@ -163,6 +172,7 @@ public final class AlbumlerFragment extends Fragment {
         }
         b.sec.setVisibility(baslik == null ? View.GONE : View.VISIBLE);
         if (baslik != null) b.sec.setText(getString(R.string.album_sec_dugme, baslik, sonuc.size()));
+        RenkGosterimi.dugme(b.sec, tur == AlbumGruplari.TEMEL_RENK ? baslik : null);
         b.bilgi.setText(mesaj);
         kartlar.submitList(sonuc);
     }
