@@ -63,7 +63,7 @@ import java.util.Set;
 /**
  * Kameri - Sosyal Akis ekrani.
  * Firestore posts, likes (Transaction korumali), comments (profil fotolu, guncel kullanici adli, yanit + toplu silme),
- * favoriler, YouTube tarzi profil avatari + hizli hesap degistirme, nickname zorunlulugu ve galeriye indirme.
+ * favoriler, YouTube tarzi profil avatari + hizli hesap degistirme, nickname zorunlulugu, paylasim silme ve galeriye indirme.
  */
 public class AkisFragment extends Fragment {
 
@@ -124,6 +124,11 @@ public class AkisFragment extends Fragment {
             public void onIndirTiklandi(AkisAdapter.Paylasim paylasim) {
                 fotografiGaleriyeIndir(paylasim);
             }
+
+            @Override
+            public void onSilTiklandi(AkisAdapter.Paylasim paylasim) {
+                paylasimiSilOnayla(paylasim);
+            }
         });
 
         binding.rvAkis.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -183,6 +188,59 @@ public class AkisFragment extends Fragment {
     public void onResume() {
         super.onResume();
         profilAvatariniGuncelle();
+    }
+
+    private void paylasimiSilOnayla(AkisAdapter.Paylasim paylasim) {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null || !kullanici.getUid().equals(paylasim.yazarUid)) {
+            Toast.makeText(requireContext(), "Yalnızca kendi paylaşımlarını silebilirsin.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Paylaşımı Sil")
+                .setMessage("Bu görseli ve altındaki yorumları kalıcı olarak silmek istediğine emin misin?")
+                .setPositiveButton("Sil", (d, w) -> paylasimiSil(paylasim))
+                .setNegativeButton("Vazgeç", null)
+                .show();
+    }
+
+    private void paylasimiSil(AkisAdapter.Paylasim paylasim) {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null) return;
+
+        DocumentReference postRef = db.collection("posts").document(paylasim.id);
+        postRef.collection("comments").get()
+                .addOnSuccessListener(commentSnap ->
+                        postRef.collection("likes").get()
+                                .addOnSuccessListener(likeSnap -> {
+                                    WriteBatch batch = db.batch();
+                                    for (DocumentSnapshot c : commentSnap.getDocuments()) {
+                                        batch.delete(c.getReference());
+                                    }
+                                    for (DocumentSnapshot l : likeSnap.getDocuments()) {
+                                        batch.delete(l.getReference());
+                                    }
+                                    batch.delete(db.collection("users").document(kullanici.getUid())
+                                            .collection("favorites").document(paylasim.id));
+                                    batch.delete(postRef);
+
+                                    batch.commit()
+                                            .addOnSuccessListener(unused ->
+                                                    Toast.makeText(requireContext(), "Paylaşım silindi.", Toast.LENGTH_SHORT).show())
+                                            .addOnFailureListener(e ->
+                                                    Toast.makeText(requireContext(), "Silme hatası: " + e.getLocalizedMessage(), Toast.LENGTH_SHORT).show());
+                                })
+                                .addOnFailureListener(e ->
+                                        postRef.delete()
+                                                .addOnSuccessListener(u ->
+                                                        Toast.makeText(requireContext(), "Paylaşım silindi.", Toast.LENGTH_SHORT).show())))
+                .addOnFailureListener(e ->
+                        postRef.delete()
+                                .addOnSuccessListener(u ->
+                                        Toast.makeText(requireContext(), "Paylaşım silindi.", Toast.LENGTH_SHORT).show())
+                                .addOnFailureListener(err ->
+                                        Toast.makeText(requireContext(), "Silme hatası: " + err.getLocalizedMessage(), Toast.LENGTH_SHORT).show()));
     }
 
     private void profilAvatariniGuncelle() {
@@ -400,6 +458,10 @@ public class AkisFragment extends Fragment {
                         AkisAdapter.Paylasim p = new AkisAdapter.Paylasim();
                         p.id = doc.getId();
                         String yazarUid = doc.getString("yazarUid");
+                        p.yazarUid = yazarUid;
+                        p.benimPaylasimim = kullanici != null && !TextUtils.isEmpty(yazarUid)
+                                && kullanici.getUid().equals(yazarUid);
+
                         String hamYazarAd = doc.getString("yazarAd");
                         p.yazarAd = (!TextUtils.isEmpty(yazarUid) && yazarAdOnbellek.containsKey(yazarUid))
                                 ? yazarAdOnbellek.get(yazarUid)

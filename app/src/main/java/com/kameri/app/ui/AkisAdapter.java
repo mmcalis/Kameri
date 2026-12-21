@@ -9,6 +9,9 @@ import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.core.graphics.ColorUtils;
@@ -25,6 +28,7 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
 
     public static class Paylasim {
         public String id;
+        public String yazarUid;
         public String yazarAd;
         public String fotoBase64;
         public String notMetni;
@@ -34,6 +38,7 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
         public long yorumSayisi;
         public boolean begenildiMi;
         public boolean favoriMi;
+        public boolean benimPaylasimim;
     }
 
     public interface EtkilesimDinleyici {
@@ -41,6 +46,7 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
         void onYorumTiklandi(Paylasim paylasim);
         void onFavoriTiklandi(Paylasim paylasim);
         void onIndirTiklandi(Paylasim paylasim);
+        void onSilTiklandi(Paylasim paylasim);
     }
 
     private final List<Paylasim> liste = new ArrayList<>();
@@ -149,6 +155,22 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
         holder.binding.btnIndir.setOnClickListener(v -> {
             if (dinleyici != null) dinleyici.onIndirTiklandi(p);
         });
+
+        // Yalnizca kullanicinin kendi paylasimlarinda silme butonu ve uzun basma aktif
+        if (holder.btnSil != null) {
+            holder.btnSil.setVisibility(p.benimPaylasimim ? View.VISIBLE : View.GONE);
+            holder.btnSil.setOnClickListener(v -> {
+                if (dinleyici != null && p.benimPaylasimim) dinleyici.onSilTiklandi(p);
+            });
+        }
+
+        holder.binding.getRoot().setOnLongClickListener(v -> {
+            if (dinleyici != null && p.benimPaylasimim) {
+                dinleyici.onSilTiklandi(p);
+                return true;
+            }
+            return false;
+        });
     }
 
     private void renkTemasiniUygula(PaylasimViewHolder holder, String renkHex) {
@@ -182,10 +204,36 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
 
     static class PaylasimViewHolder extends RecyclerView.ViewHolder {
         final ItemAkisPaylasimBinding binding;
+        final ImageButton btnSil;
 
         PaylasimViewHolder(ItemAkisPaylasimBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
+
+            // Indirme butonunun bulundugu yatay satira uyumlu Material silme ikonu ekle
+            if (binding.btnIndir.getParent() instanceof LinearLayout) {
+                LinearLayout satir = (LinearLayout) binding.btnIndir.getParent();
+                float yogunluk = itemView.getResources().getDisplayMetrics().density;
+                int boyut = Math.round(36 * yogunluk);
+                int icBosluk = Math.round(8 * yogunluk);
+
+                ImageButton silBtn = new ImageButton(itemView.getContext());
+                silBtn.setImageResource(R.drawable.ic_sil);
+                silBtn.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                ColorStateList tint = binding.btnIndir.getIconTint();
+                silBtn.setImageTintList(tint != null ? tint : ColorStateList.valueOf(Color.parseColor("#7A2840")));
+                silBtn.setBackgroundColor(Color.TRANSPARENT);
+                silBtn.setContentDescription("Paylaşımı Sil");
+                silBtn.setPadding(icBosluk, icBosluk, icBosluk, icBosluk);
+                silBtn.setVisibility(View.GONE);
+
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(boyut, boyut);
+                params.setMarginStart(Math.round(2 * yogunluk));
+                satir.addView(silBtn, params);
+                this.btnSil = silBtn;
+            } else {
+                this.btnSil = null;
+            }
         }
     }
 }
