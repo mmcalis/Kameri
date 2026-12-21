@@ -63,7 +63,7 @@ import java.util.Set;
 /**
  * Kameri - Sosyal Akis ekrani.
  * Firestore posts, likes (Transaction korumali), comments (profil fotolu, guncel kullanici adli, yanit + toplu silme),
- * favoriler, YouTube tarzi profil avatari + hizli hesap degistirme, nickname zorunlulugu ve galeriye indirme.
+ * favoriler, YouTube tarzi profil avatari + hizli hesap degistirme, nickname zorunlulugu, paylasim silme ve galeriye indirme.
  */
 public class AkisFragment extends Fragment {
 
@@ -99,7 +99,6 @@ public class AkisFragment extends Fragment {
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        // Profilden yeni fotograf veya kullanici adi degistirip donuldugunde guncel verilerin cekilmesi icin temizle
         avatarOnbellek.clear();
         yazarAdOnbellek.clear();
         avatarYuklenenler.clear();
@@ -124,6 +123,11 @@ public class AkisFragment extends Fragment {
             public void onIndirTiklandi(AkisAdapter.Paylasim paylasim) {
                 fotografiGaleriyeIndir(paylasim);
             }
+
+            @Override
+            public void onSilTiklandi(AkisAdapter.Paylasim paylasim) {
+                paylasimiSilOnayla(paylasim);
+            }
         });
 
         binding.rvAkis.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -138,7 +142,6 @@ public class AkisFragment extends Fragment {
                 NavHostFragment.findNavController(this).navigate(R.id.giris_profil_ekrani);
                 return;
             }
-            // Paylaşım yapabilmek için kullanıcı adı (nickname) zorunlu
             db.collection("users").document(kullanici.getUid()).get()
                     .addOnSuccessListener(doc -> {
                         if (binding == null) return;
@@ -183,6 +186,59 @@ public class AkisFragment extends Fragment {
     public void onResume() {
         super.onResume();
         profilAvatariniGuncelle();
+    }
+
+    private void paylasimiSilOnayla(AkisAdapter.Paylasim paylasim) {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null || !kullanici.getUid().equals(paylasim.yazarUid)) {
+            Toast.makeText(requireContext(), "Yalnızca kendi paylaşımlarını silebilirsin.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Paylaşımı Sil")
+                .setMessage("Bu görseli ve altındaki yorumları kalıcı olarak silmek istediğine emin misin?")
+                .setPositiveButton("Sil", (d, w) -> paylasimiSil(paylasim))
+                .setNegativeButton("Vazgeç", null)
+                .show();
+    }
+
+    private void paylasimiSil(AkisAdapter.Paylasim paylasim) {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null) return;
+
+        DocumentReference postRef = db.collection("posts").document(paylasim.id);
+        postRef.collection("comments").get()
+                .addOnSuccessListener(commentSnap ->
+                        postRef.collection("likes").get()
+                                .addOnSuccessListener(likeSnap -> {
+                                    WriteBatch batch = db.batch();
+                                    for (DocumentSnapshot c : commentSnap.getDocuments()) {
+                                        batch.delete(c.getReference());
+                                    }
+                                    for (DocumentSnapshot l : likeSnap.getDocuments()) {
+                                        batch.delete(l.getReference());
+                                    }
+                                    batch.delete(db.collection("users").document(kullanici.getUid())
+                                            .collection("favorites").document(paylasim.id));
+                                    batch.delete(postRef);
+
+                                    batch.commit()
+                                            .addOnSuccessListener(unused ->
+                                                    Toast.makeText(requireContext(), "Paylaşım silindi.", Toast.LENGTH_SHORT).show())
+                                            .addOnFailureListener(e ->
+                                                    Toast.makeText(requireContext(), "Silme hatası: " + e.getLocalizedMessage(), Toast.LENGTH_SHORT).show());
+                                })
+                                .addOnFailureListener(e ->
+                                        postRef.delete()
+                                                .addOnSuccessListener(u ->
+                                                        Toast.makeText(requireContext(), "Paylaşım silindi.", Toast.LENGTH_SHORT).show())))
+                .addOnFailureListener(e ->
+                        postRef.delete()
+                                .addOnSuccessListener(u ->
+                                        Toast.makeText(requireContext(), "Paylaşım silindi.", Toast.LENGTH_SHORT).show())
+                                .addOnFailureListener(err ->
+                                        Toast.makeText(requireContext(), "Silme hatası: " + err.getLocalizedMessage(), Toast.LENGTH_SHORT).show()));
     }
 
     private void profilAvatariniGuncelle() {
@@ -342,20 +398,29 @@ public class AkisFragment extends Fragment {
 
     private void filtreButonlariniGuncelle() {
         if (binding == null) return;
-        int seciliArkaPlan = Color.parseColor("#F3D6DF");
-        int cerceve = Color.parseColor("#8A6D75");
+        int seciliArkaPlan = Color.parseColor("#0F766E");
+        int seciliYazi = Color.WHITE;
+        int normalArkaPlan = Color.WHITE;
+        int normalYazi = Color.parseColor("#1E293B");
+        int cerceve = Color.parseColor("#CBD5E1");
         int kalinlik = Math.round(getResources().getDisplayMetrics().density);
 
         if (sadeceFavoriler) {
             binding.btnFiltreFavoriler.setBackgroundTintList(ColorStateList.valueOf(seciliArkaPlan));
+            binding.btnFiltreFavoriler.setTextColor(seciliYazi);
             binding.btnFiltreFavoriler.setStrokeWidth(0);
-            binding.btnFiltreTumu.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
+
+            binding.btnFiltreTumu.setBackgroundTintList(ColorStateList.valueOf(normalArkaPlan));
+            binding.btnFiltreTumu.setTextColor(normalYazi);
             binding.btnFiltreTumu.setStrokeColor(ColorStateList.valueOf(cerceve));
             binding.btnFiltreTumu.setStrokeWidth(kalinlik);
         } else {
             binding.btnFiltreTumu.setBackgroundTintList(ColorStateList.valueOf(seciliArkaPlan));
+            binding.btnFiltreTumu.setTextColor(seciliYazi);
             binding.btnFiltreTumu.setStrokeWidth(0);
-            binding.btnFiltreFavoriler.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
+
+            binding.btnFiltreFavoriler.setBackgroundTintList(ColorStateList.valueOf(normalArkaPlan));
+            binding.btnFiltreFavoriler.setTextColor(normalYazi);
             binding.btnFiltreFavoriler.setStrokeColor(ColorStateList.valueOf(cerceve));
             binding.btnFiltreFavoriler.setStrokeWidth(kalinlik);
         }
@@ -400,6 +465,10 @@ public class AkisFragment extends Fragment {
                         AkisAdapter.Paylasim p = new AkisAdapter.Paylasim();
                         p.id = doc.getId();
                         String yazarUid = doc.getString("yazarUid");
+                        p.yazarUid = yazarUid;
+                        p.benimPaylasimim = kullanici != null && !TextUtils.isEmpty(yazarUid)
+                                && kullanici.getUid().equals(yazarUid);
+
                         String hamYazarAd = doc.getString("yazarAd");
                         p.yazarAd = (!TextUtils.isEmpty(yazarUid) && yazarAdOnbellek.containsKey(yazarUid))
                                 ? yazarAdOnbellek.get(yazarUid)
@@ -414,7 +483,6 @@ public class AkisFragment extends Fragment {
                         p.favoriMi = favoriIdleri.contains(p.id);
                         tumListe.add(p);
 
-                        // Eski paylasimlarda da yazarin guncel kullanici adini cek
                         if (!TextUtils.isEmpty(yazarUid) && !yazarAdOnbellek.containsKey(yazarUid)) {
                             db.collection("users").document(yazarUid).get()
                                     .addOnSuccessListener(userDoc -> {
@@ -433,7 +501,6 @@ public class AkisFragment extends Fragment {
                                     });
                         }
 
-                        // Her paylasimin toplam yorum sayisini cek
                         db.collection("posts").document(p.id)
                                 .collection("comments")
                                 .get()
@@ -523,7 +590,7 @@ public class AkisFragment extends Fragment {
             Palette palette = Palette.from(kucuk).generate();
             kucuk.recycle();
 
-            int varsayilan = Color.parseColor("#7A2840");
+            int varsayilan = Color.parseColor("#0F766E");
             int baskinRenk = palette.getVibrantColor(palette.getDominantColor(varsayilan));
             String renkHex = String.format("#%06X", (0xFFFFFF & baskinRenk));
 
@@ -764,7 +831,7 @@ public class AkisFragment extends Fragment {
                 btnBegen.setText(String.valueOf(Math.max(0L, y.begeniSayisi)));
                 if (y.begenildiMi) {
                     btnBegen.setIconResource(R.drawable.ic_kalp_dolu);
-                    btnBegen.setIconTint(ColorStateList.valueOf(Color.parseColor("#D32F2F")));
+                    btnBegen.setIconTint(ColorStateList.valueOf(Color.parseColor("#E11D48")));
                 } else {
                     btnBegen.setIconResource(R.drawable.ic_kalp_bos);
                     btnBegen.setIconTint(btnBegen.getTextColors());

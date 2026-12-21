@@ -130,7 +130,6 @@ public class BugunkuHalMotoru {
         int suAnDakika = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE);
 
         double boylam = sehirBoylamiBul(sehirAdi);
-        // UTC+3 (45°D) meridyeni baz alinarak sehrin yerel ogle ve gun batimi dakikasi
         int gunOrtasiDk = (int) Math.round(720.0 + (45.0 - boylam) * 4.0);
         int yariGunDk = AYLIK_YARI_GUN_DK[ayIndeks];
 
@@ -192,7 +191,6 @@ public class BugunkuHalMotoru {
 
     public enum Ornek { YAGMUR, KAR, BULUT, GECE }
 
-    // Elle seçilen önizleme, cihazın saatinden ve hava servisinden bağımsızdır.
     public static Bitmap ornekUygula(Bitmap fotograf, Ornek secim) {
         switch (secim) {
             case YAGMUR: return isle(fotograf, "Yağmurlu", false, false, "Yağmurlu", "", false);
@@ -255,7 +253,7 @@ public class BugunkuHalMotoru {
         canvas.drawBitmap(islenecek, 0, 0, renkPaint);
 
         // 2. Karli veya 0°C alti havada tam cozunurluklu, piksel bozulmasiz kar ortusu uygula
-        if (kat.contains("Kar")) {
+        if (kat.contains("Kar") || karYagiyor) {
             tamCozunurlukKarUygula(sonuc, islenecek, gercekGece || (fotografKaranlik && !gunBatimiMi));
         }
 
@@ -274,7 +272,7 @@ public class BugunkuHalMotoru {
         }
 
         // 4. Yagis katmanlari
-        if (kat.contains("Kar")) {
+        if (kat.contains("Kar") || karYagiyor) {
             karEfektiCiz(canvas, genislik, yukseklik, gercekGece, karYagiyor);
         } else if (kat.contains("Yağmur")) {
             yagmurEfektiCiz(canvas, genislik, yukseklik);
@@ -439,16 +437,13 @@ public class BugunkuHalMotoru {
 
                 int parlaklik = (r + g + b) / 3;
 
-                // 1. Yesillikler (agac, cim, park) uzerinde kar birikimi
                 float yesilFark = Math.max(0f, g - Math.max(r, b));
                 float yesilKar = smoothstep(5f, 28f, yesilFark) * 0.85f;
 
-                // 2. Zemin, catilar ve yamaclarda kar ortusu
                 float golgeFiltresi = smoothstep(32f, 88f, parlaklik);
                 float parlakFiltresi = 1f - smoothstep(212f, 248f, parlaklik);
                 float zeminKar = altBolge * golgeFiltresi * parlakFiltresi * 0.64f;
 
-                // 3. Karanlik dag/tepe siluetlerinin ust sirt cizgisi ve alt etekleri
                 float siluetKar = 0f;
                 if (yOran > 0.35f && y >= 4) {
                     int ustC = kaynakPiksel[(y - 4) * w + x];

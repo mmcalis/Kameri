@@ -1,6 +1,7 @@
 package com.kameri.app.util;
 
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.util.Base64;
 
 import com.kameri.app.BuildConfig;
@@ -21,11 +22,13 @@ import java.util.Locale;
 
 public class GeminiGorselServisi {
 
+    private static final String GORSEL_MODEL_ENDPOINT =
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=";
+
     public static class AiSonuc {
         public final Bitmap gorsel;
         public final String mesaj;
         public final boolean uygunDegil;
-
         public final boolean yerelYedek;
 
         public AiSonuc(Bitmap gorsel, String mesaj, boolean uygunDegil) {
@@ -61,20 +64,26 @@ public class GeminiGorselServisi {
                 ? "gün batımı / alacakaranlık (saat " + tamSaat + ", yerel gün batımı " + sehirVakit.gunBatimiMetni + ")"
                 : "gündüz (saat " + tamSaat + ", yerel gün batımı " + sehirVakit.gunBatimiMetni + ")");
 
+        Locale tr = Locale.forLanguageTag("tr");
+        String havaKucuk = hava.aciklama != null ? hava.aciklama.toLowerCase(tr) : "";
+        boolean karBekleniyor = havaKucuk.contains("kar") || hava.sicaklik <= 0.0;
+
+        String karKurali = karBekleniyor
+                ? "Hedef şehirde kar/soğuk koşulu var; mevcut arazi ve mimari yapıyı koruyarak doğal kar örtüsü ve atmosfer ekle."
+                : "Hedef şehirde kar yağışı yok ve sıcaklık " + hava.sicaklik + "°C; fotoğraftaki tüm karı, buzu, kırağıyı ve kar izlerini tamamen temizle, yerleri ve yamaçları doğal toprak, kuru/yeşil çim veya kuru/ıslak asfalt dokusuyla yeniden oluştur ve sahneyi " + hava.aciklama + " havasına uyarla.";
+
         Bitmap kucukBitmap = boyutlandir(orijinal, 768);
         String base64Gorsel = bitmapToBase64(kucukBitmap);
 
-        String prompt = "Bu görseli analiz et. Kullanıcı bu fotoğrafın " + hava.sehirAdi
-                + " şehrindeki şu anki (" + vakit + ", " + hava.sicaklik + "°C, " + hava.aciklama
-                + ") hava durumuna göre nasıl görüneceğini görmek istiyor.\n"
-                + "Kurallar:\n"
-                + "1. Eğer bu görsel ünlü bir tablo, sanat eseri, çizim/illüstrasyon, ekran görüntüsü, meme veya dış hava durumunun anlamlı olmadığı kapalı mekan/stüdyo portresi ise uygun=false döndür ve aciklama alanında kibarca neden uygun olmadığını Türkçe açıkla.\n"
-                + "2. Eğer gerçek bir dış mekan fotoğrafı, manzara, sokak, şehir veya gece gökyüzü fotoğrafı ise uygun=true döndür. Fotoğrafın farklı bir saatte çekilmiş olması red sebebi değildir.\n"
-                + "3. aciklama alanında fotoğrafın içeriğini ve " + hava.sehirAdi + " şehrindeki saat " + tamSaat + " (" + (geceMi ? "gece" : (gunBatimiMi ? "gün batımı/alacakaranlık" : "gündüz")) + ") vakti ile hava durumuna göre sahnenin nasıl değişeceğini 2 kısa Türkçe cümleyle anlat.\n"
-                + "4. efektKategorisi için sadece şu 5 değerden en uygun olanını seç: "
-                + "\"Karlı / Kış\", \"Güneşli / Yaz\", \"Yağmurlu / Kapalı\", \"Gece / Loş\", \"Sonbahar / Nostaljik\".\n"
-                + "Yanıtı SADECE şu JSON formatında ver: "
-                + "{\"uygun\": true, \"aciklama\": \"...\", \"efektKategorisi\": \"...\"}";
+        String prompt = "Bu görseli analiz et ve " + hava.sehirAdi + " şehrindeki şu anki ("
+                + vakit + ", " + hava.sicaklik + "°C, " + hava.aciklama + ") koşullarına göre düzenle.\n"
+                + "Uygunluk kuralları:\n"
+                + "- SADECE yağlı boya/suluboya tablo, çizgi film/anime/karikatür, ekran görüntüsü, yazılı meme veya dış hava ile ilgisiz kapalı oda/stüdyo portresi ise görsel üretme ve metinde UYGUN_DEGIL: <kısa Türkçe sebep> yaz.\n"
+                + "- Doğa, dağ, karlı manzara, yıldızlı gece, samanyolu, sokak veya şehir içeren gerçekçi/HDR dış mekan görsellerini kabul et.\n"
+                + "Düzenleme kuralı:\n"
+                + "- " + karKurali + "\n"
+                + "- Kadrajı, ana yapıların konumunu ve yapay/parlak filtre hissini bozmadan doğal fotoğraf gerçekçiliğinde düzenle.\n"
+                + "- Yanıtın sonunda 2 kısa Türkçe cümleden oluşan sahne açıklaması ver.";
 
         try {
             JSONObject textPart = new JSONObject();
@@ -97,19 +106,22 @@ public class GeminiGorselServisi {
             JSONArray contents = new JSONArray();
             contents.put(content);
 
+            JSONArray modalities = new JSONArray();
+            modalities.put("IMAGE");
+            modalities.put("TEXT");
+
             JSONObject genConfig = new JSONObject();
-            genConfig.put("responseMimeType", "application/json");
+            genConfig.put("responseModalities", modalities);
 
             JSONObject requestBody = new JSONObject();
             requestBody.put("contents", contents);
             requestBody.put("generationConfig", genConfig);
 
-            String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey;
-            HttpURLConnection conn = (HttpURLConnection) new URL(endpoint).openConnection();
+            HttpURLConnection conn = (HttpURLConnection) new URL(GORSEL_MODEL_ENDPOINT + apiKey).openConnection();
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-            conn.setConnectTimeout(12000);
-            conn.setReadTimeout(25000);
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(45000);
             conn.setDoOutput(true);
 
             try (OutputStream os = conn.getOutputStream()) {
@@ -134,18 +146,19 @@ public class GeminiGorselServisi {
 
             if (statusCode < 200 || statusCode >= 300) {
                 return yerelYedekSonuc(orijinal, hava, geceMi,
-                        "AI servisi şu an yoğun (HTTP " + statusCode + ") olduğu için canlı hava verisiyle yerel efekt motoru uygulandı.");
+                        "AI görsel servisi şu an yoğun (HTTP " + statusCode + ") olduğu için yerel efekt motoru uygulandı.");
             }
 
-            return yanitiCozumle(responseSb.toString(), orijinal, hava, geceMi);
+            return yanitiCozumle(responseSb.toString(), orijinal, hava, geceMi, karBekleniyor);
 
         } catch (Exception e) {
             return yerelYedekSonuc(orijinal, hava, geceMi,
-                    "AI servisine geçici olarak ulaşılamadığı için canlı hava verisiyle yerel efekt motoru uygulandı.");
+                    "AI görsel servisine ulaşılamadığı için yerel efekt motoru uygulandı.");
         }
     }
 
-    private static AiSonuc yanitiCozumle(String jsonStr, Bitmap orijinal, HavaDurumuServisi.HavaBilgisi hava, boolean geceMi) throws Exception {
+    private static AiSonuc yanitiCozumle(String jsonStr, Bitmap orijinal, HavaDurumuServisi.HavaBilgisi hava,
+                                         boolean geceMi, boolean karBekleniyor) throws Exception {
         JSONObject root = new JSONObject(jsonStr);
         JSONArray candidates = root.optJSONArray("candidates");
         if (candidates == null || candidates.length() == 0) {
@@ -158,21 +171,53 @@ public class GeminiGorselServisi {
             return yerelYedekSonuc(orijinal, hava, geceMi, "AI yanıtı çözümlenemediği için yerel efekt motoru uygulandı.");
         }
 
-        String rawText = parts.getJSONObject(0).optString("text", "").trim();
-        if (rawText.startsWith("```")) {
-            rawText = rawText.replaceAll("^```[a-zA-Z]*\\s*", "").replaceAll("\\s*```$", "").trim();
+        StringBuilder metinSb = new StringBuilder();
+        Bitmap uretilenBitmap = null;
+
+        for (int i = 0; i < parts.length(); i++) {
+            JSONObject part = parts.getJSONObject(i);
+            if (part.has("text")) {
+                String t = part.optString("text", "").trim();
+                if (!t.isEmpty()) {
+                    if (metinSb.length() > 0) metinSb.append(' ');
+                    metinSb.append(t);
+                }
+            }
+            JSONObject inlineData = part.optJSONObject("inlineData");
+            if (inlineData == null) {
+                inlineData = part.optJSONObject("inline_data");
+            }
+            if (inlineData != null && uretilenBitmap == null) {
+                String data = inlineData.optString("data", "");
+                if (!data.isEmpty()) {
+                    byte[] bytes = Base64.decode(data, Base64.DEFAULT);
+                    Bitmap decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                    if (decoded != null) {
+                        uretilenBitmap = boyutlandir(decoded, Math.max(orijinal.getWidth(), orijinal.getHeight()));
+                    }
+                }
+            }
         }
 
-        JSONObject analiz = new JSONObject(rawText);
-        boolean uygun = analiz.optBoolean("uygun", true);
-        String aciklama = analiz.optString("aciklama", "Analiz tamamlandı.");
-        String kategori = analiz.optString("efektKategorisi", hava.efektKategorisi);
-
-        if (!uygun) {
-            return new AiSonuc(null, aciklama, true);
+        String aciklama = metinSb.toString().trim();
+        if (aciklama.contains("UYGUN_DEGIL:")) {
+            int idx = aciklama.indexOf("UYGUN_DEGIL:") + "UYGUN_DEGIL:".length();
+            String sebep = aciklama.substring(idx).trim();
+            return new AiSonuc(null, sebep.isEmpty() ? "Bu görsel hava durumu simülasyonuna uygun değil." : sebep, true);
         }
 
-        return efektUygulaVeDondur(orijinal, hava, kategori, geceMi, aciklama, false);
+        if (uretilenBitmap != null) {
+            String sonMesaj = aciklama.isEmpty()
+                    ? (hava.sehirAdi + " için güncel hava durumuna göre düzenlendi.")
+                    : aciklama;
+            return new AiSonuc(uretilenBitmap, sonMesaj, false, false);
+        }
+
+        String kategori = karBekleniyor ? "Karlı / Kış" : hava.efektKategorisi;
+        String sonMesaj = aciklama.isEmpty()
+                ? "Görsel çıktısı alınamadığı için yerel efekt motoru uygulandı."
+                : aciklama;
+        return efektUygulaVeDondur(orijinal, hava, kategori, geceMi, sonMesaj, true);
     }
 
     private static AiSonuc yerelYedekSonuc(Bitmap orijinal, HavaDurumuServisi.HavaBilgisi hava, boolean geceMi, String bilgi) {
@@ -180,16 +225,17 @@ public class GeminiGorselServisi {
         return efektUygulaVeDondur(orijinal, hava, hava.efektKategorisi, geceMi, aciklama, true);
     }
 
-    private static AiSonuc efektUygulaVeDondur(Bitmap orijinal, HavaDurumuServisi.HavaBilgisi hava, String kategori, boolean geceMi, String aciklama, boolean yerelYedek) {
+    private static AiSonuc efektUygulaVeDondur(Bitmap orijinal, HavaDurumuServisi.HavaBilgisi hava, String kategori,
+                                               boolean geceMi, String aciklama, boolean yerelYedek) {
         Locale tr = Locale.forLanguageTag("tr");
         String havaKucuk = hava.aciklama != null ? hava.aciklama.toLowerCase(tr) : "";
         boolean karYagiyor = havaKucuk.contains("kar");
         boolean donmaNoktasi = hava.sicaklik <= 0.0;
 
         String sonKategori = kategori != null ? kategori : "";
-        if (donmaNoktasi) {
+        if (donmaNoktasi || karYagiyor) {
             sonKategori = "Karlı / Kış";
-        } else if (sonKategori.contains("Kar") && !karYagiyor) {
+        } else if (sonKategori.contains("Kar")) {
             sonKategori = havaKucuk.contains("açık") ? "Güneşli / Yaz" : "Sonbahar / Nostaljik";
         }
 
