@@ -12,6 +12,8 @@
     <string name="albumler_bos_baslik">Henüz albüm yok</string>
     <string name="albumler_bos_aciklama">Oluşturduğun albümler burada görünecek.</string>
     <string name="harita_bos_baslik">Konumlu anı yok</string>
+    <string name="harita_pin_coklu">%1$s (%2$d anı)</string>
+    <string name="harita_secim_baslik">Bu konumda %1$d anı var</string>
     <string name="harita_bos_aciklama">Konum eklediğin anıları haritada görebileceksin.</string>
     <string name="akis_bos_baslik">Henüz paylaşım yok</string>
     <string name="akis_bos_aciklama">Paylaşılan anılar burada görünecek.</string>
