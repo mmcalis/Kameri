@@ -256,3 +256,9 @@
 - Teknik yaklaşım — Mevcut HSV kategorileri ve Room veritabanı korundu. Renk isimleri kayıtlı HEX değerlerinden hesaplandı.
 - Sonuç — Renk isimleri, renk seçim düğmesi, anı sayısına göre sıralanan renk albümleri ve renkli etiketler uygulamaya eklendi.
 - Doğrulama — Cihaz üzerinde yeni özellikleri test ettim.
+
+## 21 Aralık 2026 — Muhammet Mustafa Çalış — Galeri renk seçicisi
+
+- Ekip geri bildirimi — Galerideki renk filtresinin daha az yer kaplaması ve seçeneklerin yuvarlak renk örnekleriyle gösterilmesi istendi.
+- Yapay zekâ desteği — ChatGPT ile kare seçim düğmesi, 12 renk dairesi ve filtre testleri hazırlandı.
+- Kapsam — Tümü seçildiğinde renk filtresi kaldırılır. Renk adları ekran okuyucuya iletilir. Anı detayındaki HEX değeri ve albüm grupları korunur.
