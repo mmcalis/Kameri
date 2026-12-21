@@ -114,21 +114,17 @@
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
 
-        <com.google.android.material.button.MaterialButton
+        <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/temel_renk_sec"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="15dp"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:maxWidth="148dp"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:enabled="false"
-            android:text="@string/temel_renk_dugme"
-            app:cornerRadius="12dp" />
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="11dp"
+            android:background="@drawable/galeri_renk_dugmesi"
+            android:contentDescription="@string/galeri_renk_baslik"
+            android:padding="12dp"
+            android:scaleType="fitXY"
+            app:tint="@null" />
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton

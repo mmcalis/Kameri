@@ -5,8 +5,9 @@
     <string name="renk_yok">Renk bilgisi yok</string>
     <string name="renk_bilgisi">%1$s · %2$s · %3$s</string>
     <string name="renk_kategorisiz">%1$s · %2$s</string>
-    <string name="temel_renk_dugme">Renk seç ▾</string>
-    <string name="temel_renk_secili">%1$s ▾</string>
+    <string name="galeri_renk_baslik">Renk filtresi</string>
+    <string name="galeri_renk_aciklama">Renk filtresi, %1$s</string>
+    <string name="galeri_renk_vazgec">Vazgeç</string>
     <string name="temel_renk_baslik">Temel renk seç</string>
     <string name="temel_renk_tumu">Tüm renkler</string>
     <string name="temel_renk_sayi">%1$s · %2$d anı</string>

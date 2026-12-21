@@ -135,15 +135,22 @@ public class GaleriFragment extends Fragment {
         binding.renkSecimi.setOnCheckedStateChangeListener((group, ids) ->
                 goster(binding, adapter, arama));
 
+        // Tümü zaten işaretliyken de dokunma, seçilen temel rengi kaldırmalı.
+        binding.filtreTumu.setOnClickListener(v -> {
+            temelRenk = null;
+            goster(binding, adapter, arama);
+        });
+
+        binding.temelRenkSec.setEnabled(false);
+        GaleriRenkSecici.guncelle(binding.temelRenkSec, temelRenk);
         binding.temelRenkSec.setOnClickListener(v -> {
+            // Seçili temel renk, diğer daireleri gizlemesin.
             List<Ani> adaylar = arama.ara(binding.aramaMetni.getText(),
                     kategori(binding.renkSecimi.getCheckedChipId()));
-            renkPenceresi = RenkGosterimi.sec(requireContext(),
-                    AlbumGruplari.grupla(adaylar, AlbumGruplari.TEMEL_RENK),
-                    temelRenk, adaylar.size(), ad -> {
-                        temelRenk = ad;
-                        goster(binding, adapter, arama);
-                    });
+            renkPenceresi = GaleriRenkSecici.ac(requireContext(), adaylar, temelRenk, ad -> {
+                temelRenk = ad;
+                goster(binding, adapter, arama);
+            });
         });
 
         binding.filtreSifirla.setOnClickListener(v -> {
@@ -191,10 +198,7 @@ public class GaleriFragment extends Fragment {
         if (binding.galeriYukleniyor.getVisibility() == View.VISIBLE) return;
         if (arama.galeriBos()) temelRenk = null;
         binding.temelRenkSec.setEnabled(!arama.galeriBos());
-        binding.temelRenkSec.setText(temelRenk == null
-                ? getString(R.string.temel_renk_dugme)
-                : getString(R.string.temel_renk_secili, temelRenk));
-        RenkGosterimi.dugme(binding.temelRenkSec, temelRenk);
+        GaleriRenkSecici.guncelle(binding.temelRenkSec, temelRenk);
         List<Ani> sonuc = arama.ara(binding.aramaMetni.getText(),
                 kategori(binding.renkSecimi.getCheckedChipId()), temelRenk);
         boolean bos = sonuc.isEmpty();
