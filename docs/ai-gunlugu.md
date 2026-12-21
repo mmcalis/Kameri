@@ -256,3 +256,11 @@
 - Teknik yaklaşım — Mevcut HSV kategorileri ve Room veritabanı korundu. Renk isimleri kayıtlı HEX değerlerinden hesaplandı.
 - Sonuç — Renk isimleri, renk seçim düğmesi, anı sayısına göre sıralanan renk albümleri ve renkli etiketler uygulamaya eklendi.
 - Doğrulama — Cihaz üzerinde yeni özellikleri test ettim.
+
+### 22.12.2026 — Kenan Berk Eriş (Üye 3)
+- Galeri (`fragment_galeri.xml`, `GaleriFragment.java`):** Renk filtre çiplerini (`Tümü`, `Sıcak`, `Soğuk`, `Doğa`, `Pastel`, `Monokrom`) bozmadan çip satırının altına `Bugünkü Hâli (Ö4) ile Dene` kısayolu eklendi; `ViewBinding` ile `AiBugunkuHalActivity` açılışı bağlandı.
+- Akış Gizliliği (`AkisFragment.java`):** `users` sorgusu, önbellek ve yorum/paylaşım etiketlerinde `kullaniciAdi` yoksa gerçek `ad` alanına düşme kaldırıldı; akışta `@kullaniciAdi` (veya `@kullanici`) zorunlu kılındı.
+- Bugünkü Hâli & İndirme (`AiBugunkuHalActivity.java`, `activity_ai_bugunku_hal.xml`):** Karşılaştırma ekranına `Pictures/Kameri` hedefine kayıt yapan `Görseli Galeriye İndir` butonu eklendi; yerel yedek sonuçların aynı gün önbellekte kalması engellendi.
+- Temizlik (`TemizlikActivity.java`):** Android 14+ kısıtlı fotoğraf erişiminde yeniden seçim ve uygulama izin ayarlarına yönlendirme akışı korundu.
+- Gemini Servisi (`GeminiGorselServisi.java`):** Görsel düzenleme denemeleri çoklu modele (`gemini-2.5-flash-image`, `gemini-2.0-flash-exp-image-generation`) genişletildi; 404 üreten `gemini-2.5-flash` analiz yedeğinden çıkarıldı.
+- Bilinen Sınır: Ücretsiz API anahtarında görsel üretim kotası (429) kapalıysa karlı fotoğraftan kar silme işlemi analiz + yerel atmosfer filtresi yedeğine düşer.
