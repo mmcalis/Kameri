@@ -51,4 +51,24 @@ public class RenkFiltresiTest {
         arama.guncelle(null);
         assertTrue(arama.ara("", "Pastel").isEmpty());
     }
+
+    @Test public void temelRenkKategoriVeAramaBirlikteCalisir() {
+        a.baskinRenkHex = "#E64020";
+        b.baskinRenkHex = "#0068C0";
+        arama.guncelle(Arrays.asList(b, a, c));
+        assertEquals(Collections.singletonList(b), arama.ara("kis", "Soğuk", "Mavi"));
+        assertEquals(Collections.singletonList(a), arama.ara("huzur", null, "Kırmızı"));
+        assertTrue(arama.ara("kis", "Sıcak", "Mavi").isEmpty());
+        assertTrue(arama.ara("güneş", null, "Mavi").isEmpty());
+        assertEquals(Arrays.asList(b, a, c), arama.ara("", null, null));
+    }
+
+    @Test public void renkEksikseYanlisGrubaGirmezVeYenileninceBulunur() {
+        c.baskinRenkHex = "geçersiz";
+        arama.guncelle(Collections.singletonList(c));
+        assertTrue(arama.ara("", null, "Siyah").isEmpty());
+        c.baskinRenkHex = "#000000";
+        arama.guncelle(Collections.singletonList(c));
+        assertEquals(Collections.singletonList(c), arama.ara("", null, "Siyah"));
+    }
 }

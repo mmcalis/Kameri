@@ -1,6 +1,7 @@
 package com.kameri.app.ui;
 
 import com.kameri.app.data.Ani;
+import com.kameri.app.renk.TemelRenk;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -18,11 +19,13 @@ final class GaleriArama {
         final Ani ani;
         final String not;
         final String duygu;
+        final String temelRenk;
 
         Kayit(Ani ani) {
             this.ani = ani;
             this.not = sadelestir(ani.notMetni);
             this.duygu = sadelestir(ani.duyguEtiketi);
+            this.temelRenk = TemelRenk.adi(ani.baskinRenkHex);
         }
     }
 
@@ -47,10 +50,15 @@ final class GaleriArama {
     }
 
     List<Ani> ara(CharSequence metin, String kategori) {
+        return ara(metin, kategori, null);
+    }
+
+    List<Ani> ara(CharSequence metin, String kategori, String temelRenk) {
         String sorgu = sadelestir(metin);
         List<Ani> sonuc = new ArrayList<>();
         for (Kayit kayit : kayitlar) {
             if (kategori != null && !kategori.equals(kayit.ani.renkKategorisi)) continue;
+            if (temelRenk != null && !temelRenk.equals(kayit.temelRenk)) continue;
             if (sorgu.isEmpty() || kayit.not.contains(sorgu) || kayit.duygu.contains(sorgu)) {
                 sonuc.add(kayit.ani);
             }

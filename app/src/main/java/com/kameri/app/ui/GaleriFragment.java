@@ -10,6 +10,7 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
@@ -26,6 +27,9 @@ import java.util.List;
 
 public class GaleriFragment extends Fragment {
 
+    private static final String RENK_SECIMI = "temelRenk";
+    private String temelRenk;
+    private AlertDialog renkPenceresi;
     private ConnectivityManager baglanti;
     private ConnectivityManager.NetworkCallback izleyici;
 
@@ -74,6 +78,7 @@ public class GaleriFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        if (savedInstanceState != null) temelRenk = savedInstanceState.getString(RENK_SECIMI);
         FragmentGaleriBinding binding = FragmentGaleriBinding.bind(view);
         GaleriAdapter adapter = new GaleriAdapter();
         GaleriArama arama = new GaleriArama();
@@ -104,11 +109,25 @@ public class GaleriFragment extends Fragment {
         binding.renkSecimi.setOnCheckedStateChangeListener((group, ids) ->
                 goster(binding, adapter, arama));
 
+        binding.temelRenkSec.setOnClickListener(v -> {
+            // Sayıları arama ve kategori daraltır. Seçili temel renk diğer seçenekleri gizlemez.
+            List<Ani> adaylar = arama.ara(binding.aramaMetni.getText(),
+                    kategori(binding.renkSecimi.getCheckedChipId()));
+            renkPenceresi = RenkGosterimi.sec(requireContext(),
+                    AlbumGruplari.grupla(adaylar, AlbumGruplari.TEMEL_RENK),
+                    temelRenk, adaylar.size(), ad -> {
+                        temelRenk = ad;
+                        goster(binding, adapter, arama);
+                    });
+        });
+
         binding.filtreSifirla.setOnClickListener(v -> {
+            temelRenk = null;
             binding.aramaMetni.setText("");
             binding.aramaMetni.clearFocus();
             binding.renkSecimi.check(R.id.filtre_tumu);
             binding.filtreKaydirma.smoothScrollTo(0, 0);
+            goster(binding, adapter, arama);
         });
 
         RenkAnalizi.eksikleriTamamla(requireContext());
@@ -118,6 +137,19 @@ public class GaleriFragment extends Fragment {
                     binding.galeriYukleniyor.setVisibility(View.GONE);
                     goster(binding, adapter, arama);
                 });
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(RENK_SECIMI, temelRenk);
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (renkPenceresi != null) renkPenceresi.dismiss();
+        renkPenceresi = null;
+        super.onDestroyView();
     }
 
     @Nullable
@@ -130,11 +162,16 @@ public class GaleriFragment extends Fragment {
         return null;
     }
 
-    private static void goster(FragmentGaleriBinding binding, GaleriAdapter adapter,
-                               GaleriArama arama) {
+    private void goster(FragmentGaleriBinding binding, GaleriAdapter adapter, GaleriArama arama) {
         if (binding.galeriYukleniyor.getVisibility() == View.VISIBLE) return;
+        if (arama.galeriBos()) temelRenk = null;
+        binding.temelRenkSec.setEnabled(!arama.galeriBos());
+        binding.temelRenkSec.setText(temelRenk == null
+                ? getString(R.string.temel_renk_dugme)
+                : getString(R.string.temel_renk_secili, temelRenk));
+        RenkGosterimi.dugme(binding.temelRenkSec, temelRenk);
         List<Ani> sonuc = arama.ara(binding.aramaMetni.getText(),
-                kategori(binding.renkSecimi.getCheckedChipId()));
+                kategori(binding.renkSecimi.getCheckedChipId()), temelRenk);
         boolean bos = sonuc.isEmpty();
         binding.filtreSifirla.setVisibility(bos && !arama.galeriBos() ? View.VISIBLE : View.GONE);
         if (bos) {
