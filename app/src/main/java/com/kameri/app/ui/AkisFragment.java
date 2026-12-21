@@ -12,15 +12,19 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.text.Editable;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,11 +32,13 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.palette.graphics.Palette;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.StaggeredGridLayoutManager;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
@@ -47,6 +53,7 @@ import com.google.firebase.firestore.WriteBatch;
 import com.kameri.app.R;
 import com.kameri.app.databinding.BottomSheetYorumlarBinding;
 import com.kameri.app.databinding.FragmentAkisBinding;
+import com.kameri.app.databinding.ItemAkisPaylasimBinding;
 import com.kameri.app.util.KayitliHesapYoneticisi;
 
 import java.io.ByteArrayOutputStream;
@@ -60,11 +67,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Kameri - Sosyal Akis ekrani.
- * Firestore posts, likes (Transaction korumali), comments (profil fotolu, guncel kullanici adli, yanit + toplu silme),
- * favoriler, YouTube tarzi profil avatari + hizli hesap degistirme, nickname zorunlulugu, paylasim silme ve galeriye indirme.
- */
 public class AkisFragment extends Fragment {
 
     private FragmentAkisBinding binding;
@@ -75,6 +77,7 @@ public class AkisFragment extends Fragment {
     private final List<AkisAdapter.Paylasim> tumListe = new ArrayList<>();
     private final Set<String> favoriIdleri = new HashSet<>();
     private boolean sadeceFavoriler = false;
+    private String aramaSorgusu = "";
 
     private final Map<String, Bitmap> avatarOnbellek = new HashMap<>();
     private final Map<String, String> yazarAdOnbellek = new HashMap<>();
@@ -105,35 +108,37 @@ public class AkisFragment extends Fragment {
 
         adapter = new AkisAdapter(new AkisAdapter.EtkilesimDinleyici() {
             @Override
-            public void onBegenTiklandi(AkisAdapter.Paylasim paylasim) {
-                begeniyiDegistir(paylasim);
-            }
-
-            @Override
-            public void onYorumTiklandi(AkisAdapter.Paylasim paylasim) {
-                yorumPaneliniAc(paylasim);
-            }
-
-            @Override
-            public void onFavoriTiklandi(AkisAdapter.Paylasim paylasim) {
-                favoriyiDegistir(paylasim);
-            }
-
-            @Override
-            public void onIndirTiklandi(AkisAdapter.Paylasim paylasim) {
-                fotografiGaleriyeIndir(paylasim);
+            public void onKartTiklandi(AkisAdapter.Paylasim paylasim) {
+                paylasimDetayPaneliniAc(paylasim);
             }
 
             @Override
             public void onSilTiklandi(AkisAdapter.Paylasim paylasim) {
-                paylasimiSilOnayla(paylasim);
+                paylasimiSilOnayla(paylasim, null);
             }
         });
 
-        binding.rvAkis.setLayoutManager(new LinearLayoutManager(requireContext()));
+        StaggeredGridLayoutManager layoutManager =
+                new StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL);
+        layoutManager.setGapStrategy(StaggeredGridLayoutManager.GAP_HANDLING_MOVE_ITEMS_BETWEEN_SPANS);
+        binding.rvAkis.setLayoutManager(layoutManager);
         binding.rvAkis.setAdapter(adapter);
 
         binding.cardProfilAvatar.setOnClickListener(v -> profilMenusuAc());
+
+        binding.etAkisArama.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                aramaSorgusu = s != null ? s.toString().trim().toLowerCase(Locale.forLanguageTag("tr")) : "";
+                listeyiFiltreleVeGoster();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
 
         binding.btnYeniPaylasim.setOnClickListener(v -> {
             FirebaseUser kullanici = auth.getCurrentUser();
@@ -188,7 +193,145 @@ public class AkisFragment extends Fragment {
         profilAvatariniGuncelle();
     }
 
-    private void paylasimiSilOnayla(AkisAdapter.Paylasim paylasim) {
+    private String etiketNormalizeEt(@Nullable String ham) {
+        if (TextUtils.isEmpty(ham)) return "@kullanici";
+        String temiz = ham.trim();
+        if (temiz.startsWith("@") && !temiz.contains(" ") && temiz.length() > 1) {
+            return temiz;
+        }
+        return "@kullanici";
+    }
+
+    private void paylasimDetayPaneliniAc(AkisAdapter.Paylasim p) {
+        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        ItemAkisPaylasimBinding dBinding = ItemAkisPaylasimBinding.inflate(getLayoutInflater());
+        float yogunluk = getResources().getDisplayMetrics().density;
+
+        int renkAnaYazi = Color.parseColor("#09090B");
+        int renkIkincilYazi = Color.parseColor("#71717A");
+        int renkIkonKoyu = Color.parseColor("#18181B");
+        int renkCerceve = Color.parseColor("#D4D4D8");
+        int renkKalpKirmizi = Color.parseColor("#E11D48");
+
+        dBinding.tvYazar.setText(etiketNormalizeEt(p.yazarAd));
+        dBinding.tvYazar.setTextColor(renkAnaYazi);
+
+        if (!TextUtils.isEmpty(p.konumAdi)) {
+            dBinding.tvKonum.setText(p.konumAdi);
+            dBinding.tvKonum.setTextColor(renkIkincilYazi);
+            dBinding.tvKonum.setVisibility(View.VISIBLE);
+        } else {
+            dBinding.tvKonum.setVisibility(View.GONE);
+        }
+
+        if (!TextUtils.isEmpty(p.notMetni)) {
+            dBinding.tvNot.setText(p.notMetni);
+            dBinding.tvNot.setTextColor(renkAnaYazi);
+            dBinding.tvNot.setVisibility(View.VISIBLE);
+        } else {
+            dBinding.tvNot.setVisibility(View.GONE);
+        }
+
+        dBinding.ivPaylasimFoto.setAdjustViewBounds(true);
+        dBinding.ivPaylasimFoto.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        dBinding.ivPaylasimFoto.setMaxHeight(Math.round(420 * yogunluk));
+        ViewGroup.LayoutParams fotoParams = dBinding.ivPaylasimFoto.getLayoutParams();
+        fotoParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+        dBinding.ivPaylasimFoto.setLayoutParams(fotoParams);
+
+        if (!TextUtils.isEmpty(p.fotoBase64)) {
+            try {
+                byte[] bytes = Base64.decode(p.fotoBase64, Base64.DEFAULT);
+                Bitmap bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                dBinding.ivPaylasimFoto.setImageBitmap(bmp);
+                dBinding.ivPaylasimFoto.setVisibility(View.VISIBLE);
+            } catch (Exception e) {
+                dBinding.ivPaylasimFoto.setVisibility(View.GONE);
+            }
+        } else {
+            dBinding.ivPaylasimFoto.setVisibility(View.GONE);
+        }
+
+        try {
+            int baskin = Color.parseColor(!TextUtils.isEmpty(p.baskinRenkHex) ? p.baskinRenkHex : "#18181B");
+            dBinding.getRoot().setCardBackgroundColor(ColorUtils.blendARGB(baskin, Color.WHITE, 0.94f));
+            dBinding.getRoot().setStrokeColor(ColorUtils.blendARGB(baskin, Color.WHITE, 0.72f));
+            dBinding.getRoot().setStrokeWidth(Math.round(yogunluk));
+            dBinding.cardRenkRozeti.setCardBackgroundColor(baskin);
+            dBinding.cardRenkRozeti.setVisibility(View.VISIBLE);
+        } catch (Exception ignored) {
+        }
+
+        Runnable butonlariYenile = () -> {
+            dBinding.btnBegen.setText(String.valueOf(Math.max(0L, p.begeniSayisi)));
+            dBinding.btnBegen.setTextColor(renkIkonKoyu);
+            dBinding.btnBegen.setBackgroundTintList(ColorStateList.valueOf(Color.WHITE));
+            dBinding.btnBegen.setStrokeColor(ColorStateList.valueOf(renkCerceve));
+            dBinding.btnBegen.setStrokeWidth(Math.round(yogunluk));
+            if (p.begenildiMi) {
+                dBinding.btnBegen.setIconResource(R.drawable.ic_kalp_dolu);
+                dBinding.btnBegen.setIconTint(ColorStateList.valueOf(renkKalpKirmizi));
+            } else {
+                dBinding.btnBegen.setIconResource(R.drawable.ic_kalp_bos);
+                dBinding.btnBegen.setIconTint(ColorStateList.valueOf(renkIkonKoyu));
+            }
+
+            dBinding.btnYorum.setText(String.valueOf(Math.max(0L, p.yorumSayisi)));
+            dBinding.btnYorum.setTextColor(renkIkonKoyu);
+            dBinding.btnYorum.setIconTint(ColorStateList.valueOf(renkIkonKoyu));
+            dBinding.btnYorum.setBackgroundTintList(ColorStateList.valueOf(Color.WHITE));
+            dBinding.btnYorum.setStrokeColor(ColorStateList.valueOf(renkCerceve));
+            dBinding.btnYorum.setStrokeWidth(Math.round(yogunluk));
+
+            if (p.favoriMi) {
+                dBinding.btnFavori.setIconResource(R.drawable.ic_favori_dolu);
+                dBinding.btnFavori.setIconTint(ColorStateList.valueOf(renkIkonKoyu));
+            } else {
+                dBinding.btnFavori.setIconResource(R.drawable.ic_favori_bos);
+                dBinding.btnFavori.setIconTint(ColorStateList.valueOf(renkIkonKoyu));
+            }
+            dBinding.btnIndir.setIconTint(ColorStateList.valueOf(renkIkonKoyu));
+        };
+        butonlariYenile.run();
+
+        dBinding.btnBegen.setOnClickListener(v -> begeniyiDegistir(p, butonlariYenile));
+        dBinding.btnYorum.setOnClickListener(v -> {
+            sheet.dismiss();
+            yorumPaneliniAc(p);
+        });
+        dBinding.btnFavori.setOnClickListener(v -> {
+            favoriyiDegistir(p);
+            p.favoriMi = !p.favoriMi;
+            butonlariYenile.run();
+        });
+        dBinding.btnIndir.setOnClickListener(v -> fotografiGaleriyeIndir(p));
+
+        if (p.benimPaylasimim && dBinding.btnIndir.getParent() instanceof LinearLayout) {
+            LinearLayout satir = (LinearLayout) dBinding.btnIndir.getParent();
+            int boyut = Math.round(36 * yogunluk);
+            int icBosluk = Math.round(8 * yogunluk);
+            ImageButton silBtn = new ImageButton(requireContext());
+            silBtn.setImageResource(R.drawable.ic_sil);
+            silBtn.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            silBtn.setImageTintList(ColorStateList.valueOf(renkIkonKoyu));
+            silBtn.setBackgroundColor(Color.TRANSPARENT);
+            silBtn.setContentDescription("Paylaşımı Sil");
+            silBtn.setPadding(icBosluk, icBosluk, icBosluk, icBosluk);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(boyut, boyut);
+            params.setMarginStart(Math.round(2 * yogunluk));
+            satir.addView(silBtn, params);
+            silBtn.setOnClickListener(v -> paylasimiSilOnayla(p, sheet));
+        }
+
+        ScrollView scroll = new ScrollView(requireContext());
+        int pad = Math.round(14 * yogunluk);
+        scroll.setPadding(pad, pad, pad, pad);
+        scroll.addView(dBinding.getRoot());
+        sheet.setContentView(scroll);
+        sheet.show();
+    }
+
+    private void paylasimiSilOnayla(AkisAdapter.Paylasim paylasim, @Nullable BottomSheetDialog kapatilacakSheet) {
         FirebaseUser kullanici = auth.getCurrentUser();
         if (kullanici == null || !kullanici.getUid().equals(paylasim.yazarUid)) {
             Toast.makeText(requireContext(), "Yalnızca kendi paylaşımlarını silebilirsin.", Toast.LENGTH_SHORT).show();
@@ -198,7 +341,10 @@ public class AkisFragment extends Fragment {
         new AlertDialog.Builder(requireContext())
                 .setTitle("Paylaşımı Sil")
                 .setMessage("Bu görseli ve altındaki yorumları kalıcı olarak silmek istediğine emin misin?")
-                .setPositiveButton("Sil", (d, w) -> paylasimiSil(paylasim))
+                .setPositiveButton("Sil", (d, w) -> {
+                    if (kapatilacakSheet != null) kapatilacakSheet.dismiss();
+                    paylasimiSil(paylasim);
+                })
                 .setNegativeButton("Vazgeç", null)
                 .show();
     }
@@ -246,9 +392,10 @@ public class AkisFragment extends Fragment {
         FirebaseUser kullanici = auth.getCurrentUser();
         if (kullanici == null) {
             aktifKullaniciEtiketi = "Giriş Yap";
-            binding.ivAkisProfilFoto.setVisibility(View.GONE);
-            binding.tvAkisProfilHarf.setVisibility(View.VISIBLE);
-            binding.tvAkisProfilHarf.setText("G");
+            binding.ivAkisProfilFoto.setImageResource(R.drawable.ic_profil_varsayilan);
+            binding.ivAkisProfilFoto.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            binding.ivAkisProfilFoto.setVisibility(View.VISIBLE);
+            binding.tvAkisProfilHarf.setVisibility(View.GONE);
             if (sadeceFavoriler) {
                 sadeceFavoriler = false;
                 favoriIdleri.clear();
@@ -260,16 +407,17 @@ public class AkisFragment extends Fragment {
 
         String varsayilan = kullanici.getEmail() != null ? kullanici.getEmail().split("@")[0] : "K";
         binding.tvAkisProfilHarf.setText(varsayilan.substring(0, 1).toUpperCase(Locale.ROOT));
+        binding.ivAkisProfilFoto.setVisibility(View.GONE);
+        binding.tvAkisProfilHarf.setVisibility(View.VISIBLE);
 
         db.collection("users").document(kullanici.getUid()).get()
                 .addOnSuccessListener(doc -> {
                     if (binding == null) return;
                     String kAdi = doc.getString("kullaniciAdi");
-                    String ad = doc.getString("ad");
-                    String gorunen = !TextUtils.isEmpty(kAdi) ? ("@" + kAdi) : (!TextUtils.isEmpty(ad) ? ad : varsayilan);
+                    String gorunen = !TextUtils.isEmpty(kAdi) ? ("@" + kAdi.trim()) : ("@" + varsayilan);
                     aktifKullaniciEtiketi = gorunen;
 
-                    String harfKaynak = !TextUtils.isEmpty(kAdi) ? kAdi : (!TextUtils.isEmpty(ad) ? ad : varsayilan);
+                    String harfKaynak = !TextUtils.isEmpty(kAdi) ? kAdi.trim() : varsayilan;
                     binding.tvAkisProfilHarf.setText(harfKaynak.substring(0, 1).toUpperCase(Locale.ROOT));
 
                     String base64 = doc.getString("profilFotoBase64");
@@ -278,6 +426,7 @@ public class AkisFragment extends Fragment {
                             byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
                             Bitmap bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
                             if (bmp != null) {
+                                binding.ivAkisProfilFoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
                                 binding.ivAkisProfilFoto.setImageBitmap(bmp);
                                 binding.ivAkisProfilFoto.setVisibility(View.VISIBLE);
                                 binding.tvAkisProfilHarf.setVisibility(View.GONE);
@@ -398,11 +547,11 @@ public class AkisFragment extends Fragment {
 
     private void filtreButonlariniGuncelle() {
         if (binding == null) return;
-        int seciliArkaPlan = Color.parseColor("#0F766E");
+        int seciliArkaPlan = Color.parseColor("#18181B");
         int seciliYazi = Color.WHITE;
         int normalArkaPlan = Color.WHITE;
-        int normalYazi = Color.parseColor("#1E293B");
-        int cerceve = Color.parseColor("#CBD5E1");
+        int normalYazi = Color.parseColor("#18181B");
+        int cerceve = Color.parseColor("#D4D4D8");
         int kalinlik = Math.round(getResources().getDisplayMetrics().density);
 
         if (sadeceFavoriler) {
@@ -470,9 +619,11 @@ public class AkisFragment extends Fragment {
                                 && kullanici.getUid().equals(yazarUid);
 
                         String hamYazarAd = doc.getString("yazarAd");
-                        p.yazarAd = (!TextUtils.isEmpty(yazarUid) && yazarAdOnbellek.containsKey(yazarUid))
-                                ? yazarAdOnbellek.get(yazarUid)
-                                : hamYazarAd;
+                        if (!TextUtils.isEmpty(yazarUid) && yazarAdOnbellek.containsKey(yazarUid)) {
+                            p.yazarAd = etiketNormalizeEt(yazarAdOnbellek.get(yazarUid));
+                        } else {
+                            p.yazarAd = etiketNormalizeEt(hamYazarAd);
+                        }
                         p.fotoBase64 = doc.getString("fotoBase64");
                         p.notMetni = doc.getString("notMetni");
                         p.konumAdi = doc.getString("konumAdi");
@@ -487,17 +638,12 @@ public class AkisFragment extends Fragment {
                             db.collection("users").document(yazarUid).get()
                                     .addOnSuccessListener(userDoc -> {
                                         String kAdi = userDoc.getString("kullaniciAdi");
-                                        String gAd = userDoc.getString("ad");
-                                        if (!TextUtils.isEmpty(kAdi)) {
-                                            String etiket = "@" + kAdi;
-                                            yazarAdOnbellek.put(yazarUid, etiket);
-                                            p.yazarAd = etiket;
-                                            listeyiFiltreleVeGoster();
-                                        } else if (!TextUtils.isEmpty(gAd)) {
-                                            yazarAdOnbellek.put(yazarUid, gAd);
-                                            p.yazarAd = gAd;
-                                            listeyiFiltreleVeGoster();
-                                        }
+                                        String etiket = !TextUtils.isEmpty(kAdi)
+                                                ? ("@" + kAdi.trim())
+                                                : "@kullanici";
+                                        yazarAdOnbellek.put(yazarUid, etiket);
+                                        p.yazarAd = etiket;
+                                        listeyiFiltreleVeGoster();
                                     });
                         }
 
@@ -526,17 +672,29 @@ public class AkisFragment extends Fragment {
 
     private void listeyiFiltreleVeGoster() {
         if (binding == null) return;
+        Locale tr = Locale.forLanguageTag("tr");
         List<AkisAdapter.Paylasim> gorunen = new ArrayList<>();
         for (AkisAdapter.Paylasim p : tumListe) {
-            if (!sadeceFavoriler || p.favoriMi) {
-                gorunen.add(p);
+            if (sadeceFavoriler && !p.favoriMi) continue;
+            if (!TextUtils.isEmpty(aramaSorgusu)) {
+                String konum = p.konumAdi != null ? p.konumAdi.toLowerCase(tr) : "";
+                String not = p.notMetni != null ? p.notMetni.toLowerCase(tr) : "";
+                String yazar = p.yazarAd != null ? p.yazarAd.toLowerCase(tr) : "";
+                if (!konum.contains(aramaSorgusu) && !not.contains(aramaSorgusu) && !yazar.contains(aramaSorgusu)) {
+                    continue;
+                }
             }
+            gorunen.add(p);
         }
         adapter.listeyiGuncelle(gorunen);
         if (gorunen.isEmpty()) {
-            binding.tvAkisBos.setText(sadeceFavoriler
-                    ? "Henüz favori anın yok. Kartlardaki yer imi ikonuyla ekleyebilirsin."
-                    : "Henüz paylaşım yok. İlk anıyı sen paylaş!");
+            if (!TextUtils.isEmpty(aramaSorgusu)) {
+                binding.tvAkisBos.setText("\"" + aramaSorgusu + "\" için paylaşım bulunamadı.");
+            } else {
+                binding.tvAkisBos.setText(sadeceFavoriler
+                        ? "Henüz favori anın yok. Fotoğrafa dokunup yer imi ikonuyla ekleyebilirsin."
+                        : "Henüz paylaşım yok. İlk anıyı sen paylaş!");
+            }
             binding.tvAkisBos.setVisibility(View.VISIBLE);
         } else {
             binding.tvAkisBos.setVisibility(View.GONE);
@@ -590,7 +748,7 @@ public class AkisFragment extends Fragment {
             Palette palette = Palette.from(kucuk).generate();
             kucuk.recycle();
 
-            int varsayilan = Color.parseColor("#0F766E");
+            int varsayilan = Color.parseColor("#18181B");
             int baskinRenk = palette.getVibrantColor(palette.getDominantColor(varsayilan));
             String renkHex = String.format("#%06X", (0xFFFFFF & baskinRenk));
 
@@ -635,7 +793,7 @@ public class AkisFragment extends Fragment {
         }
     }
 
-    private void begeniyiDegistir(AkisAdapter.Paylasim paylasim) {
+    private void begeniyiDegistir(AkisAdapter.Paylasim paylasim, @Nullable Runnable onGuncellendi) {
         FirebaseUser kullanici = auth.getCurrentUser();
         if (kullanici == null) {
             Toast.makeText(requireContext(), "Beğenmek için giriş yapmalısın.", Toast.LENGTH_SHORT).show();
@@ -664,7 +822,10 @@ public class AkisFragment extends Fragment {
                 return true;
             }
         }).addOnSuccessListener(yeniDurum -> {
-            paylasim.begenildiMi = Boolean.TRUE.equals(yeniDurum);
+            boolean begenildi = Boolean.TRUE.equals(yeniDurum);
+            paylasim.begenildiMi = begenildi;
+            paylasim.begeniSayisi = Math.max(0L, paylasim.begeniSayisi + (begenildi ? 1 : -1));
+            if (onGuncellendi != null) onGuncellendi.run();
             listeyiFiltreleVeGoster();
         });
     }
@@ -769,8 +930,8 @@ public class AkisFragment extends Fragment {
                 String guncelAd = (!TextUtils.isEmpty(y.yazarUid) && yazarAdOnbellek.containsKey(y.yazarUid))
                         ? yazarAdOnbellek.get(y.yazarUid)
                         : y.yazarAd;
-                String ad = !TextUtils.isEmpty(guncelAd) ? guncelAd : "Kullanıcı";
-                String harfKaynak = ad.startsWith("@") && ad.length() > 1 ? ad.substring(1) : ad;
+                String ad = etiketNormalizeEt(guncelAd);
+                String harfKaynak = ad.length() > 1 ? ad.substring(1) : ad;
                 tvAvatar.setText(harfKaynak.substring(0, 1).toUpperCase(Locale.ROOT));
 
                 if (!TextUtils.isEmpty(y.yazarUid) && avatarOnbellek.containsKey(y.yazarUid)) {
@@ -788,12 +949,9 @@ public class AkisFragment extends Fragment {
                             .addOnSuccessListener(userDoc -> {
                                 boolean degisti = false;
                                 String kAdi = userDoc.getString("kullaniciAdi");
-                                String gAd = userDoc.getString("ad");
-                                String yeniAd = !TextUtils.isEmpty(kAdi) ? ("@" + kAdi) : gAd;
-                                if (!TextUtils.isEmpty(yeniAd)) {
-                                    yazarAdOnbellek.put(y.yazarUid, yeniAd);
-                                    degisti = true;
-                                }
+                                String yeniAd = !TextUtils.isEmpty(kAdi) ? ("@" + kAdi.trim()) : "@kullanici";
+                                yazarAdOnbellek.put(y.yazarUid, yeniAd);
+                                degisti = true;
                                 String base64 = userDoc.getString("profilFotoBase64");
                                 if (!TextUtils.isEmpty(base64)) {
                                     try {
@@ -821,7 +979,7 @@ public class AkisFragment extends Fragment {
                 itemView.setPadding(solBosluk, itemView.getPaddingTop(), itemView.getPaddingRight(), itemView.getPaddingBottom());
 
                 if (yanitMi && !TextUtils.isEmpty(y.yanitlananAd)) {
-                    String etiket = y.yanitlananAd.startsWith("@") ? y.yanitlananAd : ("@" + y.yanitlananAd);
+                    String etiket = etiketNormalizeEt(y.yanitlananAd);
                     tvYanitEtiket.setText(etiket);
                     tvYanitEtiket.setVisibility(View.VISIBLE);
                 } else {
@@ -890,14 +1048,14 @@ public class AkisFragment extends Fragment {
                         YorumItem y = new YorumItem();
                         y.id = doc.getId();
                         y.yazarUid = doc.getString("yazarUid");
-                        y.yazarAd = doc.getString("yazarAd");
+                        y.yazarAd = etiketNormalizeEt(doc.getString("yazarAd"));
                         y.metin = doc.getString("metin");
                         Long t = doc.getLong("tarih");
                         y.tarih = t != null ? t : 0L;
                         Long b = doc.getLong("begeniSayisi");
                         y.begeniSayisi = b != null ? Math.max(0L, b) : 0L;
                         y.ustYorumId = doc.getString("ustYorumId");
-                        y.yanitlananAd = doc.getString("yanitlananAd");
+                        y.yanitlananAd = etiketNormalizeEt(doc.getString("yanitlananAd"));
 
                         if (TextUtils.isEmpty(y.ustYorumId)) {
                             anaYorumlar.add(y);
@@ -961,7 +1119,7 @@ public class AkisFragment extends Fragment {
             kullaniciAdiniAl(kullanici, yazarAd -> {
                 Map<String, Object> yorum = new HashMap<>();
                 yorum.put("yazarUid", kullanici.getUid());
-                yorum.put("yazarAd", yazarAd);
+                yorum.put("yazarAd", "@" + yazarAd);
                 yorum.put("metin", metin);
                 yorum.put("tarih", System.currentTimeMillis());
                 yorum.put("begeniSayisi", 0L);
@@ -1043,17 +1201,14 @@ public class AkisFragment extends Fragment {
     }
 
     private void kullaniciAdiniAl(FirebaseUser kullanici, AdCallback callback) {
-        String varsayilan = kullanici.getEmail() != null ? kullanici.getEmail().split("@")[0] : "Kullanıcı";
+        String varsayilan = kullanici.getEmail() != null ? kullanici.getEmail().split("@")[0] : "kullanici";
         db.collection("users").document(kullanici.getUid()).get()
                 .addOnCompleteListener(task -> {
                     String ad = varsayilan;
                     if (task.isSuccessful() && task.getResult() != null) {
                         String kullaniciAdi = task.getResult().getString("kullaniciAdi");
-                        String kayitliAd = task.getResult().getString("ad");
                         if (!TextUtils.isEmpty(kullaniciAdi)) {
-                            ad = kullaniciAdi;
-                        } else if (!TextUtils.isEmpty(kayitliAd)) {
-                            ad = kayitliAd;
+                            ad = kullaniciAdi.trim();
                         }
                     }
                     callback.onAdHazir(ad);

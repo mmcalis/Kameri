@@ -6,11 +6,15 @@ import com.kameri.app.util.BugunkuHalMotoru;
 import com.kameri.app.util.BugunkuHalMotoru.Ornek;
 import java.io.File;
 
+import android.content.ContentValues;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Rect;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.widget.ArrayAdapter;
 import android.widget.SeekBar;
 import android.widget.Toast;
@@ -31,6 +35,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
@@ -63,6 +68,7 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
     private ActivityAiBugunkuHalBinding binding;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private Bitmap secilenBitmap = null;
+    private Bitmap sonucBitmap = null;
     private Uri secilenUri = null;
 
     private final ActivityResultLauncher<String> fotoSecici =
@@ -120,6 +126,8 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
                     .show();
         });
 
+        binding.btnIndir.setOnClickListener(v -> gorseliGaleriyeIndir());
+
         binding.seekBarKarsilastir.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -132,6 +140,7 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {}
         });
+
         String konum = getIntent().getStringExtra(KONUM);
         if (konum != null && savedInstanceState == null) {
             binding.edtSehir.setText(konum.split("/", -1)[0].trim(), false);
@@ -158,9 +167,11 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
         binding.edtSehir.setEnabled(!mesgul);
         binding.btnUret.setEnabled(!mesgul && secilenBitmap != null);
         binding.btnYerel.setEnabled(!mesgul && secilenBitmap != null);
+        binding.btnIndir.setEnabled(!mesgul && sonucBitmap != null);
     }
 
     private void basla(int durum) {
+        sonucBitmap = null;
         kilitle(true);
         binding.imgSonra.setImageDrawable(null);
         binding.seekBarKarsilastir.setEnabled(false);
@@ -170,6 +181,7 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
 
     private void fotografiYukle(Uri uri) {
         secilenBitmap = null;
+        sonucBitmap = null;
         secilenUri = null;
         binding.imgOnce.setImageDrawable(null);
         basla(R.string.t24_okuma);
@@ -212,6 +224,7 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
 
     private void hata(int metin) {
         ekranda(() -> {
+            sonucBitmap = null;
             binding.txtHavaDurumu.setText(metin);
             binding.txtPrompt.setText(R.string.t24_ipucu);
             kilitle(false);
@@ -220,6 +233,7 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
 
     private void sonuc(Bitmap gorsel, String baslik, String mesaj) {
         ekranda(() -> {
+            sonucBitmap = gorsel;
             binding.txtHavaDurumu.setText(baslik);
             binding.txtPrompt.setText(mesaj);
             binding.imgSonra.setImageBitmap(gorsel);
@@ -230,6 +244,35 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
             }
             kilitle(false);
         });
+    }
+
+    private void gorseliGaleriyeIndir() {
+        Bitmap kaydedilecek = sonucBitmap;
+        if (kaydedilecek == null) {
+            Toast.makeText(this, "İndirilecek görsel henüz oluşturulmadı.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.Images.Media.DISPLAY_NAME, "Kameri_BugunkuHal_" + System.currentTimeMillis() + ".jpg");
+            values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Kameri");
+            }
+            Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+            if (uri == null) {
+                Toast.makeText(this, "Galeriye kayıt oluşturulamadı.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                if (os != null) {
+                    kaydedilecek.compress(Bitmap.CompressFormat.JPEG, 92, os);
+                    Toast.makeText(this, "Görsel galeriye (Pictures/Kameri) kaydedildi.", Toast.LENGTH_LONG).show();
+                }
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "İndirme hatası: " + e.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void ornekGoster(Ornek secim, int neden) {
@@ -278,7 +321,7 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
                 }
                 int tur = yanit.yerelYedek ? R.string.t24_yedek : R.string.t24_gemini;
                 String mesaj = getString(tur) + "\n" + yanit.mesaj;
-                if (yanit.gorsel != null) {
+                if (yanit.gorsel != null && !yanit.yerelYedek) {
                     onbellegeKaydet(anahtar, yanit.gorsel, ozet, mesaj);
                 }
                 sonuc(yanit.gorsel, ozet, mesaj);
@@ -370,7 +413,6 @@ public class AiBugunkuHalActivity extends AppCompatActivity {
         int yukseklik = binding.imgSonra.getHeight();
         if (genislik > 0 && yukseklik > 0) {
             int kesimX = (genislik * yuzde) / 100;
-            // Sol taraf Once (Orijinal), sag taraf Sonra (Bugun)
             binding.imgSonra.setClipBounds(new Rect(kesimX, 0, genislik, yukseklik));
         }
     }
