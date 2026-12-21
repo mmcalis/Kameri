@@ -1,33 +1,40 @@
 package com.kameri.app.ui;
 
+import android.content.Intent;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.kameri.app.R;
-import com.kameri.app.renk.RenkKurali;
-import com.kameri.app.renk.RenkAnalizi;
 import com.kameri.app.data.Ani;
 import com.kameri.app.data.AppDatabase;
 import com.kameri.app.databinding.FragmentGaleriBinding;
+import com.kameri.app.renk.RenkAnalizi;
+import com.kameri.app.renk.RenkKurali;
 
 import java.util.List;
 
 public class GaleriFragment extends Fragment {
 
     private static final String RENK_SECIMI = "temelRenk";
+    private static final int MENU_BUGUNKU_HALI = 4001;
     private String temelRenk;
     private AlertDialog renkPenceresi;
     private ConnectivityManager baglanti;
@@ -49,7 +56,7 @@ public class GaleriFragment extends Fragment {
             @Override public void onAvailable(@NonNull Network ag) { yenile(); }
             @Override public void onLost(@NonNull Network ag) { yenile(); }
             @Override public void onCapabilitiesChanged(@NonNull Network ag,
-                    @NonNull NetworkCapabilities bilgi) { yenile(); }
+                                                        @NonNull NetworkCapabilities bilgi) { yenile(); }
         };
         baglanti.registerDefaultNetworkCallback(izleyici);
         agDurumu(uyari);
@@ -85,6 +92,23 @@ public class GaleriFragment extends Fragment {
         binding.fotograflar.setLayoutManager(new GridLayoutManager(requireContext(), 2));
         binding.fotograflar.setAdapter(adapter);
 
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                MenuItem item = menu.add(Menu.NONE, MENU_BUGUNKU_HALI, Menu.NONE, "BUGÜNKÜ HÂLİ");
+                item.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                if (menuItem.getItemId() == MENU_BUGUNKU_HALI) {
+                    startActivity(new Intent(requireContext(), AiBugunkuHalActivity.class));
+                    return true;
+                }
+                return false;
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+
         binding.aniEkle.setOnClickListener(button -> {
             NavController controller = NavHostFragment.findNavController(this);
             if (controller.getCurrentDestination() != null
@@ -92,6 +116,8 @@ public class GaleriFragment extends Fragment {
                 controller.navigate(R.id.galeriden_ani_ekle);
             }
         });
+        binding.btnBugunkuHali.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), AiBugunkuHalActivity.class)));
 
         binding.aramaMetni.addTextChangedListener(new TextWatcher() {
             @Override
@@ -110,7 +136,6 @@ public class GaleriFragment extends Fragment {
                 goster(binding, adapter, arama));
 
         binding.temelRenkSec.setOnClickListener(v -> {
-            // Sayıları arama ve kategori daraltır. Seçili temel renk diğer seçenekleri gizlemez.
             List<Ani> adaylar = arama.ara(binding.aramaMetni.getText(),
                     kategori(binding.renkSecimi.getCheckedChipId()));
             renkPenceresi = RenkGosterimi.sec(requireContext(),

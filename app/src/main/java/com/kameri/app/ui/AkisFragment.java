@@ -193,6 +193,15 @@ public class AkisFragment extends Fragment {
         profilAvatariniGuncelle();
     }
 
+    private String etiketNormalizeEt(@Nullable String ham) {
+        if (TextUtils.isEmpty(ham)) return "@kullanici";
+        String temiz = ham.trim();
+        if (temiz.startsWith("@") && !temiz.contains(" ") && temiz.length() > 1) {
+            return temiz;
+        }
+        return "@kullanici";
+    }
+
     private void paylasimDetayPaneliniAc(AkisAdapter.Paylasim p) {
         BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
         ItemAkisPaylasimBinding dBinding = ItemAkisPaylasimBinding.inflate(getLayoutInflater());
@@ -204,7 +213,7 @@ public class AkisFragment extends Fragment {
         int renkCerceve = Color.parseColor("#D4D4D8");
         int renkKalpKirmizi = Color.parseColor("#E11D48");
 
-        dBinding.tvYazar.setText(!TextUtils.isEmpty(p.yazarAd) ? p.yazarAd : "Kullanıcı");
+        dBinding.tvYazar.setText(etiketNormalizeEt(p.yazarAd));
         dBinding.tvYazar.setTextColor(renkAnaYazi);
 
         if (!TextUtils.isEmpty(p.konumAdi)) {
@@ -405,11 +414,10 @@ public class AkisFragment extends Fragment {
                 .addOnSuccessListener(doc -> {
                     if (binding == null) return;
                     String kAdi = doc.getString("kullaniciAdi");
-                    String ad = doc.getString("ad");
-                    String gorunen = !TextUtils.isEmpty(kAdi) ? ("@" + kAdi) : (!TextUtils.isEmpty(ad) ? ad : varsayilan);
+                    String gorunen = !TextUtils.isEmpty(kAdi) ? ("@" + kAdi.trim()) : ("@" + varsayilan);
                     aktifKullaniciEtiketi = gorunen;
 
-                    String harfKaynak = !TextUtils.isEmpty(kAdi) ? kAdi : (!TextUtils.isEmpty(ad) ? ad : varsayilan);
+                    String harfKaynak = !TextUtils.isEmpty(kAdi) ? kAdi.trim() : varsayilan;
                     binding.tvAkisProfilHarf.setText(harfKaynak.substring(0, 1).toUpperCase(Locale.ROOT));
 
                     String base64 = doc.getString("profilFotoBase64");
@@ -611,9 +619,11 @@ public class AkisFragment extends Fragment {
                                 && kullanici.getUid().equals(yazarUid);
 
                         String hamYazarAd = doc.getString("yazarAd");
-                        p.yazarAd = (!TextUtils.isEmpty(yazarUid) && yazarAdOnbellek.containsKey(yazarUid))
-                                ? yazarAdOnbellek.get(yazarUid)
-                                : hamYazarAd;
+                        if (!TextUtils.isEmpty(yazarUid) && yazarAdOnbellek.containsKey(yazarUid)) {
+                            p.yazarAd = etiketNormalizeEt(yazarAdOnbellek.get(yazarUid));
+                        } else {
+                            p.yazarAd = etiketNormalizeEt(hamYazarAd);
+                        }
                         p.fotoBase64 = doc.getString("fotoBase64");
                         p.notMetni = doc.getString("notMetni");
                         p.konumAdi = doc.getString("konumAdi");
@@ -628,17 +638,12 @@ public class AkisFragment extends Fragment {
                             db.collection("users").document(yazarUid).get()
                                     .addOnSuccessListener(userDoc -> {
                                         String kAdi = userDoc.getString("kullaniciAdi");
-                                        String gAd = userDoc.getString("ad");
-                                        if (!TextUtils.isEmpty(kAdi)) {
-                                            String etiket = "@" + kAdi;
-                                            yazarAdOnbellek.put(yazarUid, etiket);
-                                            p.yazarAd = etiket;
-                                            listeyiFiltreleVeGoster();
-                                        } else if (!TextUtils.isEmpty(gAd)) {
-                                            yazarAdOnbellek.put(yazarUid, gAd);
-                                            p.yazarAd = gAd;
-                                            listeyiFiltreleVeGoster();
-                                        }
+                                        String etiket = !TextUtils.isEmpty(kAdi)
+                                                ? ("@" + kAdi.trim())
+                                                : "@kullanici";
+                                        yazarAdOnbellek.put(yazarUid, etiket);
+                                        p.yazarAd = etiket;
+                                        listeyiFiltreleVeGoster();
                                     });
                         }
 
@@ -925,8 +930,8 @@ public class AkisFragment extends Fragment {
                 String guncelAd = (!TextUtils.isEmpty(y.yazarUid) && yazarAdOnbellek.containsKey(y.yazarUid))
                         ? yazarAdOnbellek.get(y.yazarUid)
                         : y.yazarAd;
-                String ad = !TextUtils.isEmpty(guncelAd) ? guncelAd : "Kullanıcı";
-                String harfKaynak = ad.startsWith("@") && ad.length() > 1 ? ad.substring(1) : ad;
+                String ad = etiketNormalizeEt(guncelAd);
+                String harfKaynak = ad.length() > 1 ? ad.substring(1) : ad;
                 tvAvatar.setText(harfKaynak.substring(0, 1).toUpperCase(Locale.ROOT));
 
                 if (!TextUtils.isEmpty(y.yazarUid) && avatarOnbellek.containsKey(y.yazarUid)) {
@@ -944,12 +949,9 @@ public class AkisFragment extends Fragment {
                             .addOnSuccessListener(userDoc -> {
                                 boolean degisti = false;
                                 String kAdi = userDoc.getString("kullaniciAdi");
-                                String gAd = userDoc.getString("ad");
-                                String yeniAd = !TextUtils.isEmpty(kAdi) ? ("@" + kAdi) : gAd;
-                                if (!TextUtils.isEmpty(yeniAd)) {
-                                    yazarAdOnbellek.put(y.yazarUid, yeniAd);
-                                    degisti = true;
-                                }
+                                String yeniAd = !TextUtils.isEmpty(kAdi) ? ("@" + kAdi.trim()) : "@kullanici";
+                                yazarAdOnbellek.put(y.yazarUid, yeniAd);
+                                degisti = true;
                                 String base64 = userDoc.getString("profilFotoBase64");
                                 if (!TextUtils.isEmpty(base64)) {
                                     try {
@@ -977,7 +979,7 @@ public class AkisFragment extends Fragment {
                 itemView.setPadding(solBosluk, itemView.getPaddingTop(), itemView.getPaddingRight(), itemView.getPaddingBottom());
 
                 if (yanitMi && !TextUtils.isEmpty(y.yanitlananAd)) {
-                    String etiket = y.yanitlananAd.startsWith("@") ? y.yanitlananAd : ("@" + y.yanitlananAd);
+                    String etiket = etiketNormalizeEt(y.yanitlananAd);
                     tvYanitEtiket.setText(etiket);
                     tvYanitEtiket.setVisibility(View.VISIBLE);
                 } else {
@@ -1046,14 +1048,14 @@ public class AkisFragment extends Fragment {
                         YorumItem y = new YorumItem();
                         y.id = doc.getId();
                         y.yazarUid = doc.getString("yazarUid");
-                        y.yazarAd = doc.getString("yazarAd");
+                        y.yazarAd = etiketNormalizeEt(doc.getString("yazarAd"));
                         y.metin = doc.getString("metin");
                         Long t = doc.getLong("tarih");
                         y.tarih = t != null ? t : 0L;
                         Long b = doc.getLong("begeniSayisi");
                         y.begeniSayisi = b != null ? Math.max(0L, b) : 0L;
                         y.ustYorumId = doc.getString("ustYorumId");
-                        y.yanitlananAd = doc.getString("yanitlananAd");
+                        y.yanitlananAd = etiketNormalizeEt(doc.getString("yanitlananAd"));
 
                         if (TextUtils.isEmpty(y.ustYorumId)) {
                             anaYorumlar.add(y);
@@ -1117,7 +1119,7 @@ public class AkisFragment extends Fragment {
             kullaniciAdiniAl(kullanici, yazarAd -> {
                 Map<String, Object> yorum = new HashMap<>();
                 yorum.put("yazarUid", kullanici.getUid());
-                yorum.put("yazarAd", yazarAd);
+                yorum.put("yazarAd", "@" + yazarAd);
                 yorum.put("metin", metin);
                 yorum.put("tarih", System.currentTimeMillis());
                 yorum.put("begeniSayisi", 0L);
@@ -1199,17 +1201,14 @@ public class AkisFragment extends Fragment {
     }
 
     private void kullaniciAdiniAl(FirebaseUser kullanici, AdCallback callback) {
-        String varsayilan = kullanici.getEmail() != null ? kullanici.getEmail().split("@")[0] : "Kullanıcı";
+        String varsayilan = kullanici.getEmail() != null ? kullanici.getEmail().split("@")[0] : "kullanici";
         db.collection("users").document(kullanici.getUid()).get()
                 .addOnCompleteListener(task -> {
                     String ad = varsayilan;
                     if (task.isSuccessful() && task.getResult() != null) {
                         String kullaniciAdi = task.getResult().getString("kullaniciAdi");
-                        String kayitliAd = task.getResult().getString("ad");
                         if (!TextUtils.isEmpty(kullaniciAdi)) {
-                            ad = kullaniciAdi;
-                        } else if (!TextUtils.isEmpty(kayitliAd)) {
-                            ad = kayitliAd;
+                            ad = kullaniciAdi.trim();
                         }
                     }
                     callback.onAdHazir(ad);
