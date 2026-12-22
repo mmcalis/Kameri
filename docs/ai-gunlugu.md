@@ -269,3 +269,10 @@
 - Ekip geri bildirimi — Galerideki renk filtresinin daha az yer kaplaması ve seçeneklerin yuvarlak renk örnekleriyle gösterilmesi istendi.
 - Yapay zekâ desteği — ChatGPT ile kare seçim düğmesi, 12 renk dairesi ve filtre testleri hazırlandı.
 - Kapsam — Tümü seçildiğinde renk filtresi kaldırılır. Renk adları ekran okuyucuya iletilir. Anı detayındaki HEX değeri ve albüm grupları korunur.
+
+## 22 Aralık 2026 — Muhammet Mustafa Çalış — Galeride dinamik renk paleti
+
+- Ekip geri bildirimi — Soluk renklerin seçilebilir olup olmadığı anlaşılmadığı için yalnızca eşleşen anıların renkleri gösteriliyor.
+- ChatGPT desteği — Renkler anı sayısına göre sıralandı. İsimleri renk dairelerinin altına eklendi. Satırlar pencere genişliğine ve yazı boyutuna göre ortalanıyor.
+- Kapsam — Arama ve kategori, paletteki seçenekleri belirliyor. Tüm renkler düğmesi yalnızca temel renk seçimini kaldırıyor.
+- Doğrulama — Ayrı test ortamında altı yeni palet testiyle birlikte 45 birim testi geçti. Cihazda görsel kontrol bekliyor.

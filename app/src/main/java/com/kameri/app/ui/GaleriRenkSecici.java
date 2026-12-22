@@ -3,15 +3,15 @@ package com.kameri.app.ui;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.InsetDrawable;
-import android.graphics.drawable.RippleDrawable;
 import android.text.TextUtils;
-import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ScrollView;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** Galerideki kare düğme ve yalnızca dairelerden oluşan renk seçenekleri. */
+/** Galerideki sabit renk düğmesi ve mevcut renklerin seçildiği pencere. */
 final class GaleriRenkSecici {
     private GaleriRenkSecici() { }
 
@@ -42,50 +42,92 @@ final class GaleriRenkSecici {
 
     static AlertDialog ac(Context context, List<Ani> adaylar, @Nullable String secili,
                           Consumer<String> secim) {
-        Map<String, List<Ani>> gruplar = AlbumGruplari.grupla(adaylar, AlbumGruplari.TEMEL_RENK);
-        GridLayout palet = new GridLayout(context);
-        palet.setColumnCount(4);
-        palet.setPadding(0, dp(context, 12), 0, dp(context, 4));
-        ScrollView kaydirma = new ScrollView(context);
-        kaydirma.addView(palet, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.CENTER_HORIZONTAL));
-
-        AlertDialog pencere = new MaterialAlertDialogBuilder(context)
+        Map<RenkKutusu, Integer> renkler = RenkPaleti.secenekler(adaylar);
+        MaterialAlertDialogBuilder kurucu = new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.galeri_renk_baslik)
-                .setView(kaydirma)
                 .setNeutralButton(R.string.temel_renk_tumu, (d, i) -> secim.accept(null))
-                .setNegativeButton(R.string.galeri_renk_vazgec, null)
-                .create();
+                .setNegativeButton(R.string.galeri_renk_vazgec, null);
+        if (renkler.isEmpty()) {
+            return kurucu.setMessage(R.string.galeri_renk_bos).show();
+        }
 
-        // Yerleri sabit tut. Arama veya kategoriyle eşleşmeyen daireleri soluk göster.
-        for (RenkKutusu renk : RenkKutusu.values()) {
-            List<Ani> anilar = gruplar.get(renk.ad);
-            int adet = anilar == null ? 0 : anilar.size();
-            boolean isaretli = renk.ad.equals(secili);
-            ImageButton hucre = new ImageButton(context);
-            hucre.setPadding(0, 0, 0, 0);
-            hucre.setBackground(new RippleDrawable(ColorStateList.valueOf(0x40808080),
-                    new InsetDrawable(daire(context, renk), dp(context, 8)), null));
-            hucre.setScaleType(ImageView.ScaleType.CENTER);
-            hucre.setContentDescription(context.getString(R.string.temel_renk_sayi, renk.ad, adet));
-            hucre.setSelected(isaretli);
-            if (isaretli) {
-                hucre.setImageResource(R.drawable.ic_galeri_renk_onay);
-                hucre.setImageTintList(ColorStateList.valueOf(renk.yazi));
+        Context tema = kurucu.getContext();
+        ScrollView kaydirma = new ScrollView(tema);
+        int yan = dp(tema, 12);
+        kaydirma.setPadding(yan, yan, yan, dp(tema, 4));
+        Palet palet = new Palet(tema);
+        kaydirma.addView(palet, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        AlertDialog pencere = kurucu.setView(kaydirma).create();
+        LayoutInflater inflater = LayoutInflater.from(tema);
+        renkler.forEach((renk, adet) -> {
+            View hucre = inflater.inflate(R.layout.galeri_renk_secenegi, palet, false);
+            ImageView ornek = hucre.findViewById(R.id.renk_ornegi);
+            TextView etiket = hucre.findViewById(R.id.renk_etiketi);
+            ornek.setBackground(daire(tema, renk));
+            etiket.setText(renk.ad);
+            hucre.setContentDescription(tema.getString(R.string.temel_renk_sayi, renk.ad, adet));
+            hucre.setSelected(renk.ad.equals(secili));
+            if (hucre.isSelected()) {
+                ornek.setImageResource(R.drawable.ic_galeri_renk_onay);
+                ornek.setImageTintList(ColorStateList.valueOf(renk.yazi));
             }
-            hucre.setEnabled(adet > 0);
-            hucre.setAlpha(adet > 0 ? 1f : 0.26f);
             hucre.setOnClickListener(v -> {
                 pencere.dismiss();
                 secim.accept(renk.ad);
             });
-            GridLayout.LayoutParams boyut = new GridLayout.LayoutParams();
-            boyut.width = boyut.height = dp(context, 52);
-            palet.addView(hucre, boyut);
-        }
+            palet.addView(hucre);
+        });
         pencere.show();
         return pencere;
+    }
+
+    /** Pencere genişliğine ve etiketlerin gerçek yazı boyutuna göre satırları ortalar. */
+    private static final class Palet extends ViewGroup {
+        private int[] satirlar = new int[0];
+        private int hucreEn, hucreBoy;
+
+        Palet(Context context) {
+            super(context);
+        }
+
+        @Override
+        protected void onMeasure(int enSpec, int boySpec) {
+            int adet = getChildCount();
+            int serbest = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+            int enGenis = 1;
+            for (int i = 0; i < adet; i++) {
+                View hucre = getChildAt(i);
+                hucre.measure(serbest, serbest);
+                enGenis = Math.max(enGenis, hucre.getMeasuredWidth());
+            }
+            int en = resolveSize(Math.min(adet, 3) * enGenis, enSpec);
+            int kapasite = Math.min(3, Math.max(1, en / enGenis));
+            satirlar = RenkPaleti.satirlar(adet, kapasite);
+            int sutun = satirlar.length == 0 ? 1 : satirlar[0];
+            hucreEn = Math.min(en / sutun, enGenis + dp(getContext(), 20));
+            int sabitEn = MeasureSpec.makeMeasureSpec(hucreEn, MeasureSpec.EXACTLY);
+            hucreBoy = 0;
+            for (int i = 0; i < adet; i++) {
+                View hucre = getChildAt(i);
+                hucre.measure(sabitEn, serbest);
+                hucreBoy = Math.max(hucreBoy, hucre.getMeasuredHeight());
+            }
+            setMeasuredDimension(en, resolveSize(hucreBoy * satirlar.length, boySpec));
+        }
+
+        @Override
+        protected void onLayout(boolean degisti, int sol, int ust, int sag, int alt) {
+            int i = 0, y = 0;
+            for (int adet : satirlar) {
+                int x = (getWidth() - adet * hucreEn) / 2;
+                for (int j = 0; j < adet; j++) {
+                    getChildAt(i++).layout(x, y, x + hucreEn, y + hucreBoy);
+                    x += hucreEn;
+                }
+                y += hucreBoy;
+            }
+        }
     }
 
     private static GradientDrawable daire(Context context, @Nullable RenkKutusu renk) {
