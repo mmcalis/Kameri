@@ -45,23 +45,30 @@
             android:saveEnabled="true" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <HorizontalScrollView
-        android:id="@+id/filtre_kaydirma"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:scrollbars="horizontal"
-        android:clipToPadding="false"
-        android:paddingStart="15dp"
-        android:paddingEnd="15dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/renk_secimi"
-            android:layout_width="wrap_content"
+        <HorizontalScrollView
+            android:id="@+id/filtre_kaydirma"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            app:checkedChip="@id/filtre_tumu"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
+            android:layout_weight="1"
+            android:scrollbars="horizontal"
+            android:clipToPadding="false"
+            android:paddingStart="15dp"
+            android:paddingEnd="8dp">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/renk_secimi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:checkedChip="@id/filtre_tumu"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/filtre_tumu"
@@ -104,8 +111,36 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/filtre_monokrom" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/temel_renk_sec"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="11dp"
+            android:background="@drawable/galeri_renk_dugmesi"
+            android:contentDescription="@string/galeri_renk_baslik"
+            android:padding="12dp"
+            android:scaleType="fitXY"
+            app:tint="@null" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_bugunku_hali"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:layout_marginStart="15dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="15dp"
+        android:layout_marginBottom="4dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="Bugünkü Hâli (Ö4) ile Dene"
+        android:textSize="13sp"
+        app:cornerRadius="12dp" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/filtre_sifirla"

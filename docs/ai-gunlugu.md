@@ -248,9 +248,31 @@
 - Kendi yaptığım işlemler ve değişiklikler — `kameri_gezinme.xml` üzerinden ayrı kayıt ekranını bağladım; paylaşım için kullanıcı adı zorunluluğu, eski paylaşım ve yorumlarda güncel kullanıcı adının gösterimi, kartlarda toplam yorum sayısı, güçlü şifre üretici/sayacı ve sağ üst profil görselinden hızlı hesap geçişi akışlarını entegre ettim.
 - Doğrulama — Medium Phone API 37.0 emülatöründe yeni kayıt, kullanıcı adı benzersizlik kontrolü, güçlü şifre önerici, profil ayarları, hesaplar arası geçiş, yorum sayısı ve güncel `@kullaniciAdi` görünümü 0 derleme hatasıyla test edilip doğrulandı.
 
+## 21 Aralık 2026 — Muhammet Mustafa Çalış — Temel renkler ve renkli etiketler
+
+- Araç ve amaç — ChatGPT desteğiyle mevcut baskın renk analizinin kullanıcı açısından daha anlaşılır hâle getirilmesi.
+- Yararlanılan çıktı — HEX değerlerinden 12 temel renk belirleme, renk adına göre filtreleme, otomatik albüm gruplaması ve renkli etiket tasarımı.
+- Kendi çalışmam — Değişiklikleri ayrı geliştirme dalında uyguladım. APK oluşturarak cihaz üzerinde denedim.
+- Teknik yaklaşım — Mevcut HSV kategorileri ve Room veritabanı korundu. Renk isimleri kayıtlı HEX değerlerinden hesaplandı.
+- Sonuç — Renk isimleri, renk seçim düğmesi, anı sayısına göre sıralanan renk albümleri ve renkli etiketler uygulamaya eklendi.
+- Doğrulama — Cihaz üzerinde yeni özellikleri test ettim.
+
+### 22.12.2026 — Kenan Berk Eriş (Üye 3)
+- Galeri (`fragment_galeri.xml`, `GaleriFragment.java`):** Renk filtre çiplerini (`Tümü`, `Sıcak`, `Soğuk`, `Doğa`, `Pastel`, `Monokrom`) bozmadan çip satırının altına `Bugünkü Hâli (Ö4) ile Dene` kısayolu eklendi; `ViewBinding` ile `AiBugunkuHalActivity` açılışı bağlandı.
+- Akış Gizliliği (`AkisFragment.java`):** `users` sorgusu, önbellek ve yorum/paylaşım etiketlerinde `kullaniciAdi` yoksa gerçek `ad` alanına düşme kaldırıldı; akışta `@kullaniciAdi` (veya `@kullanici`) zorunlu kılındı.
+- Bugünkü Hâli & İndirme (`AiBugunkuHalActivity.java`, `activity_ai_bugunku_hal.xml`):** Karşılaştırma ekranına `Pictures/Kameri` hedefine kayıt yapan `Görseli Galeriye İndir` butonu eklendi; yerel yedek sonuçların aynı gün önbellekte kalması engellendi.
+- Temizlik (`TemizlikActivity.java`):** Android 14+ kısıtlı fotoğraf erişiminde yeniden seçim ve uygulama izin ayarlarına yönlendirme akışı korundu.
+- Gemini Servisi (`GeminiGorselServisi.java`):** Görsel düzenleme denemeleri çoklu modele (`gemini-2.5-flash-image`, `gemini-2.0-flash-exp-image-generation`) genişletildi; 404 üreten `gemini-2.5-flash` analiz yedeğinden çıkarıldı.
+- Bilinen Sınır: Ücretsiz API anahtarında görsel üretim kotası (429) kapalıysa karlı fotoğraftan kar silme işlemi analiz + yerel atmosfer filtresi yedeğine düşer.
+
+## 21 Aralık 2026 — Muhammet Mustafa Çalış — Galeri renk seçicisi
+- Ekip geri bildirimi — Galerideki renk filtresinin daha az yer kaplaması ve seçeneklerin yuvarlak renk örnekleriyle gösterilmesi istendi.
+- Yapay zekâ desteği — ChatGPT ile kare seçim düğmesi, 12 renk dairesi ve filtre testleri hazırlandı.
+- Kapsam — Tümü seçildiğinde renk filtresi kaldırılır. Renk adları ekran okuyucuya iletilir. Anı detayındaki HEX değeri ve albüm grupları korunur.
+
 ## 21 Aralık 2026 — Baran Alihan Değer (Takip Sistemi)
 
 - Araç ve amaç — Claude ile Kenan'ın önerdiği takip sisteminin (takip et / bırak, "Takip Ettiklerim" filtresi, takipçi sayıları) mevcut Firestore yapısına eklenmesi.
-- Doğrudan kullandığım çıktı — `TakipServisi.java`, akış kartındaki takip butonu, akıştaki "Takip Ettiklerim" filtresi, profildeki takipçi/takip sayısı, `docs/firestore.rules` güvenlik kuralları.
+- Doğrudan kullandığım çıktı — `TakipServisi.java`, `AkisTakipYoneticisi.java`, paylaşım detayındaki takip butonu, akıştaki "Takip Ettiklerim" filtresi, profildeki takipçi/takip sayısı, `docs/firestore.rules` güvenlik kuralları.
 - Kendi yaptığım işlemler ve değişiklikler — Kenan'ın planından iki noktada ayrıldık: sayaçları `users` belgesinde tutmak yerine `followers` / `following` alt koleksiyonlarından `count()` ile hesapladık (başkasının belgesine yazma izni gerekmesin, sayı kaymasın diye); "Takip Ettiklerim" filtresini "Favorilerim" gibi yüklenen gönderiler üzerinde yaptık (`whereIn` + sıralama ek index istediği için). Güvenlik kurallarında kayıt ekranı giriş yapmadan kullanıcı adı sorguladığı için `users` okumasını açık bıraktık.
 - Doğrulama — Derleme ve birim testleri geçti. İki hesapla cihaz testi ve kuralların Firebase Console'da yayınlanması bekliyor.

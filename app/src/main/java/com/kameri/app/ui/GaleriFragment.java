@@ -1,31 +1,42 @@
 package com.kameri.app.ui;
 
+import android.content.Intent;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.kameri.app.R;
-import com.kameri.app.renk.RenkKurali;
-import com.kameri.app.renk.RenkAnalizi;
 import com.kameri.app.data.Ani;
 import com.kameri.app.data.AppDatabase;
 import com.kameri.app.databinding.FragmentGaleriBinding;
+import com.kameri.app.renk.RenkAnalizi;
+import com.kameri.app.renk.RenkKurali;
 
 import java.util.List;
 
 public class GaleriFragment extends Fragment {
 
+    private static final String RENK_SECIMI = "temelRenk";
+    private static final int MENU_BUGUNKU_HALI = 4001;
+    private String temelRenk;
+    private AlertDialog renkPenceresi;
     private ConnectivityManager baglanti;
     private ConnectivityManager.NetworkCallback izleyici;
 
@@ -45,7 +56,7 @@ public class GaleriFragment extends Fragment {
             @Override public void onAvailable(@NonNull Network ag) { yenile(); }
             @Override public void onLost(@NonNull Network ag) { yenile(); }
             @Override public void onCapabilitiesChanged(@NonNull Network ag,
-                    @NonNull NetworkCapabilities bilgi) { yenile(); }
+                                                        @NonNull NetworkCapabilities bilgi) { yenile(); }
         };
         baglanti.registerDefaultNetworkCallback(izleyici);
         agDurumu(uyari);
@@ -74,11 +85,29 @@ public class GaleriFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        if (savedInstanceState != null) temelRenk = savedInstanceState.getString(RENK_SECIMI);
         FragmentGaleriBinding binding = FragmentGaleriBinding.bind(view);
         GaleriAdapter adapter = new GaleriAdapter();
         GaleriArama arama = new GaleriArama();
         binding.fotograflar.setLayoutManager(new GridLayoutManager(requireContext(), 2));
         binding.fotograflar.setAdapter(adapter);
+
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                MenuItem item = menu.add(Menu.NONE, MENU_BUGUNKU_HALI, Menu.NONE, "BUGÜNKÜ HÂLİ");
+                item.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                if (menuItem.getItemId() == MENU_BUGUNKU_HALI) {
+                    startActivity(new Intent(requireContext(), AiBugunkuHalActivity.class));
+                    return true;
+                }
+                return false;
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
 
         binding.aniEkle.setOnClickListener(button -> {
             NavController controller = NavHostFragment.findNavController(this);
@@ -87,6 +116,8 @@ public class GaleriFragment extends Fragment {
                 controller.navigate(R.id.galeriden_ani_ekle);
             }
         });
+        binding.btnBugunkuHali.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), AiBugunkuHalActivity.class)));
 
         binding.aramaMetni.addTextChangedListener(new TextWatcher() {
             @Override
@@ -104,11 +135,31 @@ public class GaleriFragment extends Fragment {
         binding.renkSecimi.setOnCheckedStateChangeListener((group, ids) ->
                 goster(binding, adapter, arama));
 
+        // Tümü zaten işaretliyken de dokunma, seçilen temel rengi kaldırmalı.
+        binding.filtreTumu.setOnClickListener(v -> {
+            temelRenk = null;
+            goster(binding, adapter, arama);
+        });
+
+        binding.temelRenkSec.setEnabled(false);
+        GaleriRenkSecici.guncelle(binding.temelRenkSec, temelRenk);
+        binding.temelRenkSec.setOnClickListener(v -> {
+            // Seçili temel renk, diğer daireleri gizlemesin.
+            List<Ani> adaylar = arama.ara(binding.aramaMetni.getText(),
+                    kategori(binding.renkSecimi.getCheckedChipId()));
+            renkPenceresi = GaleriRenkSecici.ac(requireContext(), adaylar, temelRenk, ad -> {
+                temelRenk = ad;
+                goster(binding, adapter, arama);
+            });
+        });
+
         binding.filtreSifirla.setOnClickListener(v -> {
+            temelRenk = null;
             binding.aramaMetni.setText("");
             binding.aramaMetni.clearFocus();
             binding.renkSecimi.check(R.id.filtre_tumu);
             binding.filtreKaydirma.smoothScrollTo(0, 0);
+            goster(binding, adapter, arama);
         });
 
         RenkAnalizi.eksikleriTamamla(requireContext());
@@ -118,6 +169,19 @@ public class GaleriFragment extends Fragment {
                     binding.galeriYukleniyor.setVisibility(View.GONE);
                     goster(binding, adapter, arama);
                 });
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(RENK_SECIMI, temelRenk);
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (renkPenceresi != null) renkPenceresi.dismiss();
+        renkPenceresi = null;
+        super.onDestroyView();
     }
 
     @Nullable
@@ -130,11 +194,13 @@ public class GaleriFragment extends Fragment {
         return null;
     }
 
-    private static void goster(FragmentGaleriBinding binding, GaleriAdapter adapter,
-                               GaleriArama arama) {
+    private void goster(FragmentGaleriBinding binding, GaleriAdapter adapter, GaleriArama arama) {
         if (binding.galeriYukleniyor.getVisibility() == View.VISIBLE) return;
+        if (arama.galeriBos()) temelRenk = null;
+        binding.temelRenkSec.setEnabled(!arama.galeriBos());
+        GaleriRenkSecici.guncelle(binding.temelRenkSec, temelRenk);
         List<Ani> sonuc = arama.ara(binding.aramaMetni.getText(),
-                kategori(binding.renkSecimi.getCheckedChipId()));
+                kategori(binding.renkSecimi.getCheckedChipId()), temelRenk);
         boolean bos = sonuc.isEmpty();
         binding.filtreSifirla.setVisibility(bos && !arama.galeriBos() ? View.VISIBLE : View.GONE);
         if (bos) {

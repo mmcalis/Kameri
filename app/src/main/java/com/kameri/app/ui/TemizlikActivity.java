@@ -3,12 +3,14 @@ package com.kameri.app.ui;
 import android.Manifest;
 import android.app.Activity;
 import android.app.PendingIntent;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -62,9 +64,9 @@ public class TemizlikActivity extends AppCompatActivity {
     private String aktifFiltre = FILTRE_TUMU;
     private boolean taramaDevamEdiyor = false;
 
-    private final ActivityResultLauncher<String> izinBaslatici =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), onaylandi -> {
-                if (onaylandi || galeriIzniVarMi()) {
+    private final ActivityResultLauncher<String[]> izinBaslatici =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), sonuclar -> {
+                if (galeriIzniVarMi()) {
                     taramayiBaslat();
                 } else {
                     Toast.makeText(this, "Galeri taraması için fotoğraf erişim izni gerekli.", Toast.LENGTH_LONG).show();
@@ -155,17 +157,52 @@ public class TemizlikActivity extends AppCompatActivity {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
+    private boolean kismiGaleriIzniMi() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            boolean tamIzin = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES)
+                    == PackageManager.PERMISSION_GRANTED;
+            boolean kismiIzin = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+                    == PackageManager.PERMISSION_GRANTED;
+            return !tamIzin && kismiIzin;
+        }
+        return false;
+    }
+
+    private String[] istenecekGaleriIzinleri() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return new String[]{
+                    Manifest.permission.READ_MEDIA_IMAGES,
+                    Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+            };
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return new String[]{Manifest.permission.READ_MEDIA_IMAGES};
+        } else {
+            return new String[]{Manifest.permission.READ_EXTERNAL_STORAGE};
+        }
+    }
+
+    private void uygulamaIzinAyarlariniAc() {
+        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        intent.setData(Uri.fromParts("package", getPackageName(), null));
+        startActivity(intent);
+    }
+
     private void izinKontrolEtVeTara() {
         if (taramaDevamEdiyor) {
             return;
         }
-        if (galeriIzniVarMi()) {
+        if (kismiGaleriIzniMi()) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Kısıtlı Fotoğraf Erişimi")
+                    .setMessage("Şu an yalnızca seçili fotoğraflara erişim izni var. Yeni fotoğraf seçebilir veya izin ayarlarından tüm galeriye izin verebilirsin.")
+                    .setPositiveButton("Fotoğrafları Yeniden Seç", (d, w) -> izinBaslatici.launch(istenecekGaleriIzinleri()))
+                    .setNeutralButton("İzin Ayarlarını Aç", (d, w) -> uygulamaIzinAyarlariniAc())
+                    .setNegativeButton("Mevcut Seçimle Tara", (d, w) -> taramayiBaslat())
+                    .show();
+        } else if (galeriIzniVarMi()) {
             taramayiBaslat();
         } else {
-            String istenecekIzin = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                    ? Manifest.permission.READ_MEDIA_IMAGES
-                    : Manifest.permission.READ_EXTERNAL_STORAGE;
-            izinBaslatici.launch(istenecekIzin);
+            izinBaslatici.launch(istenecekGaleriIzinleri());
         }
     }
 
@@ -228,7 +265,6 @@ public class TemizlikActivity extends AppCompatActivity {
                     if (oneri.medyaUri == null || oneri.medyaUri.trim().isEmpty()) {
                         continue;
                     }
-                    // İzin kaldırıldıysa veya geçici erişim sorunu varsa kaydı "silindi" işaretlemeden koru
                     if (!izinVar || GaleriTemizlikAnalizoru.uriOkunabilirMi(getContentResolver(), Uri.parse(oneri.medyaUri))) {
                         gecerliOneriler.add(oneri);
                     }

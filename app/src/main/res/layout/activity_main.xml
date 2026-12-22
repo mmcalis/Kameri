@@ -24,11 +24,17 @@
         app:defaultNavHost="true"
         app:navGraph="@navigation/kameri_gezinme" />
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#E4E4E7" />
+
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/alt_menu"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurfaceContainer"
+        android:background="?attr/colorSurface"
+        app:elevation="0dp"
         app:itemHorizontalTranslationEnabled="false"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/ana_sekmeler" />
