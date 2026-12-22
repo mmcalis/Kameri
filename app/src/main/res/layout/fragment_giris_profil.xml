@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/profil_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
@@ -9,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="14dp">
 
         <!-- SADECE GİRİŞ EKRANI -->
         <LinearLayout
@@ -34,7 +35,6 @@
                 android:text="Kameri hesabına giriş yaparak sosyal akışta paylaşım ve yorum yapabilirsin."
                 android:textSize="14sp" />
 
-            <!-- Cihazdaki Kayıtlı Hesaplar (Hızlı Seçim) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/kayitli_hesaplar_karti"
                 android:layout_width="match_parent"
@@ -117,7 +117,7 @@
                 android:text="Hesabın yok mu? Yeni Hesap Oluştur" />
         </LinearLayout>
 
-        <!-- PROFİL VE DETAYLI HESAP AYARLARI -->
+        <!-- KAMERİ SOSYAL PROFİL EKRANI -->
         <LinearLayout
             android:id="@+id/profil_alani"
             android:layout_width="match_parent"
@@ -125,241 +125,438 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Profil ve Hesap Ayarları"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <com.google.android.material.card.MaterialCardView
+            <!-- VİTRİN BÖLÜMÜ (PROFİL KARTI + PAYLAŞIMLAR) -->
+            <LinearLayout
+                android:id="@+id/profil_vitrin_alani"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                android:orientation="vertical">
 
-                <LinearLayout
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/profil_ust_kart"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
-
-                    <FrameLayout
-                        android:id="@+id/profil_foto_kutusu"
-                        android:layout_width="72dp"
-                        android:layout_height="72dp"
-                        android:layout_marginEnd="14dp">
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            app:cardBackgroundColor="?attr/colorPrimaryContainer"
-                            app:cardCornerRadius="36dp"
-                            app:cardElevation="0dp"
-                            app:strokeWidth="0dp">
-
-                            <TextView
-                                android:id="@+id/tv_profil_harf"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:gravity="center"
-                                android:text="K"
-                                android:textColor="?attr/colorOnPrimaryContainer"
-                                android:textSize="28sp"
-                                android:textStyle="bold" />
-
-                            <com.google.android.material.imageview.ShapeableImageView
-                                android:id="@+id/iv_profil_foto"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:scaleType="centerCrop"
-                                android:visibility="gone"
-                                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
-                        </com.google.android.material.card.MaterialCardView>
-                    </FrameLayout>
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="1dp"
+                    app:strokeColor="#D4D4D8"
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:id="@+id/profil_kart_icerik"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <!-- ÜST SATIR: AVATAR + KULLANICI ADI + KÖŞEDE AYARLAR ÇARKI -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <FrameLayout
+                                android:id="@+id/profil_foto_kutusu"
+                                android:layout_width="64dp"
+                                android:layout_height="64dp"
+                                android:layout_marginEnd="14dp">
+
+                                <com.google.android.material.card.MaterialCardView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    app:cardBackgroundColor="?attr/colorPrimaryContainer"
+                                    app:cardCornerRadius="32dp"
+                                    app:cardElevation="0dp"
+                                    app:strokeColor="#D4D4D8"
+                                    app:strokeWidth="1dp">
+
+                                    <TextView
+                                        android:id="@+id/tv_profil_harf"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:gravity="center"
+                                        android:text="K"
+                                        android:textColor="?attr/colorOnPrimaryContainer"
+                                        android:textSize="26sp"
+                                        android:textStyle="bold" />
+
+                                    <com.google.android.material.imageview.ShapeableImageView
+                                        android:id="@+id/iv_profil_foto"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:scaleType="centerCrop"
+                                        android:visibility="gone"
+                                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
+                                </com.google.android.material.card.MaterialCardView>
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <LinearLayout
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:orientation="vertical">
+
+                                        <TextView
+                                            android:id="@+id/tv_profil_kullanici_adi"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="@kullanici"
+                                            android:textColor="#09090B"
+                                            android:textSize="17sp"
+                                            android:textStyle="bold" />
+
+                                        <TextView
+                                            android:id="@+id/tv_profil_ad"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="Kullanıcı"
+                                            android:textColor="#52525B"
+                                            android:textSize="12.5sp" />
+                                    </LinearLayout>
+
+                                    <ImageButton
+                                        android:id="@+id/btn_profil_ayarlar"
+                                        android:layout_width="36dp"
+                                        android:layout_height="36dp"
+                                        android:background="?attr/selectableItemBackgroundBorderless"
+                                        android:contentDescription="Profil ve Hesap Ayarları"
+                                        android:padding="6dp"
+                                        android:scaleType="fitCenter"
+                                        android:src="@drawable/ic_ayarlar"
+                                        app:tint="#18181B" />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:baselineAligned="false"
+                                    android:orientation="horizontal">
+
+                                    <LinearLayout
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:orientation="vertical">
+
+                                        <TextView
+                                            android:id="@+id/tv_gonderi_sayisi"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="0"
+                                            android:textColor="#09090B"
+                                            android:textSize="15sp"
+                                            android:textStyle="bold" />
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="Paylaşım"
+                                            android:textColor="#52525B"
+                                            android:textSize="11sp" />
+                                    </LinearLayout>
+
+                                    <LinearLayout
+                                        android:id="@+id/alan_takipci"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:orientation="vertical">
+
+                                        <TextView
+                                            android:id="@+id/tv_takipci_sayisi"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="0"
+                                            android:textColor="#09090B"
+                                            android:textSize="15sp"
+                                            android:textStyle="bold" />
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="Takipçi"
+                                            android:textColor="#52525B"
+                                            android:textSize="11sp" />
+                                    </LinearLayout>
+
+                                    <LinearLayout
+                                        android:id="@+id/alan_takip"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:orientation="vertical">
+
+                                        <TextView
+                                            android:id="@+id/tv_takip_sayisi"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="0"
+                                            android:textColor="#09090B"
+                                            android:textSize="15sp"
+                                            android:textStyle="bold" />
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="Takip"
+                                            android:textColor="#52525B"
+                                            android:textSize="11sp" />
+                                    </LinearLayout>
+                                </LinearLayout>
+                            </LinearLayout>
+                        </LinearLayout>
 
                         <TextView
-                            android:id="@+id/tv_profil_ad"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/tv_profil_biyografi"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Kullanıcı"
-                            android:textSize="18sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tv_profil_kullanici_adi"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@kullanici"
-                            android:textColor="?attr/colorPrimary"
+                            android:layout_marginTop="8dp"
+                            android:textColor="#27272A"
                             android:textSize="13sp"
-                            android:textStyle="bold" />
+                            android:visibility="gone" />
 
-                        <TextView
-                            android:id="@+id/tv_profil_eposta"
-                            android:layout_width="wrap_content"
+                        <!-- KAMERİ İMZASI: KİŞİSEL RENK PALETİ -->
+                        <LinearLayout
+                            android:id="@+id/renk_paleti_alani"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:alpha="0.7"
-                            android:text="eposta@ornek.com"
-                            android:textSize="12sp" />
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:visibility="gone">
 
-                        <TextView
-                            android:id="@+id/tv_eposta_durum"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="E-posta doğrulanmadı"
-                            android:textSize="11sp" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="8dp"
+                                android:text="Palet:"
+                                android:textColor="#52525B"
+                                android:textSize="11.5sp" />
 
-                        <!-- Takip sistemi: "3 takipçi · 5 takip" -->
-                        <TextView
-                            android:id="@+id/tv_takip_sayilari"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="@string/takip_sayilari_bos"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                            <HorizontalScrollView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:scrollbars="none">
 
+                                <LinearLayout
+                                    android:id="@+id/renk_paleti_seridi"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal" />
+                            </HorizontalScrollView>
+                        </LinearLayout>
+
+                        <!-- BAŞKASININ PROFİLİNDE TAKİP BUTONU -->
                         <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_foto_degistir"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="34dp"
-                            android:layout_marginTop="2dp"
+                            android:id="@+id/btn_profil_takip"
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:layout_marginTop="10dp"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
-                            android:minWidth="0dp"
-                            android:paddingStart="0dp"
-                            android:paddingEnd="8dp"
-                            android:text="Fotoğrafı Değiştir"
-                            android:textSize="12sp" />
+                            android:text="Takip Et"
+                            android:visibility="gone" />
                     </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                </com.google.android.material.card.MaterialCardView>
 
-            <!-- PROFİL BİLGİLERİ -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="Profil Bilgileri"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                <!-- KULLANICININ PAYLAŞIMLARI -->
+                <TextView
+                    android:id="@+id/paylasimlar_baslik"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Paylaşımlar"
+                    android:textColor="#09090B"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:hint="Görünen Ad">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_yeni_ad"
+                <TextView
+                    android:id="@+id/tv_profil_paylasim_bos"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textPersonName" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_marginTop="12dp"
+                    android:alpha="0.65"
+                    android:gravity="center"
+                    android:text="Henüz paylaşım yok."
+                    android:textSize="13sp"
+                    android:visibility="gone" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:hint="Kullanıcı Adı (Paylaşım için zorunlu)"
-                app:prefixText="@">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_kullanici_adi"
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_profil_paylasimlar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textNoSuggestions"
-                    android:maxLength="20" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:nestedScrollingEnabled="false" />
+            </LinearLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
+            <!-- AYRI AYARLAR GÖRÜNÜMÜ (KÖŞEDEKİ AYARLAR İKONUNDAN AÇILIR) -->
+            <LinearLayout
+                android:id="@+id/ayarlar_bolumu"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:hint="Hakkımda / Biyografi">
+                android:orientation="vertical"
+                android:visibility="gone">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_biyografi"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_ayarlardan_don"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="0dp"
+                    android:text="← Profile Dön"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Profil ve Hesap Ayarları"
+                    android:textColor="#09090B"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_profil_eposta"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="#52525B"
+                    android:textSize="12.5sp" />
+
+                <TextView
+                    android:id="@+id/tv_eposta_durum"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:textColor="#71717A"
+                    android:textSize="11.5sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_foto_degistir"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textMultiLine"
-                    android:maxLines="3" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:text="Profil Fotoğrafını Değiştir" />
 
-            <com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/sw_gizli_hesap"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Gizli hesap (profil detaylarını gizle)" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:hint="Görünen Ad">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_ad_guncelle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Değişiklikleri Kaydet" />
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_yeni_ad"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textPersonName" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- GÜVENLİK VE HESAP İŞLEMLERİ -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="Güvenlik ve Hesap Yönetimi"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:hint="Kullanıcı Adı (Paylaşım için zorunlu)"
+                    app:prefixText="@">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_sifre_degistir"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Şifreyi Değiştir" />
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_kullanici_adi"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textNoSuggestions"
+                        android:maxLength="20" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_eposta_dogrula"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="E-posta Doğrulama Bağlantısı Gönder" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:hint="Hakkımda / Biyografi">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_sifre_sifirla"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Şifre Sıfırlama E-postası Gönder" />
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_biyografi"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textMultiLine"
+                        android:maxLines="3" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_hesap_degistir"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Hesap Değiştir / Başka Hesap Ekle" />
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/sw_gizli_hesap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Gizli hesap (profil detaylarını gizle)" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_cikis_yap"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Çıkış Yap" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_ad_guncelle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Değişiklikleri Kaydet" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Güvenlik ve Hesap Yönetimi"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_sifre_degistir"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Şifreyi Değiştir" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_eposta_dogrula"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="E-posta Doğrulama Bağlantısı Gönder" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_sifre_sifirla"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Şifre Sıfırlama E-postası Gönder" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_hesap_degistir"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Hesap Değiştir / Başka Hesap Ekle" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_cikis_yap"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Çıkış Yap" />
+            </LinearLayout>
         </LinearLayout>
 
         <ProgressBar
@@ -378,4 +575,4 @@
             android:textSize="13sp"
             android:visibility="gone" />
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

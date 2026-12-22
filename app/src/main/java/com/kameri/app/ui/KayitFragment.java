@@ -195,7 +195,6 @@ public class KayitFragment extends Fragment {
                     Map<String, Object> veri = new HashMap<>();
                     veri.put("ad", ad);
                     veri.put("kullaniciAdi", kullaniciAdi);
-                    veri.put("eposta", eposta);
                     veri.put("sehir", "");
                     veri.put("biyografi", "");
                     veri.put("gizliHesap", false);

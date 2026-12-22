@@ -283,3 +283,13 @@
 - Doğrudan kullandığım çıktı — `TakipServisi.java`, `AkisTakipYoneticisi.java`, paylaşım detayındaki takip butonu, akıştaki "Takip Ettiklerim" filtresi, profildeki takipçi/takip sayısı, `docs/firestore.rules` güvenlik kuralları.
 - Kendi yaptığım işlemler ve değişiklikler — Kenan'ın planından iki noktada ayrıldık: sayaçları `users` belgesinde tutmak yerine `followers` / `following` alt koleksiyonlarından `count()` ile hesapladık (başkasının belgesine yazma izni gerekmesin, sayı kaymasın diye); "Takip Ettiklerim" filtresini "Favorilerim" gibi yüklenen gönderiler üzerinde yaptık (`whereIn` + sıralama ek index istediği için). Kenan'ın incelemesi üzerine güvenlik kurallarını sıkılaştırdık: profilleri yalnızca giriş yapanlar okur (kayıt ekranının tek sonuçlu kullanıcı adı sorgusu hariç), herkes yalnızca kendi gönderisini ve yorumunu düzenleyip silebilir, beğeni sayacı yalnızca kendi beğeni kaydıyla birlikte değişir.
 - Doğrulama — Derleme ve birim testleri geçti. Güvenlik kuralları yerel Firestore emülatöründe 27 senaryoyla denendi. İki hesapla cihaz testi ve kuralların Firebase Console'da yayınlanması bekliyor.
+
+### 22 Aralık 2026 — Kenan Berk Eriş (Akış, Profil, Takip ve Galeri Arayüz İyileştirmeleri) (Üye 3)
+- **Kullanılan Araç:** Gemini
+- **Amaç:** Akış, profil, takip ve galeri renk filtresi arayüzlerinin modernleştirilmesi ve kullanıcı deneyimi hatalarının giderilmesi.
+- **Yapılanlar:**
+  - `AkisFragment`: Satır içi açılır renk filtresi çubuğu, cihaz-içi görsel etiket araması, kullanıcı arama şeridi, kaydırmada gizlenen filtre satırı, yükseklik animasyonlu satır içi yorumlar, klavye (IME) uyumu ve tam ekran görsel görüntüleme eklendi.
+  - `GirisProfilFragment` & `fragment_giris_profil.xml`: Kompakt profil kartı, köşe ayarlar menüsü (`ic_ayarlar.xml`), paylaşım paletine göre degrade tema animasyonu ve tıklanabilir renk filtresi eklendi.
+  - `AkisTakipYoneticisi` & `AkisAdapter`: Takip durumu senkronizasyonu düzeltildi, kart çerçeveleri ve açıklama görünümü iyileştirildi.
+  - `GaleriFragment`: Renk filtresi, Akış ekranıyla uyumlu satır içi kaydırılabilir çubuk yapısına geçirildi.
+- **Doğrulama:** Emülatör üzerinde giriş, profil geçişi, takip, yorum yanıtla/beğen/sil, renk filtresi ve görsel indirme akışları test edildi.
