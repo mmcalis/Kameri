@@ -1,0 +1,50 @@
+// Kameri – Firestore güvenlik kuralları
+// Firebase Console → Firestore Database → Rules sekmesine bu dosyanın tamamı yapıştırılıp "Publish" edilir.
+// Repo yalnızca kopyayı tutar; geçerli olan konsoldaki haldir.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function girisli() {
+      return request.auth != null;
+    }
+
+    function benim(uid) {
+      return girisli() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      // Herkese açık okuma: kayıt ekranı, giriş yapmadan önce kullanıcı adının
+      // alınıp alınmadığını users koleksiyonunda sorguluyor (KayitFragment).
+      allow read: if true;
+      allow write: if benim(uid);
+
+      // Favoriler yalnızca sahibine ait.
+      match /favorites/{postId} {
+        allow read, write: if benim(uid);
+      }
+
+      // Takip sistemi: users/{ben}/following/{hedef}
+      // Yalnızca kendi takip listeme ekleyip çıkarabilirim; kendimi takip edemem.
+      match /following/{hedefUid} {
+        allow read: if girisli();
+        allow write: if benim(uid) && hedefUid != uid;
+      }
+
+      // Takip sistemi: users/{hedef}/followers/{ben}
+      // Başkasının takipçi listesine yalnızca KENDİ kaydımı ekleyip silebilirim.
+      match /followers/{takipciUid} {
+        allow read: if girisli();
+        allow write: if benim(takipciUid) && takipciUid != uid;
+      }
+    }
+
+    // Akış: gönderiler, beğeniler, yorumlar ve yorum beğenileri.
+    // Beğeni/yorum sayaçlarını herkes güncellediği ve gönderi sahibi silerken
+    // başkalarının yorumlarını da sildiği için giriş yapmış herkes yazabilir.
+    match /posts/{document=**} {
+      allow read, write: if girisli();
+    }
+  }
+}

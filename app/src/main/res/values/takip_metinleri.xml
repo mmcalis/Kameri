@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Takip sistemi -->
+    <string name="takip_et">Takip Et</string>
+    <string name="takip_ediliyor">Takiptesin</string>
+    <string name="takip_ettiklerim">Takip Ettiklerim</string>
+    <string name="takip_giris_gerekli">Takip etmek için giriş yapmalısın.</string>
+    <string name="takip_hata">Takip işlemi yapılamadı.</string>
+    <string name="takip_akis_bos">Takip ettiğin kişilerin paylaşımı yok. Akıştaki \"Takip Et\" butonuyla birini takip edebilirsin.</string>
+    <string name="takip_sayilari_bos">— takipçi · — takip</string>
+    <string name="takip_sayilari">%1$d takipçi · %2$d takip</string>
+</resources>

@@ -31,6 +31,7 @@ import com.google.firebase.firestore.SetOptions;
 import com.kameri.app.R;
 import com.kameri.app.databinding.FragmentGirisProfilBinding;
 import com.kameri.app.util.KayitliHesapYoneticisi;
+import com.kameri.app.util.TakipServisi;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -113,7 +114,18 @@ public class GirisProfilFragment extends Fragment {
             binding.tvEpostaDurum.setText(dogrulandi ? "E-posta doğrulandı" : "E-posta doğrulanmadı");
             binding.btnEpostaDogrula.setVisibility(dogrulandi ? View.GONE : View.VISIBLE);
             kullaniciBilgisiniYukle(kullanici);
+            takipSayilariniGoster(kullanici.getUid());
         }
+    }
+
+    /** Takip sistemi: "3 takipçi · 5 takip" satırı. */
+    private void takipSayilariniGoster(String uid) {
+        binding.tvTakipSayilari.setText(R.string.takip_sayilari_bos);
+        TakipServisi.sayilariGetir(uid, (takipci, takipEdilen) -> {
+            if (binding == null) return;
+            binding.tvTakipSayilari.setText(
+                    getString(R.string.takip_sayilari, (int) takipci, (int) takipEdilen));
+        });
     }
 
     private void kayitliHesaplariGoster() {

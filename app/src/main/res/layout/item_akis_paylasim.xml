@@ -39,6 +39,22 @@
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
+            <!-- Takip sistemi: başkasının paylaşımında görünür, kendi paylaşımında gizli -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_takip"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginEnd="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="@string/takip_et"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/tv_konum"
                 android:layout_width="wrap_content"

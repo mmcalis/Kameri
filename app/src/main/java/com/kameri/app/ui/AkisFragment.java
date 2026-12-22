@@ -48,6 +48,7 @@ import com.kameri.app.R;
 import com.kameri.app.databinding.BottomSheetYorumlarBinding;
 import com.kameri.app.databinding.FragmentAkisBinding;
 import com.kameri.app.util.KayitliHesapYoneticisi;
+import com.kameri.app.util.TakipServisi;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -75,6 +76,11 @@ public class AkisFragment extends Fragment {
     private final List<AkisAdapter.Paylasim> tumListe = new ArrayList<>();
     private final Set<String> favoriIdleri = new HashSet<>();
     private boolean sadeceFavoriler = false;
+
+    // Takip sistemi: takip ettiğim kullanıcıların uid'leri ve "Takip Ettiklerim" filtresi
+    private final Set<String> takipEdilenler = new HashSet<>();
+    private boolean sadeceTakip = false;
+    private ListenerRegistration takipDinleyicisi;
 
     private final Map<String, Bitmap> avatarOnbellek = new HashMap<>();
     private final Map<String, String> yazarAdOnbellek = new HashMap<>();
@@ -128,6 +134,11 @@ public class AkisFragment extends Fragment {
             public void onSilTiklandi(AkisAdapter.Paylasim paylasim) {
                 paylasimiSilOnayla(paylasim);
             }
+
+            @Override
+            public void onTakipTiklandi(AkisAdapter.Paylasim paylasim) {
+                takibiDegistir(paylasim);
+            }
         });
 
         binding.rvAkis.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -161,6 +172,7 @@ public class AkisFragment extends Fragment {
 
         binding.btnFiltreTumu.setOnClickListener(v -> {
             sadeceFavoriler = false;
+            sadeceTakip = false;
             filtreButonlariniGuncelle();
             listeyiFiltreleVeGoster();
         });
@@ -172,12 +184,26 @@ public class AkisFragment extends Fragment {
                 return;
             }
             sadeceFavoriler = true;
+            sadeceTakip = false;
+            filtreButonlariniGuncelle();
+            listeyiFiltreleVeGoster();
+        });
+
+        binding.btnFiltreTakip.setOnClickListener(v -> {
+            if (auth.getCurrentUser() == null) {
+                Toast.makeText(requireContext(), R.string.takip_giris_gerekli, Toast.LENGTH_SHORT).show();
+                NavHostFragment.findNavController(this).navigate(R.id.giris_profil_ekrani);
+                return;
+            }
+            sadeceTakip = true;
+            sadeceFavoriler = false;
             filtreButonlariniGuncelle();
             listeyiFiltreleVeGoster();
         });
 
         filtreButonlariniGuncelle();
         favorileriYukle();
+        takipListesiniYukle();
         akisiYukle();
         profilAvatariniGuncelle();
     }
@@ -249,9 +275,11 @@ public class AkisFragment extends Fragment {
             binding.ivAkisProfilFoto.setVisibility(View.GONE);
             binding.tvAkisProfilHarf.setVisibility(View.VISIBLE);
             binding.tvAkisProfilHarf.setText("G");
-            if (sadeceFavoriler) {
+            if (sadeceFavoriler || sadeceTakip) {
                 sadeceFavoriler = false;
+                sadeceTakip = false;
                 favoriIdleri.clear();
+                takipEdilenler.clear();
                 filtreButonlariniGuncelle();
                 listeyiFiltreleVeGoster();
             }
@@ -383,6 +411,7 @@ public class AkisFragment extends Fragment {
                                 avatarYuklenenler.clear();
                                 profilAvatariniGuncelle();
                                 favorileriYukle();
+                                takipListesiniYukle();
                                 akisiYukle();
                             })
                             .addOnFailureListener(e ->
@@ -398,32 +427,68 @@ public class AkisFragment extends Fragment {
 
     private void filtreButonlariniGuncelle() {
         if (binding == null) return;
-        int seciliArkaPlan = Color.parseColor("#0F766E");
-        int seciliYazi = Color.WHITE;
-        int normalArkaPlan = Color.WHITE;
-        int normalYazi = Color.parseColor("#1E293B");
-        int cerceve = Color.parseColor("#CBD5E1");
-        int kalinlik = Math.round(getResources().getDisplayMetrics().density);
+        filtreButonunuBoya(binding.btnFiltreTumu, !sadeceFavoriler && !sadeceTakip);
+        filtreButonunuBoya(binding.btnFiltreFavoriler, sadeceFavoriler);
+        filtreButonunuBoya(binding.btnFiltreTakip, sadeceTakip);
+    }
 
-        if (sadeceFavoriler) {
-            binding.btnFiltreFavoriler.setBackgroundTintList(ColorStateList.valueOf(seciliArkaPlan));
-            binding.btnFiltreFavoriler.setTextColor(seciliYazi);
-            binding.btnFiltreFavoriler.setStrokeWidth(0);
-
-            binding.btnFiltreTumu.setBackgroundTintList(ColorStateList.valueOf(normalArkaPlan));
-            binding.btnFiltreTumu.setTextColor(normalYazi);
-            binding.btnFiltreTumu.setStrokeColor(ColorStateList.valueOf(cerceve));
-            binding.btnFiltreTumu.setStrokeWidth(kalinlik);
+    /** Seçili filtre dolu yeşil, diğerleri beyaz ve çerçeveli görünür. */
+    private void filtreButonunuBoya(MaterialButton buton, boolean secili) {
+        if (secili) {
+            buton.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#0F766E")));
+            buton.setTextColor(Color.WHITE);
+            buton.setStrokeWidth(0);
         } else {
-            binding.btnFiltreTumu.setBackgroundTintList(ColorStateList.valueOf(seciliArkaPlan));
-            binding.btnFiltreTumu.setTextColor(seciliYazi);
-            binding.btnFiltreTumu.setStrokeWidth(0);
-
-            binding.btnFiltreFavoriler.setBackgroundTintList(ColorStateList.valueOf(normalArkaPlan));
-            binding.btnFiltreFavoriler.setTextColor(normalYazi);
-            binding.btnFiltreFavoriler.setStrokeColor(ColorStateList.valueOf(cerceve));
-            binding.btnFiltreFavoriler.setStrokeWidth(kalinlik);
+            buton.setBackgroundTintList(ColorStateList.valueOf(Color.WHITE));
+            buton.setTextColor(Color.parseColor("#1E293B"));
+            buton.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#CBD5E1")));
+            buton.setStrokeWidth(Math.round(getResources().getDisplayMetrics().density));
         }
+    }
+
+    /** Takip ettiğim kullanıcıları canlı dinler; kartlardaki buton ve filtre buna göre güncellenir. */
+    private void takipListesiniYukle() {
+        if (takipDinleyicisi != null) {
+            takipDinleyicisi.remove();
+            takipDinleyicisi = null;
+        }
+        takipEdilenler.clear();
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null) return;
+        takipDinleyicisi = db.collection("users").document(kullanici.getUid())
+                .collection("following")
+                .addSnapshotListener((snapshot, error) -> {
+                    if (error != null || snapshot == null) return;
+                    takipEdilenler.clear();
+                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                        takipEdilenler.add(doc.getId());
+                    }
+                    for (AkisAdapter.Paylasim p : tumListe) {
+                        p.takipEdiyorMu = p.yazarUid != null && takipEdilenler.contains(p.yazarUid);
+                    }
+                    listeyiFiltreleVeGoster();
+                });
+    }
+
+    /** Karttaki "Takip Et / Takiptesin" butonu. */
+    private void takibiDegistir(AkisAdapter.Paylasim paylasim) {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null) {
+            Toast.makeText(requireContext(), R.string.takip_giris_gerekli, Toast.LENGTH_SHORT).show();
+            NavHostFragment.findNavController(this).navigate(R.id.giris_profil_ekrani);
+            return;
+        }
+        if (TextUtils.isEmpty(paylasim.yazarUid) || kullanici.getUid().equals(paylasim.yazarUid)) return;
+
+        Context uygulama = requireContext().getApplicationContext();
+        if (takipEdilenler.contains(paylasim.yazarUid)) {
+            TakipServisi.takibiBirak(kullanici.getUid(), paylasim.yazarUid)
+                    .addOnFailureListener(e -> Toast.makeText(uygulama, R.string.takip_hata, Toast.LENGTH_SHORT).show());
+        } else {
+            TakipServisi.takipEt(kullanici.getUid(), paylasim.yazarUid)
+                    .addOnFailureListener(e -> Toast.makeText(uygulama, R.string.takip_hata, Toast.LENGTH_SHORT).show());
+        }
+        // Liste, takip dinleyicisi tetiklenince kendiliğinden güncellenir.
     }
 
     private void favorileriYukle() {
@@ -481,6 +546,7 @@ public class AkisFragment extends Fragment {
                         p.begeniSayisi = begeni != null ? Math.max(0L, begeni) : 0L;
                         p.yorumSayisi = 0L;
                         p.favoriMi = favoriIdleri.contains(p.id);
+                        p.takipEdiyorMu = !TextUtils.isEmpty(yazarUid) && takipEdilenler.contains(yazarUid);
                         tumListe.add(p);
 
                         if (!TextUtils.isEmpty(yazarUid) && !yazarAdOnbellek.containsKey(yazarUid)) {
@@ -528,15 +594,19 @@ public class AkisFragment extends Fragment {
         if (binding == null) return;
         List<AkisAdapter.Paylasim> gorunen = new ArrayList<>();
         for (AkisAdapter.Paylasim p : tumListe) {
-            if (!sadeceFavoriler || p.favoriMi) {
-                gorunen.add(p);
-            }
+            if (sadeceFavoriler && !p.favoriMi) continue;
+            if (sadeceTakip && !p.takipEdiyorMu) continue;
+            gorunen.add(p);
         }
         adapter.listeyiGuncelle(gorunen);
         if (gorunen.isEmpty()) {
-            binding.tvAkisBos.setText(sadeceFavoriler
-                    ? "Henüz favori anın yok. Kartlardaki yer imi ikonuyla ekleyebilirsin."
-                    : "Henüz paylaşım yok. İlk anıyı sen paylaş!");
+            if (sadeceTakip) {
+                binding.tvAkisBos.setText(R.string.takip_akis_bos);
+            } else {
+                binding.tvAkisBos.setText(sadeceFavoriler
+                        ? "Henüz favori anın yok. Kartlardaki yer imi ikonuyla ekleyebilirsin."
+                        : "Henüz paylaşım yok. İlk anıyı sen paylaş!");
+            }
             binding.tvAkisBos.setVisibility(View.VISIBLE);
         } else {
             binding.tvAkisBos.setVisibility(View.GONE);
@@ -1063,6 +1133,10 @@ public class AkisFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (takipDinleyicisi != null) {
+            takipDinleyicisi.remove();
+            takipDinleyicisi = null;
+        }
         binding = null;
     }
 }

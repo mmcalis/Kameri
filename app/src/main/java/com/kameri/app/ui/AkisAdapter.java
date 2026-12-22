@@ -46,6 +46,7 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
         public boolean begenildiMi;
         public boolean favoriMi;
         public boolean benimPaylasimim;
+        public boolean takipEdiyorMu;
     }
 
     public interface EtkilesimDinleyici {
@@ -54,6 +55,7 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
         void onFavoriTiklandi(Paylasim paylasim);
         void onIndirTiklandi(Paylasim paylasim);
         void onSilTiklandi(Paylasim paylasim);
+        void onTakipTiklandi(Paylasim paylasim);
     }
 
     private final List<Paylasim> liste = new ArrayList<>();
@@ -173,6 +175,14 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
         });
         holder.binding.btnIndir.setOnClickListener(v -> {
             if (dinleyici != null) dinleyici.onIndirTiklandi(p);
+        });
+
+        // Takip sistemi: kendi paylaşımında buton görünmez
+        boolean takipGoster = !p.benimPaylasimim && !TextUtils.isEmpty(p.yazarUid);
+        holder.binding.btnTakip.setVisibility(takipGoster ? View.VISIBLE : View.GONE);
+        holder.binding.btnTakip.setText(p.takipEdiyorMu ? R.string.takip_ediliyor : R.string.takip_et);
+        holder.binding.btnTakip.setOnClickListener(v -> {
+            if (dinleyici != null) dinleyici.onTakipTiklandi(p);
         });
 
         if (holder.btnSil != null) {

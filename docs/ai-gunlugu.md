@@ -247,3 +247,10 @@
 - Doğrudan kullandığım çıktı — `KayitliHesapYoneticisi.java`, `KayitFragment.java`, `fragment_kayit.xml` taslakları ile `GirisProfilFragment`, `AkisFragment` ve `AkisAdapter` güncellemeleri.
 - Kendi yaptığım işlemler ve değişiklikler — `kameri_gezinme.xml` üzerinden ayrı kayıt ekranını bağladım; paylaşım için kullanıcı adı zorunluluğu, eski paylaşım ve yorumlarda güncel kullanıcı adının gösterimi, kartlarda toplam yorum sayısı, güçlü şifre üretici/sayacı ve sağ üst profil görselinden hızlı hesap geçişi akışlarını entegre ettim.
 - Doğrulama — Medium Phone API 37.0 emülatöründe yeni kayıt, kullanıcı adı benzersizlik kontrolü, güçlü şifre önerici, profil ayarları, hesaplar arası geçiş, yorum sayısı ve güncel `@kullaniciAdi` görünümü 0 derleme hatasıyla test edilip doğrulandı.
+
+## 21 Aralık 2026 — Baran Alihan Değer (Takip Sistemi)
+
+- Araç ve amaç — Claude ile Kenan'ın önerdiği takip sisteminin (takip et / bırak, "Takip Ettiklerim" filtresi, takipçi sayıları) mevcut Firestore yapısına eklenmesi.
+- Doğrudan kullandığım çıktı — `TakipServisi.java`, akış kartındaki takip butonu, akıştaki "Takip Ettiklerim" filtresi, profildeki takipçi/takip sayısı, `docs/firestore.rules` güvenlik kuralları.
+- Kendi yaptığım işlemler ve değişiklikler — Kenan'ın planından iki noktada ayrıldık: sayaçları `users` belgesinde tutmak yerine `followers` / `following` alt koleksiyonlarından `count()` ile hesapladık (başkasının belgesine yazma izni gerekmesin, sayı kaymasın diye); "Takip Ettiklerim" filtresini "Favorilerim" gibi yüklenen gönderiler üzerinde yaptık (`whereIn` + sıralama ek index istediği için). Güvenlik kurallarında kayıt ekranı giriş yapmadan kullanıcı adı sorguladığı için `users` okumasını açık bıraktık.
+- Doğrulama — Derleme ve birim testleri geçti. İki hesapla cihaz testi ve kuralların Firebase Console'da yayınlanması bekliyor.
