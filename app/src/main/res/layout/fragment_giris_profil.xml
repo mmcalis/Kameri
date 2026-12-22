@@ -220,6 +220,16 @@
                             android:text="E-posta doğrulanmadı"
                             android:textSize="11sp" />
 
+                        <!-- Takip sistemi: "3 takipçi · 5 takip" -->
+                        <TextView
+                            android:id="@+id/tv_takip_sayilari"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/takip_sayilari_bos"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_foto_degistir"
                             style="@style/Widget.Material3.Button.TextButton"

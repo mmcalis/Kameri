@@ -257,7 +257,7 @@
 - Sonuç — Renk isimleri, renk seçim düğmesi, anı sayısına göre sıralanan renk albümleri ve renkli etiketler uygulamaya eklendi.
 - Doğrulama — Cihaz üzerinde yeni özellikleri test ettim.
 
-### 22.12.2026 — Kenan Berk Eriş (Üye 3)
+### 22 Aralık 2026 — Kenan Berk Eriş (Üye 3)
 - Galeri (`fragment_galeri.xml`, `GaleriFragment.java`):** Renk filtre çiplerini (`Tümü`, `Sıcak`, `Soğuk`, `Doğa`, `Pastel`, `Monokrom`) bozmadan çip satırının altına `Bugünkü Hâli (Ö4) ile Dene` kısayolu eklendi; `ViewBinding` ile `AiBugunkuHalActivity` açılışı bağlandı.
 - Akış Gizliliği (`AkisFragment.java`):** `users` sorgusu, önbellek ve yorum/paylaşım etiketlerinde `kullaniciAdi` yoksa gerçek `ad` alanına düşme kaldırıldı; akışta `@kullaniciAdi` (veya `@kullanici`) zorunlu kılındı.
 - Bugünkü Hâli & İndirme (`AiBugunkuHalActivity.java`, `activity_ai_bugunku_hal.xml`):** Karşılaştırma ekranına `Pictures/Kameri` hedefine kayıt yapan `Görseli Galeriye İndir` butonu eklendi; yerel yedek sonuçların aynı gün önbellekte kalması engellendi.
@@ -276,3 +276,10 @@
 - Ekip geri bildirimi — Galerideki renk filtresinin daha az yer kaplaması ve seçeneklerin yuvarlak renk örnekleriyle gösterilmesi istendi.
 - Yapay zekâ desteği — ChatGPT ile kare seçim düğmesi, 12 renk dairesi ve filtre testleri hazırlandı.
 - Kapsam — Tümü seçildiğinde renk filtresi kaldırılır. Renk adları ekran okuyucuya iletilir. Anı detayındaki HEX değeri ve albüm grupları korunur.
+
+## 21 Aralık 2026 — Baran Alihan Değer (Takip Sistemi)
+
+- Araç ve amaç — Claude ile Kenan'ın önerdiği takip sisteminin (takip et / bırak, "Takip Ettiklerim" filtresi, takipçi sayıları) mevcut Firestore yapısına eklenmesi.
+- Doğrudan kullandığım çıktı — `TakipServisi.java`, `AkisTakipYoneticisi.java`, paylaşım detayındaki takip butonu, akıştaki "Takip Ettiklerim" filtresi, profildeki takipçi/takip sayısı, `docs/firestore.rules` güvenlik kuralları.
+- Kendi yaptığım işlemler ve değişiklikler — Kenan'ın planından iki noktada ayrıldık: sayaçları `users` belgesinde tutmak yerine `followers` / `following` alt koleksiyonlarından `count()` ile hesapladık (başkasının belgesine yazma izni gerekmesin, sayı kaymasın diye); "Takip Ettiklerim" filtresini "Favorilerim" gibi yüklenen gönderiler üzerinde yaptık (`whereIn` + sıralama ek index istediği için). Kenan'ın incelemesi üzerine güvenlik kurallarını sıkılaştırdık: profilleri yalnızca giriş yapanlar okur (kayıt ekranının tek sonuçlu kullanıcı adı sorgusu hariç), herkes yalnızca kendi gönderisini ve yorumunu düzenleyip silebilir, beğeni sayacı yalnızca kendi beğeni kaydıyla birlikte değişir.
+- Doğrulama — Derleme ve birim testleri geçti. Güvenlik kuralları yerel Firestore emülatöründe 27 senaryoyla denendi. İki hesapla cihaz testi ve kuralların Firebase Console'da yayınlanması bekliyor.

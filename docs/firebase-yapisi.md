@@ -16,8 +16,17 @@ Firebase Storage yeni projelerde Blaze (kredi kartlı) plan istiyor. Kredi kart�
 | `posts/{postId}` | yazar_id, foto_base64, renk_kategorisi, hava, not (isteğe bağlı), konum_adi (isteğe bağlı), begeni_sayisi, tarih |
 | `posts/{postId}/comments/{id}` | yazar_id, metin, tarih |
 | `posts/{postId}/likes/{uid}` | tarih (belgenin varlığı = beğeni) |
+| `users/{uid}/following/{hedefUid}` | tarih (belgenin varlığı = takip ediyorum) |
+| `users/{uid}/followers/{takipciUid}` | tarih (belgenin varlığı = beni takip ediyor) |
+
+## Takip sistemi
+
+- Takip et / bırak: `following` ve karşı tarafın `followers` belgesi tek bir `WriteBatch` ile birlikte yazılır/silinir; biri olmadan diğeri kalmaz.
+- Sayaç alanı (`takipciSayisi`) tutulmaz. Sayılar profil ekranında `followers` ve `following` alt koleksiyonlarından `count()` ile hesaplanır. Böylece başkasının `users` belgesine yazma izni gerekmez ve sayı hiçbir zaman kaymaz.
+- Akıştaki "Takip Ettiklerim" filtresi, "Favorilerim" gibi yüklenmiş gönderileri `yazarUid`'e göre telefonda süzer.
 
 ## Yapılacaklar
 
-- Firestore test modu 30 gün sonra kapanır; teslimden önce güvenlik kuralları yazılacak (yalnızca giriş yapmış kullanıcı okur/yazar, herkes yalnızca kendi gönderisini siler).
+- Güvenlik kuralları `docs/firestore.rules` dosyasında. Firebase Console → Firestore → Rules'a yapıştırılıp yayınlanmalı (test modu 30 gün sonra kapanır).
+- `users` belgesine `eposta` yazılmamalı: kurallar tek alanı gizleyemez, giriş yapan herkes belgeyi okuyabilir. `KayitFragment` içindeki `eposta` satırı kaldırılacak, mevcut belgelerdeki `eposta` alanları konsoldan silinecek.
 - Ekip üyeleri Firebase Console'da projeye eklenecek (Project settings → Users and permissions).
