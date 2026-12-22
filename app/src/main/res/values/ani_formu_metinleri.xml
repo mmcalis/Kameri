@@ -26,5 +26,15 @@
     <string name="duygu_heyecanli">Heyecanlı</string>
     <string name="duygu_nostaljik">Nostaljik</string>
     <string name="duygu_melankolik">Melankolik</string>
+    <string name="duygu_asik">Aşık</string>
+    <string name="duygu_minnettar">Minnettar</string>
+    <string name="duygu_gururlu">Gururlu</string>
+    <string name="duygu_ozgur">Özgür</string>
+    <string name="duygu_merakli">Meraklı</string>
+    <string name="duygu_saskin">Şaşkın</string>
+    <string name="duygu_yorgun">Yorgun</string>
+    <string name="duygu_yalniz">Yalnız</string>
+    <string name="duygu_uzgun">Üzgün</string>
+    <string name="duygu_kizgin">Kızgın</string>
     <string name="ani_geri">Geri dön</string>
 </resources>
