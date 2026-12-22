@@ -28,4 +28,5 @@ Firebase Storage yeni projelerde Blaze (kredi kartlı) plan istiyor. Kredi kart�
 ## Yapılacaklar
 
 - Güvenlik kuralları `docs/firestore.rules` dosyasında. Firebase Console → Firestore → Rules'a yapıştırılıp yayınlanmalı (test modu 30 gün sonra kapanır).
+- `users` belgesine `eposta` yazılmamalı: kurallar tek alanı gizleyemez, giriş yapan herkes belgeyi okuyabilir. `KayitFragment` içindeki `eposta` satırı kaldırılacak, mevcut belgelerdeki `eposta` alanları konsoldan silinecek.
 - Ekip üyeleri Firebase Console'da projeye eklenecek (Project settings → Users and permissions).

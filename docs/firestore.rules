@@ -15,9 +15,13 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      // Herkese açık okuma: kayıt ekranı, giriş yapmadan önce kullanıcı adının
-      // alınıp alınmadığını users koleksiyonunda sorguluyor (KayitFragment).
-      allow read: if true;
+      // Profilleri yalnızca giriş yapanlar okur.
+      // Kurallar tek bir alanı gizleyemez; bu yüzden e-posta gibi özel bilgiler
+      // bu belgeye hiç yazılmamalıdır (e-posta zaten Firebase Authentication'da).
+      allow get: if girisli();
+      // Kayıt ekranı giriş yapmadan önce kullanıcı adının alınıp alınmadığını
+      // limit(1) ile sorguluyor (KayitFragment); girişsiz toplu listeleme kapalı.
+      allow list: if girisli() || request.query.limit <= 1;
       allow write: if benim(uid);
 
       // Favoriler yalnızca sahibine ait.
@@ -40,11 +44,70 @@ service cloud.firestore {
       }
     }
 
-    // Akış: gönderiler, beğeniler, yorumlar ve yorum beğenileri.
-    // Beğeni/yorum sayaçlarını herkes güncellediği ve gönderi sahibi silerken
-    // başkalarının yorumlarını da sildiği için giriş yapmış herkes yazabilir.
-    match /posts/{document=**} {
-      allow read, write: if girisli();
+    // Beğeni sayacı: sayaçtan başka alan değişemez ve sayı yalnızca kişinin kendi
+    // beğeni kaydı aynı işlemde eklenirse +1, silinirse -1 olur.
+    function yalnizBegeniDegisti(begeniYolu) {
+      let eski = resource.data.get('begeniSayisi', 0);
+      let taban = eski > 0 ? eski : 0;
+      let yeni = request.resource.data.begeniSayisi;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['begeniSayisi'])
+        && ((!exists(begeniYolu) && existsAfter(begeniYolu) && yeni == taban + 1)
+         || (exists(begeniYolu) && !existsAfter(begeniYolu) && yeni == (taban > 0 ? taban - 1 : 0)));
+    }
+
+    // Yeni gönderi/yorum kendi adıma ve sıfır beğeniyle açılır.
+    function kendiAdimaYeni() {
+      return girisli()
+        && request.resource.data.yazarUid == request.auth.uid
+        && request.resource.data.begeniSayisi == 0;
+    }
+
+    // Kendi gönderimi/yorumumu düzenlerim; yazarı ve beğeni sayısını elle değiştiremem.
+    function kendiminkiniDuzenle() {
+      return benim(resource.data.yazarUid)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['yazarUid', 'begeniSayisi']);
+    }
+
+    match /posts/{postId} {
+      function gonderiYolu() {
+        return /databases/$(database)/documents/posts/$(postId);
+      }
+      function gonderiBenim() {
+        return girisli() && get(gonderiYolu()).data.yazarUid == request.auth.uid;
+      }
+
+      allow read: if girisli();
+      allow create: if kendiAdimaYeni();
+      allow update: if kendiminkiniDuzenle()
+        || (girisli() && yalnizBegeniDegisti(/databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid)));
+      allow delete: if benim(resource.data.yazarUid);
+
+      match /likes/{uid} {
+        allow read: if girisli();
+        allow create, update: if benim(uid);
+        // Gönderi sahibi, gönderisini silerken altındaki beğenileri de siler.
+        allow delete: if benim(uid) || gonderiBenim();
+      }
+
+      match /comments/{yorumId} {
+        // Yanıtın bağlı olduğu ana yorumu ben yazdıysam (yorum silinince yanıtları da silinir).
+        function anaYorumBenim() {
+          return girisli()
+            && get(/databases/$(database)/documents/posts/$(postId)/comments/$(resource.data.ustYorumId)).data.yazarUid
+               == request.auth.uid;
+        }
+
+        allow read: if girisli();
+        allow create: if kendiAdimaYeni();
+        allow update: if kendiminkiniDuzenle()
+          || (girisli() && yalnizBegeniDegisti(/databases/$(database)/documents/posts/$(postId)/comments/$(yorumId)/likes/$(request.auth.uid)));
+        allow delete: if benim(resource.data.yazarUid) || gonderiBenim() || anaYorumBenim();
+
+        match /likes/{uid} {
+          allow read: if girisli();
+          allow write: if benim(uid);
+        }
+      }
     }
   }
 }
