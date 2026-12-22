@@ -154,8 +154,7 @@
             android:id="@+id/grupDuygu"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:singleSelection="true">
+            android:layout_marginTop="8dp">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipMutlu"
@@ -191,6 +190,76 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/duygu_melankolik" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipAsik"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_asik" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMinnettar"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_minnettar" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipGururlu"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_gururlu" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipOzgur"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_ozgur" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMerakli"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_merakli" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSaskin"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_saskin" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipYorgun"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_yorgun" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipYalniz"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_yalniz" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipUzgun"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_uzgun" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipKizgin"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/duygu_kizgin" />
         </com.google.android.material.chip.ChipGroup>
 
         <com.google.android.material.textfield.TextInputLayout

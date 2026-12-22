@@ -17,7 +17,6 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.bumptech.glide.Glide;
-import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -150,7 +149,7 @@ public class AniDetayActivity extends AppCompatActivity {
         havaKartiniGoster(ani);
 
         if (formuDoldur) {
-            duyguyuSec(ani.duyguEtiketi);
+            DuyguSecici.isaretle(binding.grupDuygu, ani.duyguEtiketi);
             binding.etNot.setText(ani.notMetni);
         }
 
@@ -195,29 +194,9 @@ public class AniDetayActivity extends AppCompatActivity {
         });
     }
 
-    /** Kayıtlı duygu metnine sahip çipi işaretler (ör. "Mutlu"). */
-    private void duyguyuSec(@Nullable String duygu) {
-        binding.grupDuygu.clearCheck();
-        if (duygu == null) {
-            return;
-        }
-        for (int i = 0; i < binding.grupDuygu.getChildCount(); i++) {
-            Chip chip = (Chip) binding.grupDuygu.getChildAt(i);
-            if (duygu.contentEquals(chip.getText())) {
-                chip.setChecked(true);
-                return;
-            }
-        }
-    }
-
     @Nullable
     private String secilenDuygu() {
-        int id = binding.grupDuygu.getCheckedChipId();
-        if (id == View.NO_ID) {
-            return null;
-        }
-        Chip chip = binding.grupDuygu.findViewById(id);
-        return chip.getText().toString();
+        return DuyguSecici.secilenler(binding.grupDuygu);
     }
 
     @Nullable

@@ -29,7 +29,6 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.bumptech.glide.Glide;
-import com.google.android.material.chip.Chip;
 import com.kameri.app.R;
 import com.kameri.app.renk.RenkAnalizi;
 import com.kameri.app.data.Ani;
@@ -300,15 +299,10 @@ public class AniEkleActivity extends AppCompatActivity {
         });
     }
 
-    /** Seçili duygu çipinin metnini döndürür; seçim yoksa null. */
+    /** Seçili duyguları "Mutlu, Huzurlu" biçiminde döndürür; seçim yoksa null. */
     @Nullable
     private String secilenDuygu() {
-        int id = binding.grupDuygu.getCheckedChipId();
-        if (id == View.NO_ID) {
-            return null;
-        }
-        Chip chip = binding.grupDuygu.findViewById(id);
-        return chip.getText().toString();
+        return DuyguSecici.secilenler(binding.grupDuygu);
     }
 
     @Nullable
