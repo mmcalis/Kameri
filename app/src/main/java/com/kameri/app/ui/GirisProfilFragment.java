@@ -5,6 +5,7 @@ import android.animation.ValueAnimator;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -24,6 +25,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -47,9 +49,11 @@ import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.firestore.WriteBatch;
 import com.kameri.app.R;
 import com.kameri.app.databinding.FragmentGirisProfilBinding;
 import com.kameri.app.databinding.ItemAkisPaylasimBinding;
@@ -87,6 +91,7 @@ public class GirisProfilFragment extends Fragment {
     @Nullable private Bitmap profilSahibiAvatar = null;
     private String profilSahibiEtiket = "@kullanici";
     @Nullable private ValueAnimator temaAnimasyonu;
+    @Nullable private TextView btnProfildenPaylas;
 
     private String mevcutKullaniciAdi = "";
     private String hedefUid;
@@ -97,6 +102,13 @@ public class GirisProfilFragment extends Fragment {
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null && !baskasininProfili) {
                     profilFotosuGuncelle(uri);
+                }
+            });
+
+    private final ActivityResultLauncher<String> paylasimFotoSecici =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null && !baskasininProfili) {
+                    paylasimDiyalogunuAc(uri);
                 }
             });
 
@@ -121,7 +133,7 @@ public class GirisProfilFragment extends Fragment {
 
             @Override
             public void onSilTiklandi(AkisAdapter.Paylasim paylasim) {
-                // Silme işlemi Akış ekranından yapılır.
+                paylasimiSilOnayla(paylasim, null);
             }
         });
 
@@ -130,6 +142,8 @@ public class GirisProfilFragment extends Fragment {
         layoutManager.setGapStrategy(StaggeredGridLayoutManager.GAP_HANDLING_MOVE_ITEMS_BETWEEN_SPANS);
         binding.rvProfilPaylasimlar.setLayoutManager(layoutManager);
         binding.rvProfilPaylasimlar.setAdapter(paylasimAdapter);
+
+        profildenPaylasimButonunuEkle();
 
         takip = new AkisTakipYoneticisi(requireContext(), () -> {
             if (binding == null) return;
@@ -180,6 +194,280 @@ public class GirisProfilFragment extends Fragment {
     public void onResume() {
         super.onResume();
         ekraniGuncelle();
+    }
+
+    /** "Paylaşımlar" başlığının sağına akışa yeni fotoğraf eklemek için "+" butonu yerleştirir. */
+    private void profildenPaylasimButonunuEkle() {
+        if (binding == null) return;
+        ViewGroup parent = (ViewGroup) binding.paylasimlarBaslik.getParent();
+        if (parent == null) return;
+
+        int index = parent.indexOfChild(binding.paylasimlarBaslik);
+        if (index < 0) return;
+
+        float d = getResources().getDisplayMetrics().density;
+        ViewGroup.MarginLayoutParams eskiLp =
+                (ViewGroup.MarginLayoutParams) binding.paylasimlarBaslik.getLayoutParams();
+
+        LinearLayout baslikSatiri = new LinearLayout(requireContext());
+        baslikSatiri.setOrientation(LinearLayout.HORIZONTAL);
+        baslikSatiri.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams satirLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        satirLp.topMargin = eskiLp != null ? eskiLp.topMargin : Math.round(14 * d);
+        satirLp.bottomMargin = eskiLp != null ? eskiLp.bottomMargin : Math.round(6 * d);
+
+        parent.removeViewAt(index);
+        LinearLayout.LayoutParams baslikLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        baslikSatiri.addView(binding.paylasimlarBaslik, baslikLp);
+
+        int boyut = Math.round(34 * d);
+        TextView btnArti = new TextView(requireContext());
+        btnArti.setText("+");
+        btnArti.setGravity(Gravity.CENTER);
+        btnArti.setTextSize(20f);
+        btnArti.setTypeface(null, Typeface.BOLD);
+        btnArti.setTextColor(Color.WHITE);
+        btnArti.setContentDescription("Akışa Yeni Paylaşım Ekle");
+        GradientDrawable artiBg = new GradientDrawable();
+        artiBg.setShape(GradientDrawable.OVAL);
+        artiBg.setColor(Color.parseColor("#18181B"));
+        btnArti.setBackground(artiBg);
+        btnArti.setOnClickListener(v -> profildenPaylasimBaslat());
+
+        baslikSatiri.addView(btnArti, new LinearLayout.LayoutParams(boyut, boyut));
+        parent.addView(baslikSatiri, index, satirLp);
+        btnProfildenPaylas = btnArti;
+    }
+
+    private void profildenPaylasimBaslat() {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null || baskasininProfili) return;
+
+        if (!TextUtils.isEmpty(mevcutKullaniciAdi)) {
+            paylasimFotoSecici.launch("image/*");
+            return;
+        }
+
+        db.collection("users").document(kullanici.getUid()).get()
+                .addOnSuccessListener(doc -> {
+                    if (binding == null) return;
+                    String kAdi = doc.getString("kullaniciAdi");
+                    if (TextUtils.isEmpty(kAdi)) {
+                        Toast.makeText(requireContext(),
+                                "Paylaşım yapmak için önce bir kullanıcı adı (@nickname) belirlemelisin.",
+                                Toast.LENGTH_LONG).show();
+                        ayarlarGorunumunuAyarla(true);
+                    } else {
+                        mevcutKullaniciAdi = kAdi.trim();
+                        paylasimFotoSecici.launch("image/*");
+                    }
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(requireContext(), "Profil kontrol edilemedi: " + e.getLocalizedMessage(), Toast.LENGTH_SHORT).show());
+    }
+
+    private void paylasimDiyalogunuAc(Uri fotoUri) {
+        LinearLayout layout = new LinearLayout(requireContext());
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(48, 24, 48, 8);
+
+        EditText etNot = new EditText(requireContext());
+        etNot.setHint("Anı notu (isteğe bağlı)");
+        layout.addView(etNot);
+
+        EditText etKonum = new EditText(requireContext());
+        etKonum.setHint("Konum / Şehir (isteğe bağlı)");
+        layout.addView(etKonum);
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Akışta Paylaş")
+                .setView(layout)
+                .setPositiveButton("Paylaş", (d, w) -> {
+                    String notMetni = etNot.getText() != null ? etNot.getText().toString().trim() : "";
+                    String konum = etKonum.getText() != null ? etKonum.getText().toString().trim() : "";
+                    paylasimiGonder(fotoUri, notMetni, konum);
+                })
+                .setNegativeButton("İptal", null)
+                .show();
+    }
+
+    private void paylasimiGonder(Uri fotoUri, String notMetni, String konumAdi) {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null) return;
+        Context appContext = requireContext().getApplicationContext();
+
+        yukleniyorAyarla(true);
+        new Thread(() -> {
+            Bitmap kucuk = uriKucukBitmapOku(appContext, fotoUri);
+            if (kucuk == null) {
+                if (getActivity() != null) {
+                    getActivity().runOnUiThread(() -> {
+                        yukleniyorAyarla(false);
+                        Toast.makeText(appContext, "Fotoğraf okunamadı.", Toast.LENGTH_SHORT).show();
+                    });
+                }
+                return;
+            }
+
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            kucuk.compress(Bitmap.CompressFormat.JPEG, 70, baos);
+            String base64Foto = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+
+            Palette palette = Palette.from(kucuk).generate();
+            String aiEtiketler = bitmaptenEtiketCikar(kucuk);
+            kucuk.recycle();
+
+            int varsayilan = Color.parseColor("#18181B");
+            int baskinRenk = palette.getVibrantColor(palette.getDominantColor(varsayilan));
+            String renkHex = String.format("#%06X", (0xFFFFFF & baskinRenk));
+
+            String yazarAd = !TextUtils.isEmpty(mevcutKullaniciAdi)
+                    ? ("@" + mevcutKullaniciAdi)
+                    : profilSahibiEtiket;
+
+            Map<String, Object> post = new HashMap<>();
+            post.put("yazarUid", kullanici.getUid());
+            post.put("yazarAd", yazarAd);
+            post.put("fotoBase64", base64Foto);
+            post.put("baskinRenkHex", renkHex);
+            post.put("aiEtiketler", aiEtiketler);
+            post.put("notMetni", notMetni);
+            post.put("konumAdi", konumAdi);
+            post.put("begeniSayisi", 0L);
+            post.put("tarih", System.currentTimeMillis());
+
+            db.collection("posts").add(post)
+                    .addOnSuccessListener(ref -> {
+                        yukleniyorAyarla(false);
+                        Toast.makeText(appContext, "Anı akışta paylaşıldı!", Toast.LENGTH_SHORT).show();
+                        if (isAdded() && binding != null) {
+                            kullaniciPaylasimlariniYukle(kullanici.getUid());
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        yukleniyorAyarla(false);
+                        Toast.makeText(appContext, "Paylaşım hatası: " + e.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
+                    });
+        }).start();
+    }
+
+    private Bitmap uriKucukBitmapOku(Context context, Uri uri) {
+        final int maksKenar = 720;
+        try (InputStream is = context.getContentResolver().openInputStream(uri)) {
+            if (is == null) return null;
+            Bitmap orijinal = BitmapFactory.decodeStream(is);
+            if (orijinal == null) return null;
+
+            int w = orijinal.getWidth();
+            int h = orijinal.getHeight();
+            if (w > maksKenar || h > maksKenar) {
+                float oran = Math.min((float) maksKenar / w, (float) maksKenar / h);
+                Bitmap kucuk = Bitmap.createScaledBitmap(orijinal, Math.round(w * oran), Math.round(h * oran), true);
+                orijinal.recycle();
+                return kucuk;
+            }
+            return orijinal;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private String bitmaptenEtiketCikar(Bitmap bmp) {
+        int w = bmp.getWidth();
+        int h = bmp.getHeight();
+        int adimX = Math.max(1, w / 16);
+        int adimY = Math.max(1, h / 16);
+
+        float toplamParlaklik = 0f;
+        int toplamPiksel = 0, koyuPiksel = 0, maviPiksel = 0, yesilPiksel = 0, sicakPiksel = 0, beyazPiksel = 0;
+        float[] hsv = new float[3];
+
+        for (int y = 0; y < h; y += adimY) {
+            for (int x = 0; x < w; x += adimX) {
+                Color.colorToHSV(bmp.getPixel(x, y), hsv);
+                toplamParlaklik += hsv[2];
+                toplamPiksel++;
+                if (hsv[2] < 0.28f) koyuPiksel++;
+                if (hsv[2] > 0.82f && hsv[1] < 0.18f) beyazPiksel++;
+                if (hsv[1] > 0.22f && hsv[2] > 0.20f) {
+                    if (hsv[0] >= 180f && hsv[0] <= 260f) maviPiksel++;
+                    else if (hsv[0] >= 70f && hsv[0] < 170f) yesilPiksel++;
+                    else if (hsv[0] < 55f || hsv[0] >= 335f) sicakPiksel++;
+                }
+            }
+        }
+        if (toplamPiksel == 0) return "";
+        StringBuilder sb = new StringBuilder();
+        if ((toplamParlaklik / toplamPiksel) < 0.36f || ((float) koyuPiksel / toplamPiksel) > 0.45f) {
+            sb.append("gece karanlık akşam yıldız ışık ");
+        } else if ((toplamParlaklik / toplamPiksel) > 0.62f) {
+            sb.append("gündüz aydınlık güneş ");
+        }
+        if ((float) maviPiksel / toplamPiksel > 0.22f) sb.append("mavi gökyüzü deniz bulut ");
+        if ((float) yesilPiksel / toplamPiksel > 0.20f) sb.append("doğa yeşil ağaç orman manzara ");
+        if ((float) sicakPiksel / toplamPiksel > 0.24f) sb.append("sonbahar gün batımı sıcak turuncu sarı kırmızı ");
+        if ((float) beyazPiksel / toplamPiksel > 0.35f) sb.append("beyaz kar kış afiş belge ");
+        return sb.toString();
+    }
+
+    private void paylasimiSilOnayla(AkisAdapter.Paylasim paylasim, @Nullable BottomSheetDialog kapatilacakSheet) {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null || !kullanici.getUid().equals(paylasim.yazarUid)) {
+            Toast.makeText(requireContext(), "Yalnızca kendi paylaşımlarını silebilirsin.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Paylaşımı Sil")
+                .setMessage("Bu görseli profilinden ve herkesin akışından kalıcı olarak silmek istediğine emin misin?")
+                .setPositiveButton("Sil", (d, w) -> {
+                    if (kapatilacakSheet != null) kapatilacakSheet.dismiss();
+                    paylasimiSil(paylasim);
+                })
+                .setNegativeButton("Vazgeç", null)
+                .show();
+    }
+
+    private void paylasimiSil(AkisAdapter.Paylasim paylasim) {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null) return;
+
+        DocumentReference postRef = db.collection("posts").document(paylasim.id);
+        Runnable silmeSonrasi = () -> {
+            if (!isAdded()) return;
+            Toast.makeText(requireContext(), "Paylaşım silindi.", Toast.LENGTH_SHORT).show();
+            kullaniciPaylasimlariniYukle(kullanici.getUid());
+        };
+
+        postRef.collection("comments").get()
+                .addOnSuccessListener(commentSnap ->
+                        postRef.collection("likes").get()
+                                .addOnSuccessListener(likeSnap -> {
+                                    WriteBatch batch = db.batch();
+                                    for (DocumentSnapshot c : commentSnap.getDocuments()) {
+                                        batch.delete(c.getReference());
+                                    }
+                                    for (DocumentSnapshot l : likeSnap.getDocuments()) {
+                                        batch.delete(l.getReference());
+                                    }
+                                    batch.delete(db.collection("users").document(kullanici.getUid())
+                                            .collection("favorites").document(paylasim.id));
+                                    batch.delete(postRef);
+
+                                    batch.commit()
+                                            .addOnSuccessListener(u -> silmeSonrasi.run())
+                                            .addOnFailureListener(e ->
+                                                    Toast.makeText(requireContext(), "Silme hatası: " + e.getLocalizedMessage(), Toast.LENGTH_SHORT).show());
+                                })
+                                .addOnFailureListener(e ->
+                                        postRef.delete().addOnSuccessListener(u -> silmeSonrasi.run())))
+                .addOnFailureListener(e ->
+                        postRef.delete()
+                                .addOnSuccessListener(u -> silmeSonrasi.run())
+                                .addOnFailureListener(err ->
+                                        Toast.makeText(requireContext(), "Silme hatası: " + err.getLocalizedMessage(), Toast.LENGTH_SHORT).show()));
     }
 
     private void ayarlarMenusunuAc() {
@@ -284,6 +572,7 @@ public class GirisProfilFragment extends Fragment {
             binding.ayarlarBolumu.setVisibility(View.GONE);
             binding.btnProfilAyarlar.setVisibility(View.GONE);
             binding.btnProfilTakip.setVisibility(View.VISIBLE);
+            if (btnProfildenPaylas != null) btnProfildenPaylas.setVisibility(View.GONE);
 
             AkisAdapter.Paylasim sahte = new AkisAdapter.Paylasim();
             sahte.yazarUid = uid;
@@ -292,6 +581,7 @@ public class GirisProfilFragment extends Fragment {
         } else {
             binding.btnProfilAyarlar.setVisibility(View.VISIBLE);
             binding.btnProfilTakip.setVisibility(View.GONE);
+            if (btnProfildenPaylas != null) btnProfildenPaylas.setVisibility(View.VISIBLE);
             ayarlarGorunumunuAyarla(ayarlarAcik);
 
             binding.tvProfilEposta.setText(kullanici.getEmail() != null ? kullanici.getEmail() : "");
@@ -540,7 +830,6 @@ public class GirisProfilFragment extends Fragment {
         int boyut = Math.round(22 * density);
         int bosluk = Math.round(4 * density);
 
-        // Zarif "Tümü" hap butonu
         boolean tumuSecili = (seciliRenkHex == null);
         TextView tvTumu = new TextView(requireContext());
         tvTumu.setText("Tümü");
@@ -679,6 +968,24 @@ public class GirisProfilFragment extends Fragment {
         dBinding.btnIndir.setVisibility(View.VISIBLE);
         dBinding.btnIndir.setIconTint(ColorStateList.valueOf(renkIkonKoyu));
         dBinding.btnIndir.setOnClickListener(v -> fotografiGaleriyeIndir(p));
+
+        // Kendi paylaşımı ise önizlemede silme butonu da göster
+        if (p.benimPaylasimim && dBinding.btnIndir.getParent() instanceof LinearLayout) {
+            LinearLayout satir = (LinearLayout) dBinding.btnIndir.getParent();
+            int boyut = Math.round(36 * yogunluk);
+            int icBosluk = Math.round(8 * yogunluk);
+            ImageButton silBtn = new ImageButton(requireContext());
+            silBtn.setImageResource(R.drawable.ic_sil);
+            silBtn.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            silBtn.setImageTintList(ColorStateList.valueOf(renkIkonKoyu));
+            silBtn.setBackgroundColor(Color.TRANSPARENT);
+            silBtn.setContentDescription("Paylaşımı Sil");
+            silBtn.setPadding(icBosluk, icBosluk, icBosluk, icBosluk);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(boyut, boyut);
+            params.setMarginStart(Math.round(4 * yogunluk));
+            satir.addView(silBtn, params);
+            silBtn.setOnClickListener(v -> paylasimiSilOnayla(p, sheet));
+        }
 
         if (!TextUtils.isEmpty(p.konumAdi)) {
             dBinding.tvKonum.setText(p.konumAdi);
@@ -1312,6 +1619,7 @@ public class GirisProfilFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         temaAnimasyonunuDurdur();
+        btnProfildenPaylas = null;
         if (takip != null) takip.durdur();
         binding = null;
     }

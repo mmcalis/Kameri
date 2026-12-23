@@ -293,3 +293,11 @@
   - `AkisTakipYoneticisi` & `AkisAdapter`: Takip durumu senkronizasyonu düzeltildi, kart çerçeveleri ve açıklama görünümü iyileştirildi.
   - `GaleriFragment`: Renk filtresi, Akış ekranıyla uyumlu satır içi kaydırılabilir çubuk yapısına geçirildi.
 - **Doğrulama:** Emülatör üzerinde giriş, profil geçişi, takip, yorum yanıtla/beğen/sil, renk filtresi ve görsel indirme akışları test edildi.
+
+### 23 Aralık 2026 — Profilden Paylaşım Ekleme ve Kalıcı Silme - Kenan Berk Eriş (Üye 3)
+- **Kullanılan Araç:** Gemini
+- **Amaç:** Kullanıcıların kendi profil ekranlarından doğrudan akışa yeni paylaşım ekleyebilmesi ve mevcut paylaşımlarını hem profilden hem herkesin akışından kalıcı olarak silebilmesi.
+- **Yapılanlar:**
+  - `GirisProfilFragment`: Kendi profilinde "Paylaşımlar" başlığı yanına `+` paylaşım ekleme butonu, fotoğraf sıkıştırma, baskın renk / `aiEtiketler` üretimi ve Firestore'a yazma akışı eklendi.
+  - `GirisProfilFragment`: Kart uzun basma ve önizleme ekranına silme ikonu (`ic_sil`) eklenerek paylaşımın `comments`, `likes` ve `favorites` kayıtlarıyla birlikte kalıcı silinmesi sağlandı.
+- **Doğrulama:** Emülatör üzerinde profilden yeni görsel paylaşımı ve silme işleminin Akış ekranına anlık yansıdığı test edildi.
