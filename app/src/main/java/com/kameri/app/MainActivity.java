@@ -24,6 +24,7 @@ import androidx.navigation.ui.NavigationUI;
 import com.kameri.app.bildirim.HaftalikTemizlikBildirimi;
 import com.kameri.app.databinding.ActivityMainBinding;
 import com.kameri.app.ui.TemizlikActivity;
+import com.kameri.app.util.TemaYoneticisi;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -33,6 +34,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        TemaYoneticisi.uygula(this);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());

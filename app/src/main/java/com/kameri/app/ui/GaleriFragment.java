@@ -4,6 +4,7 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -42,6 +43,7 @@ import com.kameri.app.data.AppDatabase;
 import com.kameri.app.databinding.FragmentGaleriBinding;
 import com.kameri.app.renk.RenkAnalizi;
 import com.kameri.app.renk.RenkKurali;
+import com.kameri.app.util.TemaYoneticisi;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -319,6 +321,7 @@ public class GaleriFragment extends Fragment {
     private void renkCubugunuDoldur(FragmentGaleriBinding binding, GaleriAdapter adapter, GaleriArama arama) {
         if (renkCubuguIcerik == null || !isAdded()) return;
         renkCubuguIcerik.removeAllViews();
+        Context ctx = requireContext();
 
         CharSequence sorgu = binding.aramaMetni.getText();
         String kat = kategori(binding.renkSecimi.getCheckedChipId());
@@ -333,13 +336,17 @@ public class GaleriFragment extends Fragment {
 
         float density = getResources().getDisplayMetrics().density;
         int daireBoyut = Math.round(34 * density);
+        int seciliCerceve = TemaYoneticisi.anaMetinRengi(ctx);
+        int normalCerceve = TemaYoneticisi.karanlikModMu(ctx)
+                ? Color.parseColor("#52525B")
+                : Color.parseColor("#D4D4D8");
 
         boolean tumuSecili = (temelRenk == null);
         renkCubuguIcerik.addView(renkOgesiOlustur(
                 "Tümü",
                 parlakCarkOlustur(
                         Math.round((tumuSecili ? 2.5f : 1f) * density),
-                        tumuSecili ? Color.parseColor("#09090B") : Color.parseColor("#D4D4D8")
+                        tumuSecili ? seciliCerceve : normalCerceve
                 ),
                 tumuSecili,
                 daireBoyut,
@@ -360,8 +367,8 @@ public class GaleriFragment extends Fragment {
             bg.setShape(GradientDrawable.OVAL);
             bg.setColor(renk);
             bg.setStroke(
-                    Math.round((secili ? 2.5f : 1f) * density),
-                    secili ? Color.parseColor("#09090B") : Color.parseColor("#D4D4D8")
+                    Math.round((secili ? 2.5f : 1.2f) * density),
+                    secili ? seciliCerceve : normalCerceve
             );
 
             renkCubuguIcerik.addView(renkOgesiOlustur(
@@ -381,26 +388,27 @@ public class GaleriFragment extends Fragment {
 
     private View renkOgesiOlustur(String etiket, GradientDrawable daireBg, boolean secili,
                                   int daireBoyut, float density, View.OnClickListener tiklama) {
-        LinearLayout oge = new LinearLayout(requireContext());
+        Context ctx = requireContext();
+        LinearLayout oge = new LinearLayout(ctx);
         oge.setOrientation(LinearLayout.VERTICAL);
         oge.setGravity(Gravity.CENTER_HORIZONTAL);
         oge.setMinimumWidth(Math.round(64 * density));
         oge.setPadding(Math.round(6 * density), Math.round(4 * density),
                 Math.round(6 * density), Math.round(4 * density));
 
-        View daire = new View(requireContext());
+        View daire = new View(ctx);
         daire.setBackground(daireBg);
         LinearLayout.LayoutParams daireLp = new LinearLayout.LayoutParams(daireBoyut, daireBoyut);
         daireLp.gravity = Gravity.CENTER_HORIZONTAL;
         oge.addView(daire, daireLp);
 
-        TextView tvAd = new TextView(requireContext());
+        TextView tvAd = new TextView(ctx);
         tvAd.setText(etiket);
         tvAd.setSingleLine(true);
         tvAd.setGravity(Gravity.CENTER);
         tvAd.setTextSize(11.5f);
         tvAd.setTypeface(null, secili ? Typeface.BOLD : Typeface.NORMAL);
-        tvAd.setTextColor(secili ? Color.parseColor("#09090B") : Color.parseColor("#52525B"));
+        tvAd.setTextColor(secili ? TemaYoneticisi.anaMetinRengi(ctx) : TemaYoneticisi.ikincilMetinRengi(ctx));
         tvAd.setPadding(0, Math.round(4 * density), 0, 0);
         LinearLayout.LayoutParams adLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);

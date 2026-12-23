@@ -68,6 +68,7 @@ import com.google.firebase.firestore.WriteBatch;
 import com.kameri.app.R;
 import com.kameri.app.databinding.FragmentAkisBinding;
 import com.kameri.app.databinding.ItemAkisPaylasimBinding;
+import com.kameri.app.util.TemaYoneticisi;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -344,7 +345,11 @@ public class AkisFragment extends Fragment {
                 .addOnSuccessListener(snap -> {
                     if (!isAdded() || kullaniciAramaScroll == null || kullaniciAramaIcerik == null) return;
                     kullaniciAramaIcerik.removeAllViews();
+                    Context ctx = requireContext();
                     float d = getResources().getDisplayMetrics().density;
+                    int chipZemin = TemaYoneticisi.karanlikModMu(ctx)
+                            ? Color.parseColor("#27272A")
+                            : Color.parseColor("#F4F4F5");
                     int bulunan = 0;
 
                     for (DocumentSnapshot doc : snap.getDocuments()) {
@@ -357,18 +362,18 @@ public class AkisFragment extends Fragment {
 
                         bulunan++;
                         String uid = doc.getId();
-                        MaterialCardView chip = new MaterialCardView(requireContext());
+                        MaterialCardView chip = new MaterialCardView(ctx);
                         chip.setRadius(18 * d);
                         chip.setCardElevation(0f);
-                        chip.setCardBackgroundColor(Color.parseColor("#F4F4F5"));
+                        chip.setCardBackgroundColor(chipZemin);
                         chip.setStrokeWidth(Math.round(1 * d));
-                        chip.setStrokeColor(Color.parseColor("#D4D4D8"));
+                        chip.setStrokeColor(TemaYoneticisi.kenarlikRengi(ctx));
 
-                        TextView tv = new TextView(requireContext());
+                        TextView tv = new TextView(ctx);
                         tv.setText("@" + kAdi.trim());
                         tv.setTextSize(13f);
                         tv.setTypeface(null, Typeface.BOLD);
-                        tv.setTextColor(Color.parseColor("#09090B"));
+                        tv.setTextColor(TemaYoneticisi.anaMetinRengi(ctx));
                         tv.setPadding(Math.round(12 * d), Math.round(7 * d), Math.round(12 * d), Math.round(7 * d));
                         chip.addView(tv);
 
@@ -488,19 +493,20 @@ public class AkisFragment extends Fragment {
         }
         if (hedefSatir == null || eklemeSirasi < 0) return;
 
+        Context ctx = requireContext();
         float density = getResources().getDisplayMetrics().density;
         int kartBoyut = Math.round(40 * density);
         int carkBoyut = Math.round(22 * density);
 
-        MaterialCardView kart = new MaterialCardView(requireContext());
+        MaterialCardView kart = new MaterialCardView(ctx);
         kart.setRadius(12 * density);
         kart.setCardElevation(0f);
-        kart.setCardBackgroundColor(Color.WHITE);
+        kart.setCardBackgroundColor(TemaYoneticisi.kartZemini(ctx));
         kart.setStrokeWidth(Math.round(1f * density));
-        kart.setStrokeColor(Color.parseColor("#D4D4D8"));
+        kart.setStrokeColor(TemaYoneticisi.kenarlikRengi(ctx));
         kart.setContentDescription("Renk filtresi");
 
-        View cark = new View(requireContext());
+        View cark = new View(ctx);
         cark.setBackground(gokkusagiCarkiOlustur(0, Color.TRANSPARENT));
 
         FrameLayout.LayoutParams carkLp = new FrameLayout.LayoutParams(carkBoyut, carkBoyut);
@@ -631,6 +637,7 @@ public class AkisFragment extends Fragment {
     private void renkCubugunuDoldur() {
         if (renkCubuguIcerik == null || !isAdded()) return;
         renkCubuguIcerik.removeAllViews();
+        Context ctx = requireContext();
 
         Map<String, Integer> mevcutRenkler = new LinkedHashMap<>();
         for (AkisAdapter.Paylasim p : tumListe) {
@@ -647,13 +654,17 @@ public class AkisFragment extends Fragment {
 
         float density = getResources().getDisplayMetrics().density;
         int daireBoyut = Math.round(34 * density);
+        int seciliCerceve = TemaYoneticisi.anaMetinRengi(ctx);
+        int normalCerceve = TemaYoneticisi.karanlikModMu(ctx)
+                ? Color.parseColor("#52525B")
+                : Color.parseColor("#D4D4D8");
 
         boolean tumuSecili = (seciliRenkGrubu == null);
         renkCubuguIcerik.addView(renkCubuguOgesiOlustur(
                 "Tümü",
                 gokkusagiCarkiOlustur(
                         Math.round((tumuSecili ? 2.5f : 1f) * density),
-                        tumuSecili ? Color.parseColor("#09090B") : Color.parseColor("#D4D4D8")
+                        tumuSecili ? seciliCerceve : normalCerceve
                 ),
                 tumuSecili,
                 daireBoyut,
@@ -674,8 +685,8 @@ public class AkisFragment extends Fragment {
             daireBg.setShape(GradientDrawable.OVAL);
             daireBg.setColor(renk);
             daireBg.setStroke(
-                    Math.round((secili ? 2.5f : 1f) * density),
-                    secili ? Color.parseColor("#09090B") : Color.parseColor("#E4E4E7")
+                    Math.round((secili ? 2.5f : 1.2f) * density),
+                    secili ? seciliCerceve : normalCerceve
             );
 
             renkCubuguIcerik.addView(renkCubuguOgesiOlustur(
@@ -695,26 +706,27 @@ public class AkisFragment extends Fragment {
 
     private View renkCubuguOgesiOlustur(String etiket, GradientDrawable daireBg, boolean secili,
                                         int daireBoyut, float density, View.OnClickListener tiklama) {
-        LinearLayout oge = new LinearLayout(requireContext());
+        Context ctx = requireContext();
+        LinearLayout oge = new LinearLayout(ctx);
         oge.setOrientation(LinearLayout.VERTICAL);
         oge.setGravity(Gravity.CENTER_HORIZONTAL);
         oge.setMinimumWidth(Math.round(64 * density));
         oge.setPadding(Math.round(6 * density), Math.round(4 * density),
                 Math.round(6 * density), Math.round(4 * density));
 
-        View daire = new View(requireContext());
+        View daire = new View(ctx);
         daire.setBackground(daireBg);
         LinearLayout.LayoutParams daireLp = new LinearLayout.LayoutParams(daireBoyut, daireBoyut);
         daireLp.gravity = Gravity.CENTER_HORIZONTAL;
         oge.addView(daire, daireLp);
 
-        TextView tvAd = new TextView(requireContext());
+        TextView tvAd = new TextView(ctx);
         tvAd.setText(etiket);
         tvAd.setSingleLine(true);
         tvAd.setGravity(Gravity.CENTER);
         tvAd.setTextSize(11.5f);
         tvAd.setTypeface(null, secili ? Typeface.BOLD : Typeface.NORMAL);
-        tvAd.setTextColor(secili ? Color.parseColor("#09090B") : Color.parseColor("#52525B"));
+        tvAd.setTextColor(secili ? TemaYoneticisi.anaMetinRengi(ctx) : TemaYoneticisi.ikincilMetinRengi(ctx));
         tvAd.setPadding(0, Math.round(4 * density), 0, 0);
         LinearLayout.LayoutParams adLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -745,13 +757,15 @@ public class AkisFragment extends Fragment {
     }
 
     private void renkButonuGorunumunuGuncelle() {
-        if (btnRenkFiltreKarti == null) return;
+        if (btnRenkFiltreKarti == null || !isAdded()) return;
+        Context ctx = requireContext();
         float density = getResources().getDisplayMetrics().density;
+        btnRenkFiltreKarti.setCardBackgroundColor(TemaYoneticisi.kartZemini(ctx));
         if (seciliRenkGrubu != null || renkCubuguAcik) {
-            btnRenkFiltreKarti.setStrokeColor(Color.parseColor("#18181B"));
+            btnRenkFiltreKarti.setStrokeColor(TemaYoneticisi.vurguZemini(ctx));
             btnRenkFiltreKarti.setStrokeWidth(Math.round(1.8f * density));
         } else {
-            btnRenkFiltreKarti.setStrokeColor(Color.parseColor("#D4D4D8"));
+            btnRenkFiltreKarti.setStrokeColor(TemaYoneticisi.kenarlikRengi(ctx));
             btnRenkFiltreKarti.setStrokeWidth(Math.round(1f * density));
         }
     }
@@ -925,18 +939,23 @@ public class AkisFragment extends Fragment {
     }
 
     private void paylasimDetayPaneliniAc(AkisAdapter.Paylasim p, boolean yorumlariAcikBaslat) {
-        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        Context ctx = requireContext();
+        BottomSheetDialog sheet = new BottomSheetDialog(ctx);
         if (sheet.getWindow() != null) {
             sheet.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
         ItemAkisPaylasimBinding dBinding = ItemAkisPaylasimBinding.inflate(getLayoutInflater());
         float yogunluk = getResources().getDisplayMetrics().density;
 
-        int renkAnaYazi = Color.parseColor("#09090B");
-        int renkIkincilYazi = Color.parseColor("#71717A");
-        int renkIkonKoyu = Color.parseColor("#18181B");
-        int renkCerceve = Color.parseColor("#D4D4D8");
-        int renkKalpKirmizi = Color.parseColor("#E11D48");
+        boolean karanlik = TemaYoneticisi.karanlikModMu(ctx);
+        int renkAnaYazi = TemaYoneticisi.anaMetinRengi(ctx);
+        int renkIkincilYazi = TemaYoneticisi.ikincilMetinRengi(ctx);
+        int renkIkon = TemaYoneticisi.anaMetinRengi(ctx);
+        int renkCerceve = TemaYoneticisi.kenarlikRengi(ctx);
+        int renkButonZemin = TemaYoneticisi.kartZemini(ctx);
+        int renkChipZemin = karanlik ? Color.parseColor("#27272A") : Color.parseColor("#F4F4F5");
+        int renkKalpKirmizi = Color.parseColor("#F43F5E");
+        int renkSilKirmizi = karanlik ? Color.parseColor("#F87171") : Color.parseColor("#DC2626");
 
         String yazarEtiket = etiketNormalizeEt(p.yazarAd);
         dBinding.tvYazar.setText(yazarEtiket);
@@ -984,8 +1003,8 @@ public class AkisFragment extends Fragment {
         int baskin = Color.parseColor("#18181B");
         try {
             baskin = Color.parseColor(!TextUtils.isEmpty(p.baskinRenkHex) ? p.baskinRenkHex : "#18181B");
-            dBinding.getRoot().setCardBackgroundColor(ColorUtils.blendARGB(baskin, Color.WHITE, 0.92f));
-            dBinding.getRoot().setStrokeColor(ColorUtils.blendARGB(baskin, Color.WHITE, 0.55f));
+            dBinding.getRoot().setCardBackgroundColor(TemaYoneticisi.tonlaHarmanla(ctx, baskin, 0.92f, 0.84f));
+            dBinding.getRoot().setStrokeColor(TemaYoneticisi.cerceveHarmanla(ctx, baskin));
             dBinding.getRoot().setStrokeWidth(Math.round(1.2f * yogunluk));
         } catch (Exception ignored) {
         }
@@ -999,7 +1018,7 @@ public class AkisFragment extends Fragment {
         }
         dBinding.cardRenkRozeti.setRadius(avatarBoyut / 2f);
         dBinding.cardRenkRozeti.setStrokeWidth(Math.round(1.2f * yogunluk));
-        dBinding.cardRenkRozeti.setStrokeColor(ColorUtils.blendARGB(baskin, Color.WHITE, 0.35f));
+        dBinding.cardRenkRozeti.setStrokeColor(TemaYoneticisi.cerceveHarmanla(ctx, baskin));
         dBinding.cardRenkRozeti.removeAllViews();
         dBinding.cardRenkRozeti.setVisibility(View.VISIBLE);
 
@@ -1007,15 +1026,18 @@ public class AkisFragment extends Fragment {
                 ? p.yazarAvatar
                 : (!TextUtils.isEmpty(p.yazarUid) ? avatarOnbellek.get(p.yazarUid) : null);
         if (yazarAvatar != null) {
-            dBinding.cardRenkRozeti.setCardBackgroundColor(Color.WHITE);
-            ImageView iv = new ImageView(requireContext());
+            dBinding.cardRenkRozeti.setCardBackgroundColor(renkButonZemin);
+            ImageView iv = new ImageView(ctx);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             iv.setImageBitmap(yazarAvatar);
             dBinding.cardRenkRozeti.addView(iv, new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         } else {
-            dBinding.cardRenkRozeti.setCardBackgroundColor(baskin);
-            TextView tvHarf = new TextView(requireContext());
+            int rozetZemin = (karanlik && ColorUtils.calculateLuminance(baskin) < 0.08)
+                    ? Color.parseColor("#3F3F46")
+                    : baskin;
+            dBinding.cardRenkRozeti.setCardBackgroundColor(rozetZemin);
+            TextView tvHarf = new TextView(ctx);
             String harfKaynak = yazarEtiket.length() > 1 ? yazarEtiket.substring(1) : yazarEtiket;
             tvHarf.setText(harfKaynak.substring(0, 1).toUpperCase(Locale.ROOT));
             tvHarf.setGravity(Gravity.CENTER);
@@ -1028,8 +1050,8 @@ public class AkisFragment extends Fragment {
 
         Runnable butonlariYenile = () -> {
             dBinding.btnBegen.setText(String.valueOf(Math.max(0L, p.begeniSayisi)));
-            dBinding.btnBegen.setTextColor(renkIkonKoyu);
-            dBinding.btnBegen.setBackgroundTintList(ColorStateList.valueOf(Color.WHITE));
+            dBinding.btnBegen.setTextColor(renkIkon);
+            dBinding.btnBegen.setBackgroundTintList(ColorStateList.valueOf(renkButonZemin));
             dBinding.btnBegen.setStrokeColor(ColorStateList.valueOf(renkCerceve));
             dBinding.btnBegen.setStrokeWidth(Math.round(yogunluk));
             if (p.begenildiMi) {
@@ -1037,33 +1059,33 @@ public class AkisFragment extends Fragment {
                 dBinding.btnBegen.setIconTint(ColorStateList.valueOf(renkKalpKirmizi));
             } else {
                 dBinding.btnBegen.setIconResource(R.drawable.ic_kalp_bos);
-                dBinding.btnBegen.setIconTint(ColorStateList.valueOf(renkIkonKoyu));
+                dBinding.btnBegen.setIconTint(ColorStateList.valueOf(renkIkon));
             }
 
             dBinding.btnYorum.setText(String.valueOf(Math.max(0L, p.yorumSayisi)));
-            dBinding.btnYorum.setTextColor(renkIkonKoyu);
-            dBinding.btnYorum.setIconTint(ColorStateList.valueOf(renkIkonKoyu));
-            dBinding.btnYorum.setBackgroundTintList(ColorStateList.valueOf(Color.WHITE));
+            dBinding.btnYorum.setTextColor(renkIkon);
+            dBinding.btnYorum.setIconTint(ColorStateList.valueOf(renkIkon));
+            dBinding.btnYorum.setBackgroundTintList(ColorStateList.valueOf(renkButonZemin));
             dBinding.btnYorum.setStrokeColor(ColorStateList.valueOf(renkCerceve));
             dBinding.btnYorum.setStrokeWidth(Math.round(yogunluk));
 
             if (p.favoriMi) {
                 dBinding.btnFavori.setIconResource(R.drawable.ic_favori_dolu);
-                dBinding.btnFavori.setIconTint(ColorStateList.valueOf(renkIkonKoyu));
+                dBinding.btnFavori.setIconTint(ColorStateList.valueOf(renkIkon));
             } else {
                 dBinding.btnFavori.setIconResource(R.drawable.ic_favori_bos);
-                dBinding.btnFavori.setIconTint(ColorStateList.valueOf(renkIkonKoyu));
+                dBinding.btnFavori.setIconTint(ColorStateList.valueOf(renkIkon));
             }
-            dBinding.btnIndir.setIconTint(ColorStateList.valueOf(renkIkonKoyu));
+            dBinding.btnIndir.setIconTint(ColorStateList.valueOf(renkIkon));
         };
         butonlariYenile.run();
         takip.detayButonunuBagla(dBinding.btnTakip, p);
 
-        LinearLayout kapsayici = new LinearLayout(requireContext());
+        LinearLayout kapsayici = new LinearLayout(ctx);
         kapsayici.setOrientation(LinearLayout.VERTICAL);
         kapsayici.addView(dBinding.getRoot());
 
-        LinearLayout inlineYorumAlani = new LinearLayout(requireContext());
+        LinearLayout inlineYorumAlani = new LinearLayout(ctx);
         inlineYorumAlani.setOrientation(LinearLayout.VERTICAL);
         inlineYorumAlani.setVisibility(yorumlariAcikBaslat ? View.VISIBLE : View.GONE);
         inlineYorumAlani.setPadding(Math.round(4 * yogunluk), Math.round(14 * yogunluk),
@@ -1079,14 +1101,14 @@ public class AkisFragment extends Fragment {
         dBinding.tvYazar.setOnClickListener(profilAc);
         dBinding.cardRenkRozeti.setOnClickListener(profilAc);
 
-        TextView tvYorumBaslik = new TextView(requireContext());
+        TextView tvYorumBaslik = new TextView(ctx);
         tvYorumBaslik.setText("Yorumlar");
         tvYorumBaslik.setTextSize(15f);
         tvYorumBaslik.setTypeface(null, Typeface.BOLD);
         tvYorumBaslik.setTextColor(renkAnaYazi);
         inlineYorumAlani.addView(tvYorumBaslik);
 
-        LinearLayout yorumListesiAlani = new LinearLayout(requireContext());
+        LinearLayout yorumListesiAlani = new LinearLayout(ctx);
         yorumListesiAlani.setOrientation(LinearLayout.VERTICAL);
         yorumListesiAlani.setPadding(0, Math.round(8 * yogunluk), 0, Math.round(8 * yogunluk));
         inlineYorumAlani.addView(yorumListesiAlani);
@@ -1094,23 +1116,23 @@ public class AkisFragment extends Fragment {
         final String[] aktifUstYorumId = {null};
         final String[] aktifYanitlananAd = {null};
 
-        LinearLayout yanitBilgiSatir = new LinearLayout(requireContext());
+        LinearLayout yanitBilgiSatir = new LinearLayout(ctx);
         yanitBilgiSatir.setOrientation(LinearLayout.HORIZONTAL);
         yanitBilgiSatir.setGravity(Gravity.CENTER_VERTICAL);
         GradientDrawable yanitBg = new GradientDrawable();
-        yanitBg.setColor(Color.parseColor("#F4F4F5"));
+        yanitBg.setColor(renkChipZemin);
         yanitBg.setCornerRadius(10 * yogunluk);
         yanitBilgiSatir.setBackground(yanitBg);
         yanitBilgiSatir.setPadding(Math.round(12 * yogunluk), Math.round(8 * yogunluk),
                 Math.round(12 * yogunluk), Math.round(8 * yogunluk));
         yanitBilgiSatir.setVisibility(View.GONE);
 
-        TextView tvYanitBilgi = new TextView(requireContext());
+        TextView tvYanitBilgi = new TextView(ctx);
         tvYanitBilgi.setTextSize(12.5f);
-        tvYanitBilgi.setTextColor(renkIkonKoyu);
+        tvYanitBilgi.setTextColor(renkAnaYazi);
         yanitBilgiSatir.addView(tvYanitBilgi, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        TextView btnYanitIptal = new TextView(requireContext());
+        TextView btnYanitIptal = new TextView(ctx);
         btnYanitIptal.setText("✕");
         btnYanitIptal.setTextSize(15f);
         btnYanitIptal.setTextColor(renkAnaYazi);
@@ -1127,16 +1149,18 @@ public class AkisFragment extends Fragment {
         yanitBilgiLp.bottomMargin = Math.round(8 * yogunluk);
         inlineYorumAlani.addView(yanitBilgiSatir, yanitBilgiLp);
 
-        LinearLayout hizliYorumSatir = new LinearLayout(requireContext());
+        LinearLayout hizliYorumSatir = new LinearLayout(ctx);
         hizliYorumSatir.setOrientation(LinearLayout.HORIZONTAL);
         hizliYorumSatir.setGravity(Gravity.CENTER_VERTICAL);
 
-        EditText etHizliYorum = new EditText(requireContext());
+        EditText etHizliYorum = new EditText(ctx);
         etHizliYorum.setHint("Yorum yaz...");
+        etHizliYorum.setTextColor(renkAnaYazi);
+        etHizliYorum.setHintTextColor(renkIkincilYazi);
         etHizliYorum.setTextSize(14f);
         hizliYorumSatir.addView(etHizliYorum, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        MaterialButton btnHizliGonder = new MaterialButton(requireContext());
+        MaterialButton btnHizliGonder = new MaterialButton(ctx);
         btnHizliGonder.setText("Gönder");
         btnHizliGonder.setTextSize(12.5f);
         btnHizliGonder.setInsetTop(0);
@@ -1149,7 +1173,7 @@ public class AkisFragment extends Fragment {
         inlineYorumAlani.addView(hizliYorumSatir);
         kapsayici.addView(inlineYorumAlani);
 
-        ScrollView scroll = new ScrollView(requireContext());
+        ScrollView scroll = new ScrollView(ctx);
         int pad = Math.round(14 * yogunluk);
         scroll.setPadding(pad, pad, pad, pad);
         scroll.addView(kapsayici);
@@ -1175,7 +1199,7 @@ public class AkisFragment extends Fragment {
         btnHizliGonder.setOnClickListener(v -> {
             FirebaseUser kullanici = auth.getCurrentUser();
             if (kullanici == null) {
-                Toast.makeText(requireContext(), "Yorum için giriş yapmalısın.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(ctx, "Yorum için giriş yapmalısın.", Toast.LENGTH_SHORT).show();
                 sheet.dismiss();
                 NavHostFragment.findNavController(this).navigate(R.id.giris_profil_ekrani);
                 return;
@@ -1255,7 +1279,7 @@ public class AkisFragment extends Fragment {
                     butonlariYenile.run();
 
                     if (sirali.isEmpty()) {
-                        TextView bos = new TextView(requireContext());
+                        TextView bos = new TextView(ctx);
                         bos.setText("Henüz yorum yok. İlk yorumu sen yaz!");
                         bos.setTextSize(13.5f);
                         bos.setTextColor(renkIkincilYazi);
@@ -1268,34 +1292,34 @@ public class AkisFragment extends Fragment {
                         boolean yanitMi = !TextUtils.isEmpty(y.ustYorumId);
                         String ad = etiketNormalizeEt(y.yazarAd);
 
-                        LinearLayout satir = new LinearLayout(requireContext());
+                        LinearLayout satir = new LinearLayout(ctx);
                         satir.setOrientation(LinearLayout.VERTICAL);
                         satir.setPadding(Math.round((yanitMi ? 28 : 2) * yogunluk),
                                 Math.round(8 * yogunluk), Math.round(2 * yogunluk), Math.round(8 * yogunluk));
 
-                        LinearLayout ust = new LinearLayout(requireContext());
+                        LinearLayout ust = new LinearLayout(ctx);
                         ust.setOrientation(LinearLayout.HORIZONTAL);
                         ust.setGravity(Gravity.CENTER_VERTICAL);
 
                         int yAvatarBoyut = Math.round(30 * yogunluk);
-                        MaterialCardView yAvatarKart = new MaterialCardView(requireContext());
+                        MaterialCardView yAvatarKart = new MaterialCardView(ctx);
                         yAvatarKart.setRadius(yAvatarBoyut / 2f);
                         yAvatarKart.setCardElevation(0f);
                         yAvatarKart.setStrokeWidth(Math.round(1f * yogunluk));
-                        yAvatarKart.setStrokeColor(Color.parseColor("#E4E4E7"));
-                        yAvatarKart.setCardBackgroundColor(Color.parseColor("#F4F4F5"));
+                        yAvatarKart.setStrokeColor(renkCerceve);
+                        yAvatarKart.setCardBackgroundColor(renkChipZemin);
                         LinearLayout.LayoutParams yAvLp = new LinearLayout.LayoutParams(yAvatarBoyut, yAvatarBoyut);
                         yAvLp.setMarginEnd(Math.round(8 * yogunluk));
 
                         yorumAvatariniDoldur(yAvatarKart, y.yazarUid, ad);
 
-                        TextView tvAd = new TextView(requireContext());
+                        TextView tvAd = new TextView(ctx);
                         tvAd.setText(ad);
                         tvAd.setTextSize(14f);
                         tvAd.setTypeface(null, Typeface.BOLD);
                         tvAd.setTextColor(renkAnaYazi);
 
-                        LinearLayout yazarTiklamaAlani = new LinearLayout(requireContext());
+                        LinearLayout yazarTiklamaAlani = new LinearLayout(ctx);
                         yazarTiklamaAlani.setOrientation(LinearLayout.HORIZONTAL);
                         yazarTiklamaAlani.setGravity(Gravity.CENTER_VERTICAL);
                         yazarTiklamaAlani.setPadding(0, Math.round(2 * yogunluk), Math.round(8 * yogunluk), Math.round(2 * yogunluk));
@@ -1309,13 +1333,13 @@ public class AkisFragment extends Fragment {
                         }
                         ust.addView(yazarTiklamaAlani);
 
-                        TextView tvZaman = new TextView(requireContext());
+                        TextView tvZaman = new TextView(ctx);
                         tvZaman.setText("·  " + zamanFarkiYaz(y.tarih));
                         tvZaman.setTextSize(12f);
                         tvZaman.setTextColor(renkIkincilYazi);
                         ust.addView(tvZaman);
 
-                        TextView tvMetin = new TextView(requireContext());
+                        TextView tvMetin = new TextView(ctx);
                         String gosterilecekMetin = (yanitMi && !TextUtils.isEmpty(y.yanitlananAd))
                                 ? (y.yanitlananAd + " " + (y.metin != null ? y.metin : ""))
                                 : (y.metin != null ? y.metin : "");
@@ -1325,12 +1349,12 @@ public class AkisFragment extends Fragment {
                         tvMetin.setPadding(Math.round(38 * yogunluk), Math.round(4 * yogunluk),
                                 0, Math.round(6 * yogunluk));
 
-                        LinearLayout aksiyonlar = new LinearLayout(requireContext());
+                        LinearLayout aksiyonlar = new LinearLayout(ctx);
                         aksiyonlar.setOrientation(LinearLayout.HORIZONTAL);
                         aksiyonlar.setGravity(Gravity.CENTER_VERTICAL);
                         aksiyonlar.setPadding(Math.round(34 * yogunluk), 0, 0, 0);
 
-                        TextView tvYanitla = yorumAksiyonButonuOlustur("Yanıtla", renkIkonKoyu, yogunluk);
+                        TextView tvYanitla = yorumAksiyonButonuOlustur("Yanıtla", renkIkon, renkChipZemin, yogunluk);
                         tvYanitla.setOnClickListener(v -> {
                             aktifUstYorumId[0] = yanitMi ? y.ustYorumId : y.id;
                             aktifYanitlananAd[0] = ad;
@@ -1345,7 +1369,7 @@ public class AkisFragment extends Fragment {
                         yanitLp.setMarginEnd(Math.round(10 * yogunluk));
                         aksiyonlar.addView(tvYanitla, yanitLp);
 
-                        TextView tvBegen = yorumAksiyonButonuOlustur("♡  " + y.begeniSayisi, renkIkonKoyu, yogunluk);
+                        TextView tvBegen = yorumAksiyonButonuOlustur("♡  " + y.begeniSayisi, renkIkon, renkChipZemin, yogunluk);
                         tvBegen.setOnClickListener(v -> yorumBegenisiniDegistir(postRef, y, sheet));
                         aksiyonlar.addView(tvBegen);
 
@@ -1357,17 +1381,17 @@ public class AkisFragment extends Fragment {
                                         if (!isAdded()) return;
                                         boolean begendi = likeDoc.exists();
                                         tvBegen.setText((begendi ? "♥  " : "♡  ") + y.begeniSayisi);
-                                        tvBegen.setTextColor(begendi ? renkKalpKirmizi : renkIkonKoyu);
+                                        tvBegen.setTextColor(begendi ? renkKalpKirmizi : renkIkon);
                                     });
                         }
 
                         if (mevcutKullanici != null && mevcutKullanici.getUid().equals(y.yazarUid)) {
-                            View bosluk = new View(requireContext());
+                            View bosluk = new View(ctx);
                             aksiyonlar.addView(bosluk, new LinearLayout.LayoutParams(0, 1, 1f));
 
-                            TextView tvSil = yorumAksiyonButonuOlustur("Sil", Color.parseColor("#DC2626"), yogunluk);
+                            TextView tvSil = yorumAksiyonButonuOlustur("Sil", renkSilKirmizi, renkChipZemin, yogunluk);
                             tvSil.setOnClickListener(v ->
-                                    new AlertDialog.Builder(requireContext())
+                                    new AlertDialog.Builder(ctx)
                                             .setTitle("Yorumu Sil")
                                             .setMessage(yanitMi
                                                     ? "Bu yanıtı silmek istediğine emin misin?"
@@ -1403,10 +1427,10 @@ public class AkisFragment extends Fragment {
             LinearLayout satir = (LinearLayout) dBinding.btnIndir.getParent();
             int boyut = Math.round(36 * yogunluk);
             int icBosluk = Math.round(8 * yogunluk);
-            ImageButton silBtn = new ImageButton(requireContext());
+            ImageButton silBtn = new ImageButton(ctx);
             silBtn.setImageResource(R.drawable.ic_sil);
             silBtn.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            silBtn.setImageTintList(ColorStateList.valueOf(renkIkonKoyu));
+            silBtn.setImageTintList(ColorStateList.valueOf(renkIkon));
             silBtn.setBackgroundColor(Color.TRANSPARENT);
             silBtn.setContentDescription("Paylaşımı Sil");
             silBtn.setPadding(icBosluk, icBosluk, icBosluk, icBosluk);
@@ -1482,7 +1506,7 @@ public class AkisFragment extends Fragment {
         }
     }
 
-    private TextView yorumAksiyonButonuOlustur(String metin, int yaziRengi, float yogunluk) {
+    private TextView yorumAksiyonButonuOlustur(String metin, int yaziRengi, int arkaPlan, float yogunluk) {
         TextView tv = new TextView(requireContext());
         tv.setText(metin);
         tv.setTextSize(13f);
@@ -1493,7 +1517,7 @@ public class AkisFragment extends Fragment {
         tv.setPadding(Math.round(12 * yogunluk), Math.round(6 * yogunluk),
                 Math.round(12 * yogunluk), Math.round(6 * yogunluk));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor("#F4F4F5"));
+        bg.setColor(arkaPlan);
         bg.setCornerRadius(17 * yogunluk);
         tv.setBackground(bg);
         return tv;
@@ -1501,8 +1525,9 @@ public class AkisFragment extends Fragment {
 
     private void yorumAvatariniDoldur(MaterialCardView kart, @Nullable String uid, String etiket) {
         kart.removeAllViews();
+        Context ctx = requireContext();
         if (!TextUtils.isEmpty(uid) && avatarOnbellek.containsKey(uid)) {
-            ImageView iv = new ImageView(requireContext());
+            ImageView iv = new ImageView(ctx);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             iv.setImageBitmap(avatarOnbellek.get(uid));
             kart.addView(iv, new ViewGroup.LayoutParams(
@@ -1510,13 +1535,13 @@ public class AkisFragment extends Fragment {
             return;
         }
 
-        TextView tvHarf = new TextView(requireContext());
+        TextView tvHarf = new TextView(ctx);
         String harfKaynak = etiket.length() > 1 ? etiket.substring(1) : etiket;
         tvHarf.setText(harfKaynak.substring(0, 1).toUpperCase(Locale.ROOT));
         tvHarf.setGravity(Gravity.CENTER);
         tvHarf.setTextSize(12.5f);
         tvHarf.setTypeface(null, Typeface.BOLD);
-        tvHarf.setTextColor(Color.parseColor("#18181B"));
+        tvHarf.setTextColor(TemaYoneticisi.anaMetinRengi(ctx));
         kart.addView(tvHarf, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -1688,39 +1713,41 @@ public class AkisFragment extends Fragment {
                 });
     }
 
+    private void filtreButonunuBoya(MaterialButton btn, boolean secili, int seciliArkaPlan,
+                                    int seciliYazi, int normalArkaPlan, int normalYazi, int cerceve, int kalinlik) {
+        if (secili) {
+            btn.setBackgroundTintList(ColorStateList.valueOf(seciliArkaPlan));
+            btn.setTextColor(seciliYazi);
+            btn.setIconTint(ColorStateList.valueOf(seciliYazi));
+            btn.setStrokeWidth(0);
+        } else {
+            btn.setBackgroundTintList(ColorStateList.valueOf(normalArkaPlan));
+            btn.setTextColor(normalYazi);
+            btn.setIconTint(ColorStateList.valueOf(normalYazi));
+            btn.setStrokeColor(ColorStateList.valueOf(cerceve));
+            btn.setStrokeWidth(kalinlik);
+        }
+    }
+
     private void filtreButonlariniGuncelle() {
-        if (binding == null) return;
-        int seciliArkaPlan = Color.parseColor("#18181B");
-        int seciliYazi = Color.WHITE;
-        int normalArkaPlan = Color.WHITE;
-        int normalYazi = Color.parseColor("#18181B");
-        int cerceve = Color.parseColor("#D4D4D8");
+        if (binding == null || !isAdded()) return;
+        Context ctx = requireContext();
+        int seciliArkaPlan = TemaYoneticisi.vurguZemini(ctx);
+        int seciliYazi = TemaYoneticisi.vurguUstuRengi(ctx);
+        int normalArkaPlan = TemaYoneticisi.kartZemini(ctx);
+        int normalYazi = TemaYoneticisi.anaMetinRengi(ctx);
+        int cerceve = TemaYoneticisi.kenarlikRengi(ctx);
         int kalinlik = Math.round(getResources().getDisplayMetrics().density);
 
-        if (sadeceFavoriler) {
-            binding.btnFiltreFavoriler.setBackgroundTintList(ColorStateList.valueOf(seciliArkaPlan));
-            binding.btnFiltreFavoriler.setTextColor(seciliYazi);
-            binding.btnFiltreFavoriler.setIconTint(ColorStateList.valueOf(seciliYazi));
-            binding.btnFiltreFavoriler.setStrokeWidth(0);
+        boolean takipSecili = takip != null && takip.filtreAcikMi();
+        boolean tumuSecili = !sadeceFavoriler && !takipSecili;
 
-            binding.btnFiltreTumu.setBackgroundTintList(ColorStateList.valueOf(normalArkaPlan));
-            binding.btnFiltreTumu.setTextColor(normalYazi);
-            binding.btnFiltreTumu.setIconTint(ColorStateList.valueOf(normalYazi));
-            binding.btnFiltreTumu.setStrokeColor(ColorStateList.valueOf(cerceve));
-            binding.btnFiltreTumu.setStrokeWidth(kalinlik);
-        } else {
-            binding.btnFiltreTumu.setBackgroundTintList(ColorStateList.valueOf(seciliArkaPlan));
-            binding.btnFiltreTumu.setTextColor(seciliYazi);
-            binding.btnFiltreTumu.setIconTint(ColorStateList.valueOf(seciliYazi));
-            binding.btnFiltreTumu.setStrokeWidth(0);
-
-            binding.btnFiltreFavoriler.setBackgroundTintList(ColorStateList.valueOf(normalArkaPlan));
-            binding.btnFiltreFavoriler.setTextColor(normalYazi);
-            binding.btnFiltreFavoriler.setIconTint(ColorStateList.valueOf(normalYazi));
-            binding.btnFiltreFavoriler.setStrokeColor(ColorStateList.valueOf(cerceve));
-            binding.btnFiltreFavoriler.setStrokeWidth(kalinlik);
-        }
-        takip.filtreButonlariniBoya(binding.btnFiltreTumu, binding.btnFiltreTakip);
+        filtreButonunuBoya(binding.btnFiltreTumu, tumuSecili,
+                seciliArkaPlan, seciliYazi, normalArkaPlan, normalYazi, cerceve, kalinlik);
+        filtreButonunuBoya(binding.btnFiltreFavoriler, sadeceFavoriler,
+                seciliArkaPlan, seciliYazi, normalArkaPlan, normalYazi, cerceve, kalinlik);
+        filtreButonunuBoya(binding.btnFiltreTakip, takipSecili,
+                seciliArkaPlan, seciliYazi, normalArkaPlan, normalYazi, cerceve, kalinlik);
     }
 
     private void favorileriYukle() {

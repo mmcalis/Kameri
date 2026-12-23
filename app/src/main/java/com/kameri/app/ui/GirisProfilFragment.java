@@ -23,6 +23,7 @@ import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
@@ -37,11 +38,15 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.graphics.ColorUtils;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.palette.graphics.Palette;
 import androidx.recyclerview.widget.StaggeredGridLayoutManager;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
@@ -52,6 +57,8 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.firestore.WriteBatch;
 import com.kameri.app.R;
@@ -59,6 +66,7 @@ import com.kameri.app.databinding.FragmentGirisProfilBinding;
 import com.kameri.app.databinding.ItemAkisPaylasimBinding;
 import com.kameri.app.util.KayitliHesapYoneticisi;
 import com.kameri.app.util.TakipServisi;
+import com.kameri.app.util.TemaYoneticisi;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -158,6 +166,7 @@ public class GirisProfilFragment extends Fragment {
         binding.alanTakip.setOnClickListener(v -> takipListesiniAc(goruntulenenUid(), false));
 
         // Köşedeki ayarlar ikonu ve ayarlardan dönüş
+        binding.btnProfilAyarlar.setColorFilter(TemaYoneticisi.anaMetinRengi(requireContext()));
         binding.btnProfilAyarlar.setOnClickListener(v -> ayarlarMenusunuAc());
         binding.btnAyarlardanDon.setOnClickListener(v -> ayarlarGorunumunuAyarla(false));
 
@@ -205,11 +214,12 @@ public class GirisProfilFragment extends Fragment {
         int index = parent.indexOfChild(binding.paylasimlarBaslik);
         if (index < 0) return;
 
+        Context ctx = requireContext();
         float d = getResources().getDisplayMetrics().density;
         ViewGroup.MarginLayoutParams eskiLp =
                 (ViewGroup.MarginLayoutParams) binding.paylasimlarBaslik.getLayoutParams();
 
-        LinearLayout baslikSatiri = new LinearLayout(requireContext());
+        LinearLayout baslikSatiri = new LinearLayout(ctx);
         baslikSatiri.setOrientation(LinearLayout.HORIZONTAL);
         baslikSatiri.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams satirLp = new LinearLayout.LayoutParams(
@@ -223,16 +233,16 @@ public class GirisProfilFragment extends Fragment {
         baslikSatiri.addView(binding.paylasimlarBaslik, baslikLp);
 
         int boyut = Math.round(34 * d);
-        TextView btnArti = new TextView(requireContext());
+        TextView btnArti = new TextView(ctx);
         btnArti.setText("+");
         btnArti.setGravity(Gravity.CENTER);
         btnArti.setTextSize(20f);
         btnArti.setTypeface(null, Typeface.BOLD);
-        btnArti.setTextColor(Color.WHITE);
+        btnArti.setTextColor(TemaYoneticisi.vurguUstuRengi(ctx));
         btnArti.setContentDescription("Akışa Yeni Paylaşım Ekle");
         GradientDrawable artiBg = new GradientDrawable();
         artiBg.setShape(GradientDrawable.OVAL);
-        artiBg.setColor(Color.parseColor("#18181B"));
+        artiBg.setColor(TemaYoneticisi.vurguZemini(ctx));
         btnArti.setBackground(artiBg);
         btnArti.setOnClickListener(v -> profildenPaylasimBaslat());
 
@@ -340,15 +350,23 @@ public class GirisProfilFragment extends Fragment {
 
             db.collection("posts").add(post)
                     .addOnSuccessListener(ref -> {
-                        yukleniyorAyarla(false);
-                        Toast.makeText(appContext, "Anı akışta paylaşıldı!", Toast.LENGTH_SHORT).show();
-                        if (isAdded() && binding != null) {
-                            kullaniciPaylasimlariniYukle(kullanici.getUid());
+                        if (getActivity() != null) {
+                            getActivity().runOnUiThread(() -> {
+                                yukleniyorAyarla(false);
+                                Toast.makeText(appContext, "Anı akışta paylaşıldı!", Toast.LENGTH_SHORT).show();
+                                if (isAdded() && binding != null) {
+                                    kullaniciPaylasimlariniYukle(kullanici.getUid());
+                                }
+                            });
                         }
                     })
                     .addOnFailureListener(e -> {
-                        yukleniyorAyarla(false);
-                        Toast.makeText(appContext, "Paylaşım hatası: " + e.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
+                        if (getActivity() != null) {
+                            getActivity().runOnUiThread(() -> {
+                                yukleniyorAyarla(false);
+                                Toast.makeText(appContext, "Paylaşım hatası: " + e.getLocalizedMessage(), Toast.LENGTH_SHORT).show();
+                            });
+                        }
                     });
         }).start();
     }
@@ -471,21 +489,30 @@ public class GirisProfilFragment extends Fragment {
     }
 
     private void ayarlarMenusunuAc() {
-        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        Context ctx = requireContext();
+        BottomSheetDialog sheet = new BottomSheetDialog(ctx);
         float density = getResources().getDisplayMetrics().density;
         int pad = Math.round(16 * density);
 
-        LinearLayout kok = new LinearLayout(requireContext());
+        LinearLayout kok = new LinearLayout(ctx);
         kok.setOrientation(LinearLayout.VERTICAL);
         kok.setPadding(pad, pad, pad, pad);
 
-        TextView baslik = new TextView(requireContext());
+        TextView baslik = new TextView(ctx);
         baslik.setText("Hesap ve Ayarlar");
         baslik.setTextSize(16f);
         baslik.setTypeface(null, Typeface.BOLD);
-        baslik.setTextColor(Color.parseColor("#09090B"));
+        baslik.setTextColor(TemaYoneticisi.anaMetinRengi(ctx));
         baslik.setPadding(Math.round(4 * density), 0, 0, Math.round(10 * density));
         kok.addView(baslik);
+
+        String temaButonMetni = TemaYoneticisi.karanlikModMu(ctx)
+                ? "Açık Moda Geç"
+                : "Karanlık Moda Geç";
+        kok.addView(menuButonuOlustur(temaButonMetni, false, v -> {
+            sheet.dismiss();
+            TemaYoneticisi.tekTiklaDegistir(ctx);
+        }));
 
         kok.addView(menuButonuOlustur("Profili Düzenle ve Güvenlik", false, v -> {
             sheet.dismiss();
@@ -511,13 +538,17 @@ public class GirisProfilFragment extends Fragment {
     }
 
     private MaterialButton menuButonuOlustur(String metin, boolean kirmizi, View.OnClickListener tiklama) {
-        MaterialButton btn = new MaterialButton(requireContext(), null,
+        Context ctx = requireContext();
+        MaterialButton btn = new MaterialButton(ctx, null,
                 com.google.android.material.R.attr.materialButtonOutlinedStyle);
         btn.setText(metin);
         btn.setAllCaps(false);
         btn.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        btn.setTextColor(kirmizi ? Color.parseColor("#DC2626") : Color.parseColor("#18181B"));
-        btn.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#E4E4E7")));
+        int kirmiziRenk = TemaYoneticisi.karanlikModMu(ctx)
+                ? Color.parseColor("#F87171")
+                : Color.parseColor("#DC2626");
+        btn.setTextColor(kirmizi ? kirmiziRenk : TemaYoneticisi.anaMetinRengi(ctx));
+        btn.setStrokeColor(ColorStateList.valueOf(TemaYoneticisi.kenarlikRengi(ctx)));
         btn.setOnClickListener(tiklama);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -542,18 +573,57 @@ public class GirisProfilFragment extends Fragment {
         return kullanici != null ? kullanici.getUid() : null;
     }
 
-    private void ekraniGuncelle() {
+    /** Profil kartındaki tüm başlık ve etiketlerin gece/gündüz modunda net okunmasını sağlar. */
+    private void profilYaziRenkleriniGuncelle(Context ctx) {
         if (binding == null) return;
+        int anaYazi = TemaYoneticisi.anaMetinRengi(ctx);
+        int ikincilYazi = TemaYoneticisi.ikincilMetinRengi(ctx);
+
+        binding.tvProfilKullaniciAdi.setTextColor(anaYazi);
+        binding.tvProfilAd.setTextColor(ikincilYazi);
+        binding.tvProfilBiyografi.setTextColor(anaYazi);
+        binding.tvGonderiSayisi.setTextColor(anaYazi);
+        binding.tvTakipciSayisi.setTextColor(anaYazi);
+        binding.tvTakipSayisi.setTextColor(anaYazi);
+        binding.paylasimlarBaslik.setTextColor(anaYazi);
+        binding.tvProfilPaylasimBos.setTextColor(ikincilYazi);
+        binding.btnProfilAyarlar.setColorFilter(anaYazi);
+
+        altEtiketleriRenklendir(binding.alanTakipci, binding.tvTakipciSayisi, ikincilYazi);
+        altEtiketleriRenklendir(binding.alanTakip, binding.tvTakipSayisi, ikincilYazi);
+        if (binding.tvGonderiSayisi.getParent() instanceof ViewGroup) {
+            altEtiketleriRenklendir((ViewGroup) binding.tvGonderiSayisi.getParent(),
+                    binding.tvGonderiSayisi, ikincilYazi);
+        }
+        altEtiketleriRenklendir(binding.renkPaletiAlani, null, ikincilYazi);
+    }
+
+    private void altEtiketleriRenklendir(@Nullable ViewGroup grup, @Nullable View haricView, int renk) {
+        if (grup == null) return;
+        for (int i = 0; i < grup.getChildCount(); i++) {
+            View child = grup.getChildAt(i);
+            if (child instanceof TextView && child != haricView) {
+                ((TextView) child).setTextColor(renk);
+            }
+        }
+    }
+
+    private void ekraniGuncelle() {
+        if (binding == null || !isAdded()) return;
+        Context ctx = requireContext();
+        profilYaziRenkleriniGuncelle(ctx);
         takip.kullaniciyiEsitle();
         FirebaseUser kullanici = auth.getCurrentUser();
         baskasininProfili = !TextUtils.isEmpty(hedefUid)
                 && (kullanici == null || !hedefUid.equals(kullanici.getUid()));
 
+        paylasimAdapter.setProfilSilButonuGoster(!baskasininProfili);
+
         if (!baskasininProfili && kullanici == null) {
             temaAnimasyonunuDurdur();
             binding.girisAlani.setVisibility(View.VISIBLE);
             binding.profilAlani.setVisibility(View.GONE);
-            binding.profilScroll.setBackgroundColor(Color.WHITE);
+            binding.profilScroll.setBackgroundColor(TemaYoneticisi.zeminRengi(ctx));
             kayitliHesaplariGoster();
             return;
         }
@@ -606,33 +676,34 @@ public class GirisProfilFragment extends Fragment {
 
     private void takipListesiniAc(@Nullable String uid, boolean takipciMi) {
         if (TextUtils.isEmpty(uid)) return;
-        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        Context ctx = requireContext();
+        BottomSheetDialog sheet = new BottomSheetDialog(ctx);
         float density = getResources().getDisplayMetrics().density;
         int pad = Math.round(18 * density);
 
-        LinearLayout kok = new LinearLayout(requireContext());
+        LinearLayout kok = new LinearLayout(ctx);
         kok.setOrientation(LinearLayout.VERTICAL);
         kok.setPadding(pad, pad, pad, pad);
 
-        TextView baslik = new TextView(requireContext());
+        TextView baslik = new TextView(ctx);
         baslik.setText(takipciMi ? "Takipçiler" : "Takip Edilenler");
         baslik.setTextSize(17f);
         baslik.setTypeface(null, Typeface.BOLD);
-        baslik.setTextColor(Color.parseColor("#09090B"));
+        baslik.setTextColor(TemaYoneticisi.anaMetinRengi(ctx));
         kok.addView(baslik);
 
-        TextView durum = new TextView(requireContext());
+        TextView durum = new TextView(ctx);
         durum.setText("Yükleniyor...");
         durum.setTextSize(13f);
-        durum.setTextColor(Color.parseColor("#71717A"));
+        durum.setTextColor(TemaYoneticisi.ikincilMetinRengi(ctx));
         durum.setPadding(0, Math.round(12 * density), 0, Math.round(8 * density));
         kok.addView(durum);
 
-        LinearLayout listeAlani = new LinearLayout(requireContext());
+        LinearLayout listeAlani = new LinearLayout(ctx);
         listeAlani.setOrientation(LinearLayout.VERTICAL);
         kok.addView(listeAlani);
 
-        ScrollView scroll = new ScrollView(requireContext());
+        ScrollView scroll = new ScrollView(ctx);
         scroll.addView(kok);
         sheet.setContentView(scroll);
         sheet.show();
@@ -666,20 +737,24 @@ public class GirisProfilFragment extends Fragment {
     }
 
     private View takipSatiriOlustur(String kisiUid, String etiket, @Nullable String fotoBase64, BottomSheetDialog sheet) {
+        Context ctx = requireContext();
         float density = getResources().getDisplayMetrics().density;
-        LinearLayout satir = new LinearLayout(requireContext());
+        LinearLayout satir = new LinearLayout(ctx);
         satir.setOrientation(LinearLayout.HORIZONTAL);
         satir.setGravity(Gravity.CENTER_VERTICAL);
         int dikeyPad = Math.round(10 * density);
         satir.setPadding(0, dikeyPad, 0, dikeyPad);
 
         int avatarBoyut = Math.round(38 * density);
-        MaterialCardView avatarKart = new MaterialCardView(requireContext());
+        int avatarZemin = TemaYoneticisi.karanlikModMu(ctx)
+                ? Color.parseColor("#27272A")
+                : Color.parseColor("#F4F4F5");
+        MaterialCardView avatarKart = new MaterialCardView(ctx);
         avatarKart.setRadius(avatarBoyut / 2f);
         avatarKart.setCardElevation(0f);
         avatarKart.setStrokeWidth(Math.round(1 * density));
-        avatarKart.setStrokeColor(Color.parseColor("#E4E4E7"));
-        avatarKart.setCardBackgroundColor(Color.parseColor("#F4F4F5"));
+        avatarKart.setStrokeColor(TemaYoneticisi.kenarlikRengi(ctx));
+        avatarKart.setCardBackgroundColor(avatarZemin);
         LinearLayout.LayoutParams avatarLp = new LinearLayout.LayoutParams(avatarBoyut, avatarBoyut);
         avatarLp.setMarginEnd(Math.round(12 * density));
 
@@ -692,36 +767,36 @@ public class GirisProfilFragment extends Fragment {
             }
         }
         if (bmp != null) {
-            ImageView iv = new ImageView(requireContext());
+            ImageView iv = new ImageView(ctx);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             iv.setImageBitmap(bmp);
             avatarKart.addView(iv, new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         } else {
-            TextView tvHarf = new TextView(requireContext());
+            TextView tvHarf = new TextView(ctx);
             String harf = etiket.length() > 1 ? etiket.substring(1, 2).toUpperCase(Locale.ROOT) : "K";
             tvHarf.setText(harf);
             tvHarf.setGravity(Gravity.CENTER);
             tvHarf.setTextSize(15f);
             tvHarf.setTypeface(null, Typeface.BOLD);
-            tvHarf.setTextColor(Color.parseColor("#18181B"));
+            tvHarf.setTextColor(TemaYoneticisi.anaMetinRengi(ctx));
             avatarKart.addView(tvHarf, new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
         satir.addView(avatarKart, avatarLp);
 
-        TextView tvEtiket = new TextView(requireContext());
+        TextView tvEtiket = new TextView(ctx);
         tvEtiket.setText(etiket);
         tvEtiket.setTextSize(14.5f);
         tvEtiket.setTypeface(null, Typeface.BOLD);
-        tvEtiket.setTextColor(Color.parseColor("#09090B"));
+        tvEtiket.setTextColor(TemaYoneticisi.anaMetinRengi(ctx));
         LinearLayout.LayoutParams etiketLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         satir.addView(tvEtiket, etiketLp);
 
-        TextView tvGit = new TextView(requireContext());
+        TextView tvGit = new TextView(ctx);
         tvGit.setText("Profili Gör");
         tvGit.setTextSize(12f);
-        tvGit.setTextColor(Color.parseColor("#71717A"));
+        tvGit.setTextColor(TemaYoneticisi.ikincilMetinRengi(ctx));
         satir.addView(tvGit);
 
         satir.setOnClickListener(v -> {
@@ -773,7 +848,17 @@ public class GirisProfilFragment extends Fragment {
 
                         Long begeni = doc.getLong("begeniSayisi");
                         p.begeniSayisi = begeni != null ? Math.max(0L, begeni) : 0L;
+                        p.yorumSayisi = 0L;
                         tumProfilPaylasimlari.add(p);
+
+                        db.collection("posts").document(p.id).collection("comments").get()
+                                .addOnSuccessListener(cSnap -> p.yorumSayisi = cSnap.size());
+
+                        if (aktif != null) {
+                            db.collection("posts").document(p.id)
+                                    .collection("likes").document(aktif.getUid()).get()
+                                    .addOnSuccessListener(lDoc -> p.begenildiMi = lDoc.exists());
+                        }
 
                         if (!TextUtils.isEmpty(p.baskinRenkHex) && profilRenkPaleti.size() < 8) {
                             profilRenkPaleti.add(p.baskinRenkHex.toUpperCase(Locale.ROOT));
@@ -819,7 +904,8 @@ public class GirisProfilFragment extends Fragment {
     }
 
     private void renkPaletiniCiz() {
-        if (binding == null) return;
+        if (binding == null || !isAdded()) return;
+        Context ctx = requireContext();
         binding.renkPaletiSeridi.removeAllViews();
         if (profilRenkPaleti.isEmpty()) {
             binding.renkPaletiAlani.setVisibility(View.GONE);
@@ -830,19 +916,24 @@ public class GirisProfilFragment extends Fragment {
         int boyut = Math.round(22 * density);
         int bosluk = Math.round(4 * density);
 
+        int seciliCerceve = TemaYoneticisi.anaMetinRengi(ctx);
+        int normalCerceve = TemaYoneticisi.karanlikModMu(ctx)
+                ? Color.parseColor("#52525B")
+                : Color.parseColor("#D4D4D8");
+
         boolean tumuSecili = (seciliRenkHex == null);
-        TextView tvTumu = new TextView(requireContext());
+        TextView tvTumu = new TextView(ctx);
         tvTumu.setText("Tümü");
         tvTumu.setTextSize(11.5f);
         tvTumu.setTypeface(null, Typeface.BOLD);
-        tvTumu.setTextColor(tumuSecili ? Color.WHITE : Color.parseColor("#18181B"));
+        tvTumu.setTextColor(tumuSecili ? TemaYoneticisi.vurguUstuRengi(ctx) : TemaYoneticisi.anaMetinRengi(ctx));
         tvTumu.setPadding(Math.round(10 * density), Math.round(4 * density),
                 Math.round(10 * density), Math.round(4 * density));
         GradientDrawable tumuBg = new GradientDrawable();
         tumuBg.setCornerRadius(14 * density);
-        tumuBg.setColor(tumuSecili ? Color.parseColor("#18181B") : Color.WHITE);
+        tumuBg.setColor(tumuSecili ? TemaYoneticisi.vurguZemini(ctx) : TemaYoneticisi.kartZemini(ctx));
         tumuBg.setStroke(Math.round(1f * density),
-                tumuSecili ? Color.parseColor("#18181B") : Color.parseColor("#D4D4D8"));
+                tumuSecili ? TemaYoneticisi.vurguZemini(ctx) : normalCerceve);
         tvTumu.setBackground(tumuBg);
         tvTumu.setOnClickListener(v -> {
             seciliRenkHex = null;
@@ -858,13 +949,13 @@ public class GirisProfilFragment extends Fragment {
             try {
                 int renk = Color.parseColor(hex);
                 boolean secili = hex.equalsIgnoreCase(seciliRenkHex);
-                View nokta = new View(requireContext());
+                View nokta = new View(ctx);
                 GradientDrawable bg = new GradientDrawable();
                 bg.setShape(GradientDrawable.OVAL);
                 bg.setColor(renk);
                 bg.setStroke(
-                        Math.round((secili ? 2f : 1f) * density),
-                        secili ? Color.parseColor("#09090B") : Color.parseColor("#D4D4D8")
+                        Math.round((secili ? 2.2f : 1.2f) * density),
+                        secili ? seciliCerceve : normalCerceve
                 );
                 nokta.setBackground(bg);
                 nokta.setOnClickListener(v -> {
@@ -883,7 +974,7 @@ public class GirisProfilFragment extends Fragment {
 
     /** Önce kullanıcının profil fotoğrafındaki baskın renge, yoksa paylaşım paletine göre tema animasyonu başlatır. */
     private void profilTemaAnimasyonunuBaslat() {
-        if (binding == null) return;
+        if (binding == null || !isAdded()) return;
         if (profilSahibiAvatar != null) {
             Palette.from(profilSahibiAvatar).generate(palette -> {
                 if (palette != null && isAdded()) {
@@ -903,22 +994,26 @@ public class GirisProfilFragment extends Fragment {
             } catch (Exception ignored) {
             }
         }
-        if (renkler.isEmpty()) return;
+        if (renkler.isEmpty()) {
+            binding.profilScroll.setBackgroundColor(TemaYoneticisi.zeminRengi(requireContext()));
+            return;
+        }
         int renk1 = renkler.get(0);
         int renk2 = renkler.size() > 1 ? renkler.get(1) : ColorUtils.blendARGB(renk1, Color.WHITE, 0.45f);
         nefesAlanTemaAnimasyonuCalistir(renk1, renk2);
     }
 
     private void nefesAlanTemaAnimasyonuCalistir(int renk1, int renk2) {
-        if (binding == null) return;
+        if (binding == null || !isAdded()) return;
+        Context ctx = requireContext();
         temaAnimasyonunuDurdur();
 
-        int acik1 = ColorUtils.blendARGB(renk1, Color.WHITE, 0.72f);
-        int acik2 = ColorUtils.blendARGB(renk2, Color.WHITE, 0.78f);
-        int acik3 = ColorUtils.blendARGB(renk1, Color.WHITE, 0.90f);
-        int cerceve1 = ColorUtils.blendARGB(renk1, Color.WHITE, 0.35f);
-        int cerceve2 = ColorUtils.blendARGB(renk2, Color.WHITE, 0.45f);
-        int zeminRengi = ColorUtils.blendARGB(renk1, Color.WHITE, 0.94f);
+        int acik1 = TemaYoneticisi.tonlaHarmanla(ctx, renk1, 0.72f, 0.74f);
+        int acik2 = TemaYoneticisi.tonlaHarmanla(ctx, renk2, 0.78f, 0.80f);
+        int acik3 = TemaYoneticisi.tonlaHarmanla(ctx, renk1, 0.90f, 0.88f);
+        int cerceve1 = TemaYoneticisi.cerceveHarmanla(ctx, renk1);
+        int cerceve2 = TemaYoneticisi.cerceveHarmanla(ctx, renk2);
+        int zeminRengi = TemaYoneticisi.tonlaHarmanla(ctx, renk1, 0.94f, 0.92f);
 
         binding.profilScroll.setBackgroundColor(zeminRengi);
 
@@ -953,31 +1048,44 @@ public class GirisProfilFragment extends Fragment {
     }
 
     private void paylasimOnizlemeAc(AkisAdapter.Paylasim p) {
-        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        Context ctx = requireContext();
+        BottomSheetDialog sheet = new BottomSheetDialog(ctx);
+        if (sheet.getWindow() != null) {
+            sheet.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
         ItemAkisPaylasimBinding dBinding = ItemAkisPaylasimBinding.inflate(getLayoutInflater());
         float yogunluk = getResources().getDisplayMetrics().density;
-        int renkIkonKoyu = Color.parseColor("#18181B");
+
+        boolean karanlik = TemaYoneticisi.karanlikModMu(ctx);
+        int renkAna = TemaYoneticisi.anaMetinRengi(ctx);
+        int renkIkincil = TemaYoneticisi.ikincilMetinRengi(ctx);
+        int renkCerceve = TemaYoneticisi.kenarlikRengi(ctx);
+        int renkButonZemin = TemaYoneticisi.kartZemini(ctx);
+        int renkChipZemin = karanlik ? Color.parseColor("#27272A") : Color.parseColor("#F4F4F5");
+        int renkKalpKirmizi = Color.parseColor("#F43F5E");
+        int renkSilKirmizi = karanlik ? Color.parseColor("#F87171") : Color.parseColor("#DC2626");
 
         String etiket = !TextUtils.isEmpty(p.yazarAd) ? p.yazarAd : profilSahibiEtiket;
         dBinding.tvYazar.setText(etiket);
+        dBinding.tvYazar.setTextColor(renkAna);
         dBinding.tvYazar.setTextSize(16f);
         dBinding.tvYazar.setTypeface(null, Typeface.BOLD);
         dBinding.btnTakip.setVisibility(View.GONE);
-        dBinding.btnBegen.setVisibility(View.GONE);
-        dBinding.btnYorum.setVisibility(View.GONE);
         dBinding.btnFavori.setVisibility(View.GONE);
+        dBinding.btnBegen.setVisibility(View.VISIBLE);
+        dBinding.btnYorum.setVisibility(View.VISIBLE);
         dBinding.btnIndir.setVisibility(View.VISIBLE);
-        dBinding.btnIndir.setIconTint(ColorStateList.valueOf(renkIkonKoyu));
+        dBinding.btnIndir.setIconTint(ColorStateList.valueOf(renkAna));
         dBinding.btnIndir.setOnClickListener(v -> fotografiGaleriyeIndir(p));
 
         if (p.benimPaylasimim && dBinding.btnIndir.getParent() instanceof LinearLayout) {
             LinearLayout satir = (LinearLayout) dBinding.btnIndir.getParent();
             int boyut = Math.round(36 * yogunluk);
             int icBosluk = Math.round(8 * yogunluk);
-            ImageButton silBtn = new ImageButton(requireContext());
+            ImageButton silBtn = new ImageButton(ctx);
             silBtn.setImageResource(R.drawable.ic_sil);
             silBtn.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            silBtn.setImageTintList(ColorStateList.valueOf(renkIkonKoyu));
+            silBtn.setImageTintList(ColorStateList.valueOf(renkSilKirmizi));
             silBtn.setBackgroundColor(Color.TRANSPARENT);
             silBtn.setContentDescription("Paylaşımı Sil");
             silBtn.setPadding(icBosluk, icBosluk, icBosluk, icBosluk);
@@ -989,6 +1097,7 @@ public class GirisProfilFragment extends Fragment {
 
         if (!TextUtils.isEmpty(p.konumAdi)) {
             dBinding.tvKonum.setText(p.konumAdi);
+            dBinding.tvKonum.setTextColor(renkIkincil);
             dBinding.tvKonum.setVisibility(View.VISIBLE);
         } else {
             dBinding.tvKonum.setVisibility(View.GONE);
@@ -996,6 +1105,7 @@ public class GirisProfilFragment extends Fragment {
 
         if (!TextUtils.isEmpty(p.notMetni)) {
             dBinding.tvNot.setText(p.notMetni);
+            dBinding.tvNot.setTextColor(renkAna);
             dBinding.tvNot.setVisibility(View.VISIBLE);
         } else {
             dBinding.tvNot.setVisibility(View.GONE);
@@ -1003,7 +1113,7 @@ public class GirisProfilFragment extends Fragment {
 
         dBinding.ivPaylasimFoto.setAdjustViewBounds(true);
         dBinding.ivPaylasimFoto.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        dBinding.ivPaylasimFoto.setMaxHeight(Math.round(460 * yogunluk));
+        dBinding.ivPaylasimFoto.setMaxHeight(Math.round(420 * yogunluk));
         ViewGroup.LayoutParams fotoParams = dBinding.ivPaylasimFoto.getLayoutParams();
         fotoParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
         dBinding.ivPaylasimFoto.setLayoutParams(fotoParams);
@@ -1025,8 +1135,8 @@ public class GirisProfilFragment extends Fragment {
         int baskin = Color.parseColor("#18181B");
         try {
             baskin = Color.parseColor(!TextUtils.isEmpty(p.baskinRenkHex) ? p.baskinRenkHex : "#18181B");
-            dBinding.getRoot().setCardBackgroundColor(ColorUtils.blendARGB(baskin, Color.WHITE, 0.90f));
-            dBinding.getRoot().setStrokeColor(ColorUtils.blendARGB(baskin, Color.WHITE, 0.45f));
+            dBinding.getRoot().setCardBackgroundColor(TemaYoneticisi.tonlaHarmanla(ctx, baskin, 0.90f, 0.84f));
+            dBinding.getRoot().setStrokeColor(TemaYoneticisi.cerceveHarmanla(ctx, baskin));
             dBinding.getRoot().setStrokeWidth(Math.round(1.2f * yogunluk));
         } catch (Exception ignored) {
         }
@@ -1043,15 +1153,18 @@ public class GirisProfilFragment extends Fragment {
         dBinding.cardRenkRozeti.setVisibility(View.VISIBLE);
 
         if (profilSahibiAvatar != null) {
-            dBinding.cardRenkRozeti.setCardBackgroundColor(Color.WHITE);
-            ImageView iv = new ImageView(requireContext());
+            dBinding.cardRenkRozeti.setCardBackgroundColor(renkButonZemin);
+            ImageView iv = new ImageView(ctx);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             iv.setImageBitmap(profilSahibiAvatar);
             dBinding.cardRenkRozeti.addView(iv, new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         } else {
-            dBinding.cardRenkRozeti.setCardBackgroundColor(baskin);
-            TextView tvHarf = new TextView(requireContext());
+            int rozetZemin = (karanlik && ColorUtils.calculateLuminance(baskin) < 0.08)
+                    ? Color.parseColor("#3F3F46")
+                    : baskin;
+            dBinding.cardRenkRozeti.setCardBackgroundColor(rozetZemin);
+            TextView tvHarf = new TextView(ctx);
             String harf = etiket.length() > 1 ? etiket.substring(1, 2).toUpperCase(Locale.ROOT) : "K";
             tvHarf.setText(harf);
             tvHarf.setGravity(Gravity.CENTER);
@@ -1062,12 +1175,266 @@ public class GirisProfilFragment extends Fragment {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
 
-        ScrollView scroll = new ScrollView(requireContext());
+        Runnable butonlariYenile = () -> {
+            dBinding.btnBegen.setText(String.valueOf(Math.max(0L, p.begeniSayisi)));
+            dBinding.btnBegen.setTextColor(renkAna);
+            dBinding.btnBegen.setBackgroundTintList(ColorStateList.valueOf(renkButonZemin));
+            dBinding.btnBegen.setStrokeColor(ColorStateList.valueOf(renkCerceve));
+            dBinding.btnBegen.setStrokeWidth(Math.round(yogunluk));
+            if (p.begenildiMi) {
+                dBinding.btnBegen.setIconResource(R.drawable.ic_kalp_dolu);
+                dBinding.btnBegen.setIconTint(ColorStateList.valueOf(renkKalpKirmizi));
+            } else {
+                dBinding.btnBegen.setIconResource(R.drawable.ic_kalp_bos);
+                dBinding.btnBegen.setIconTint(ColorStateList.valueOf(renkAna));
+            }
+
+            dBinding.btnYorum.setText(String.valueOf(Math.max(0L, p.yorumSayisi)));
+            dBinding.btnYorum.setTextColor(renkAna);
+            dBinding.btnYorum.setIconTint(ColorStateList.valueOf(renkAna));
+            dBinding.btnYorum.setBackgroundTintList(ColorStateList.valueOf(renkButonZemin));
+            dBinding.btnYorum.setStrokeColor(ColorStateList.valueOf(renkCerceve));
+            dBinding.btnYorum.setStrokeWidth(Math.round(yogunluk));
+        };
+        butonlariYenile.run();
+
+        LinearLayout kapsayici = new LinearLayout(ctx);
+        kapsayici.setOrientation(LinearLayout.VERTICAL);
+        kapsayici.addView(dBinding.getRoot());
+
+        LinearLayout yorumAlani = new LinearLayout(ctx);
+        yorumAlani.setOrientation(LinearLayout.VERTICAL);
+        yorumAlani.setPadding(Math.round(4 * yogunluk), Math.round(14 * yogunluk),
+                Math.round(4 * yogunluk), Math.round(12 * yogunluk));
+
+        TextView tvYorumBaslik = new TextView(ctx);
+        tvYorumBaslik.setText("Yorumlar (" + Math.max(0L, p.yorumSayisi) + ")");
+        tvYorumBaslik.setTextSize(15f);
+        tvYorumBaslik.setTypeface(null, Typeface.BOLD);
+        tvYorumBaslik.setTextColor(renkAna);
+        yorumAlani.addView(tvYorumBaslik);
+
+        LinearLayout yorumListesi = new LinearLayout(ctx);
+        yorumListesi.setOrientation(LinearLayout.VERTICAL);
+        yorumListesi.setPadding(0, Math.round(8 * yogunluk), 0, Math.round(8 * yogunluk));
+        yorumAlani.addView(yorumListesi);
+
+        LinearLayout yorumGirisSatir = new LinearLayout(ctx);
+        yorumGirisSatir.setOrientation(LinearLayout.HORIZONTAL);
+        yorumGirisSatir.setGravity(Gravity.CENTER_VERTICAL);
+
+        EditText etYorum = new EditText(ctx);
+        etYorum.setHint("Yorum yaz...");
+        etYorum.setTextColor(renkAna);
+        etYorum.setHintTextColor(renkIkincil);
+        etYorum.setTextSize(14f);
+        yorumGirisSatir.addView(etYorum, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        MaterialButton btnGonder = new MaterialButton(ctx);
+        btnGonder.setText("Gönder");
+        btnGonder.setTextSize(12.5f);
+        btnGonder.setInsetTop(0);
+        btnGonder.setInsetBottom(0);
+        btnGonder.setMinHeight(Math.round(40 * yogunluk));
+        LinearLayout.LayoutParams gonderLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        gonderLp.setMarginStart(Math.round(8 * yogunluk));
+        yorumGirisSatir.addView(btnGonder, gonderLp);
+        yorumAlani.addView(yorumGirisSatir);
+        kapsayici.addView(yorumAlani);
+
+        ScrollView scroll = new ScrollView(ctx);
         int pad = Math.round(14 * yogunluk);
         scroll.setPadding(pad, pad, pad, pad);
-        scroll.addView(dBinding.getRoot());
+        scroll.addView(kapsayici);
+
+        ViewCompat.setOnApplyWindowInsetsListener(scroll, (v, insets) -> {
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime() | WindowInsetsCompat.Type.systemBars());
+            v.setPadding(pad, pad, pad, pad + ime.bottom);
+            if (ime.bottom > 0 && etYorum.hasFocus()) {
+                scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
+            }
+            return insets;
+        });
+
+        etYorum.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus) {
+                sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+                scroll.postDelayed(() -> scroll.fullScroll(View.FOCUS_DOWN), 200);
+            }
+        });
+
+        DocumentReference postRef = db.collection("posts").document(p.id);
+
+        dBinding.btnBegen.setOnClickListener(v -> begeniyiDegistir(p, butonlariYenile));
+        dBinding.btnYorum.setOnClickListener(v -> {
+            boolean acik = yorumAlani.getVisibility() == View.VISIBLE;
+            yorumAlani.setVisibility(acik ? View.GONE : View.VISIBLE);
+            if (!acik) {
+                scroll.post(() -> scroll.smoothScrollTo(0, yorumAlani.getTop()));
+            }
+        });
+
+        btnGonder.setOnClickListener(v -> {
+            FirebaseUser kullanici = auth.getCurrentUser();
+            if (kullanici == null) {
+                Toast.makeText(ctx, "Yorum için giriş yapmalısın.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String metin = etYorum.getText() != null ? etYorum.getText().toString().trim() : "";
+            if (TextUtils.isEmpty(metin)) return;
+            etYorum.setText("");
+
+            String yazarAd = !TextUtils.isEmpty(mevcutKullaniciAdi) ? ("@" + mevcutKullaniciAdi) : profilSahibiEtiket;
+            Map<String, Object> yorum = new HashMap<>();
+            yorum.put("yazarUid", kullanici.getUid());
+            yorum.put("yazarAd", yazarAd);
+            yorum.put("metin", metin);
+            yorum.put("tarih", System.currentTimeMillis());
+            yorum.put("begeniSayisi", 0L);
+            postRef.collection("comments").add(yorum);
+        });
+
+        ListenerRegistration yorumDinleyici = postRef.collection("comments")
+                .orderBy("tarih", Query.Direction.ASCENDING)
+                .addSnapshotListener((snapshot, error) -> {
+                    if (!isAdded() || error != null || snapshot == null) return;
+                    yorumListesi.removeAllViews();
+                    List<DocumentSnapshot> docs = snapshot.getDocuments();
+                    p.yorumSayisi = docs.size();
+                    tvYorumBaslik.setText("Yorumlar (" + docs.size() + ")");
+                    butonlariYenile.run();
+
+                    if (docs.isEmpty()) {
+                        TextView bos = new TextView(ctx);
+                        bos.setText("Henüz yorum yok. İlk yorumu sen yaz!");
+                        bos.setTextSize(13.5f);
+                        bos.setTextColor(renkIkincil);
+                        bos.setPadding(0, Math.round(6 * yogunluk), 0, Math.round(6 * yogunluk));
+                        yorumListesi.addView(bos);
+                        return;
+                    }
+
+                    FirebaseUser mevcutKullanici = auth.getCurrentUser();
+                    for (DocumentSnapshot doc : docs) {
+                        String yId = doc.getId();
+                        String yUid = doc.getString("yazarUid");
+                        String yAd = doc.getString("yazarAd");
+                        String yMetin = doc.getString("metin");
+                        Long yTarih = doc.getLong("tarih");
+                        String ustId = doc.getString("ustYorumId");
+                        String yanitAd = doc.getString("yanitlananAd");
+                        boolean yanitMi = !TextUtils.isEmpty(ustId);
+
+                        LinearLayout satir = new LinearLayout(ctx);
+                        satir.setOrientation(LinearLayout.VERTICAL);
+                        satir.setPadding(Math.round((yanitMi ? 22 : 2) * yogunluk),
+                                Math.round(8 * yogunluk), Math.round(2 * yogunluk), Math.round(8 * yogunluk));
+
+                        LinearLayout ust = new LinearLayout(ctx);
+                        ust.setOrientation(LinearLayout.HORIZONTAL);
+                        ust.setGravity(Gravity.CENTER_VERTICAL);
+
+                        TextView tvAd = new TextView(ctx);
+                        tvAd.setText(!TextUtils.isEmpty(yAd) ? yAd : "@kullanici");
+                        tvAd.setTextSize(14f);
+                        tvAd.setTypeface(null, Typeface.BOLD);
+                        tvAd.setTextColor(renkAna);
+                        ust.addView(tvAd);
+
+                        TextView tvZaman = new TextView(ctx);
+                        tvZaman.setText("  ·  " + zamanFarkiYaz(yTarih != null ? yTarih : 0L));
+                        tvZaman.setTextSize(12f);
+                        tvZaman.setTextColor(renkIkincil);
+                        ust.addView(tvZaman, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+                        if (mevcutKullanici != null && mevcutKullanici.getUid().equals(yUid)) {
+                            TextView tvSil = new TextView(ctx);
+                            tvSil.setText("Sil");
+                            tvSil.setTextSize(12f);
+                            tvSil.setTypeface(null, Typeface.BOLD);
+                            tvSil.setTextColor(renkSilKirmizi);
+                            tvSil.setPadding(Math.round(10 * yogunluk), Math.round(4 * yogunluk),
+                                    Math.round(10 * yogunluk), Math.round(4 * yogunluk));
+                            GradientDrawable silBg = new GradientDrawable();
+                            silBg.setColor(renkChipZemin);
+                            silBg.setCornerRadius(12 * yogunluk);
+                            tvSil.setBackground(silBg);
+                            tvSil.setOnClickListener(v ->
+                                    new AlertDialog.Builder(ctx)
+                                            .setTitle("Yorumu Sil")
+                                            .setMessage("Bu yorumu silmek istediğine emin misin?")
+                                            .setPositiveButton("Sil", (d, w) ->
+                                                    postRef.collection("comments").document(yId).delete())
+                                            .setNegativeButton("Vazgeç", null)
+                                            .show());
+                            ust.addView(tvSil);
+                        }
+
+                        TextView tvMetin = new TextView(ctx);
+                        String icerik = (yanitMi && !TextUtils.isEmpty(yanitAd))
+                                ? (yanitAd + " " + (yMetin != null ? yMetin : ""))
+                                : (yMetin != null ? yMetin : "");
+                        tvMetin.setText(icerik);
+                        tvMetin.setTextSize(14f);
+                        tvMetin.setTextColor(renkAna);
+                        tvMetin.setPadding(0, Math.round(4 * yogunluk), 0, 0);
+
+                        satir.addView(ust);
+                        satir.addView(tvMetin);
+                        yorumListesi.addView(satir);
+                    }
+                });
+
+        sheet.setOnDismissListener(d -> yorumDinleyici.remove());
         sheet.setContentView(scroll);
+        sheet.getBehavior().setSkipCollapsed(true);
         sheet.show();
+    }
+
+    private void begeniyiDegistir(AkisAdapter.Paylasim paylasim, @Nullable Runnable onGuncellendi) {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null) {
+            Toast.makeText(requireContext(), "Beğenmek için giriş yapmalısın.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        DocumentReference postRef = db.collection("posts").document(paylasim.id);
+        DocumentReference likeRef = postRef.collection("likes").document(kullanici.getUid());
+
+        db.runTransaction(transaction -> {
+            DocumentSnapshot postSnap = transaction.get(postRef);
+            DocumentSnapshot likeSnap = transaction.get(likeRef);
+            Long mevcut = postSnap.getLong("begeniSayisi");
+            long guvenliMevcut = mevcut != null ? Math.max(0L, mevcut) : 0L;
+
+            if (likeSnap.exists()) {
+                transaction.delete(likeRef);
+                transaction.update(postRef, "begeniSayisi", Math.max(0L, guvenliMevcut - 1));
+                return false;
+            } else {
+                Map<String, Object> veri = new HashMap<>();
+                veri.put("tarih", System.currentTimeMillis());
+                transaction.set(likeRef, veri);
+                transaction.update(postRef, "begeniSayisi", guvenliMevcut + 1);
+                return true;
+            }
+        }).addOnSuccessListener(yeniDurum -> {
+            boolean begenildi = Boolean.TRUE.equals(yeniDurum);
+            paylasim.begenildiMi = begenildi;
+            paylasim.begeniSayisi = Math.max(0L, paylasim.begeniSayisi + (begenildi ? 1 : -1));
+            if (onGuncellendi != null) onGuncellendi.run();
+        });
+    }
+
+    private String zamanFarkiYaz(long tarihMs) {
+        if (tarihMs <= 0) return "";
+        long farkSn = Math.max(0, (System.currentTimeMillis() - tarihMs) / 1000);
+        if (farkSn < 60) return "Az önce";
+        long farkDk = farkSn / 60;
+        if (farkDk < 60) return farkDk + " dk";
+        long farkSa = farkDk / 60;
+        if (farkSa < 24) return farkSa + " sa";
+        return (farkSa / 24) + " gün";
     }
 
     private void tamEkranGorselAc(@Nullable Bitmap bmp) {
