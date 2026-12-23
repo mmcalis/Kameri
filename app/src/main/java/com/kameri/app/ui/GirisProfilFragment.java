@@ -76,15 +76,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Kameri - Giriş Ekranı, Kendi Sosyal Profili / Ayarları ve Başkasının Profili.
- */
 public class GirisProfilFragment extends Fragment {
 
     public static final String ARG_HEDEF_UID = "hedefUid";
@@ -105,11 +103,11 @@ public class GirisProfilFragment extends Fragment {
     @Nullable private ValueAnimator temaAnimasyonu;
     @Nullable private TextView btnProfildenPaylas;
 
-    // Kendi profilinde Paylaşımlarım / Favorilerim sekmeleri
     @Nullable private LinearLayout profilSekmeSatiri;
     @Nullable private TextView btnSekmePaylasimlar;
     @Nullable private TextView btnSekmeFavoriler;
     private boolean favorilerSekmesiAcik = false;
+    private int favoriYuklemeSayaci = 0;
 
     private String mevcutKullaniciAdi = "";
     private String hedefUid;
@@ -152,6 +150,11 @@ public class GirisProfilFragment extends Fragment {
             @Override
             public void onSilTiklandi(AkisAdapter.Paylasim paylasim) {
                 paylasimiSilOnayla(paylasim, null);
+            }
+
+            @Override
+            public void onFavoriKaldirTiklandi(AkisAdapter.Paylasim paylasim) {
+                favoridenKaldirOnayla(paylasim);
             }
         });
 
@@ -504,6 +507,30 @@ public class GirisProfilFragment extends Fragment {
         return sb.toString();
     }
 
+    private void favoridenKaldirOnayla(AkisAdapter.Paylasim paylasim) {
+        FirebaseUser kullanici = auth.getCurrentUser();
+        if (kullanici == null) return;
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Favorilerden Kaldır")
+                .setMessage("Bu görseli favorilerinden kaldırmak istediğine emin misin?")
+                .setPositiveButton("Kaldır", (d, w) -> {
+                    db.collection("users").document(kullanici.getUid())
+                            .collection("favorites").document(paylasim.id)
+                            .delete()
+                            .addOnSuccessListener(unused -> {
+                                if (!isAdded()) return;
+                                paylasim.favoriMi = false;
+                                favoriIdleri.remove(paylasim.id);
+                                favoriPaylasimlar.removeIf(item -> paylasim.id.equals(item.id));
+                                profilPaylasimlariniFiltrele();
+                                Toast.makeText(requireContext(), "Favorilerden kaldırıldı.", Toast.LENGTH_SHORT).show();
+                            });
+                })
+                .setNegativeButton("Vazgeç", null)
+                .show();
+    }
+
     private void paylasimiSilOnayla(AkisAdapter.Paylasim paylasim, @Nullable BottomSheetDialog kapatilacakSheet) {
         FirebaseUser kullanici = auth.getCurrentUser();
         if (kullanici == null || !kullanici.getUid().equals(paylasim.yazarUid)) {
@@ -747,25 +774,32 @@ public class GirisProfilFragment extends Fragment {
     }
 
     private void favoriPaylasimlariYukle(String uid) {
+        final int istekNo = ++favoriYuklemeSayaci;
         FirebaseUser aktif = auth.getCurrentUser();
         db.collection("users").document(uid).collection("favorites")
                 .orderBy("tarih", Query.Direction.DESCENDING)
                 .get()
                 .addOnSuccessListener(favSnap -> {
-                    if (binding == null || !isAdded()) return;
+                    if (binding == null || !isAdded() || istekNo != favoriYuklemeSayaci) return;
                     favoriIdleri.clear();
-                    favoriPaylasimlar.clear();
                     List<DocumentSnapshot> favDocs = favSnap.getDocuments();
                     if (favDocs.isEmpty()) {
+                        favoriPaylasimlar.clear();
                         if (favorilerSekmesiAcik) profilPaylasimlariniFiltrele();
                         return;
                     }
+
+                    Map<String, AkisAdapter.Paylasim> tekilHarita = new LinkedHashMap<>();
                     final int[] kalan = {favDocs.size()};
+
                     for (DocumentSnapshot favDoc : favDocs) {
                         String postId = favDoc.getId();
                         favoriIdleri.add(postId);
+                        tekilHarita.put(postId, null);
+
                         db.collection("posts").document(postId).get()
                                 .addOnCompleteListener(task -> {
+                                    if (istekNo != favoriYuklemeSayaci) return;
                                     if (task.isSuccessful() && task.getResult() != null && task.getResult().exists()) {
                                         DocumentSnapshot doc = task.getResult();
                                         AkisAdapter.Paylasim p = new AkisAdapter.Paylasim();
@@ -784,7 +818,7 @@ public class GirisProfilFragment extends Fragment {
                                         Long begeni = doc.getLong("begeniSayisi");
                                         p.begeniSayisi = begeni != null ? Math.max(0L, begeni) : 0L;
                                         p.favoriMi = true;
-                                        favoriPaylasimlar.add(p);
+                                        tekilHarita.put(postId, p);
 
                                         db.collection("posts").document(p.id).collection("comments").get()
                                                 .addOnSuccessListener(cSnap -> p.yorumSayisi = cSnap.size());
@@ -795,8 +829,14 @@ public class GirisProfilFragment extends Fragment {
                                         }
                                     }
                                     kalan[0]--;
-                                    if (kalan[0] <= 0 && isAdded() && binding != null && favorilerSekmesiAcik) {
-                                        profilPaylasimlariniFiltrele();
+                                    if (kalan[0] <= 0 && isAdded() && binding != null && istekNo == favoriYuklemeSayaci) {
+                                        favoriPaylasimlar.clear();
+                                        for (AkisAdapter.Paylasim item : tekilHarita.values()) {
+                                            if (item != null) favoriPaylasimlar.add(item);
+                                        }
+                                        if (favorilerSekmesiAcik) {
+                                            profilPaylasimlariniFiltrele();
+                                        }
                                     }
                                 });
                     }
@@ -1028,10 +1068,10 @@ public class GirisProfilFragment extends Fragment {
 
     private void profilPaylasimlariniFiltrele() {
         if (binding == null) return;
-        List<AkisAdapter.Paylasim> kaynak = (!baskasininProfili && favorilerSekmesiAcik)
-                ? favoriPaylasimlar
-                : tumProfilPaylasimlari;
+        boolean favoriModu = !baskasininProfili && favorilerSekmesiAcik;
+        paylasimAdapter.setFavoriKaldirButonuGoster(favoriModu);
 
+        List<AkisAdapter.Paylasim> kaynak = favoriModu ? favoriPaylasimlar : tumProfilPaylasimlari;
         List<AkisAdapter.Paylasim> gorunen = new ArrayList<>();
         for (AkisAdapter.Paylasim p : kaynak) {
             if (seciliRenkHex == null
@@ -1042,11 +1082,11 @@ public class GirisProfilFragment extends Fragment {
         paylasimAdapter.listeyiGuncelle(gorunen);
         binding.tvProfilPaylasimBos.setVisibility(gorunen.isEmpty() ? View.VISIBLE : View.GONE);
         if (gorunen.isEmpty()) {
-            binding.tvProfilPaylasimBos.setText(favorilerSekmesiAcik
+            binding.tvProfilPaylasimBos.setText(favoriModu
                     ? "Henüz favori paylaşımın yok. Akışta bir gönderiyi yer imiyle favoriye ekleyebilirsin."
                     : "Henüz paylaşım yok.");
         }
-        String temelBaslik = (!baskasininProfili && favorilerSekmesiAcik) ? "Favorilerim" : "Paylaşımlar";
+        String temelBaslik = favoriModu ? "Favorilerim" : "Paylaşımlar";
         binding.paylasimlarBaslik.setText(seciliRenkHex == null
                 ? temelBaslik
                 : temelBaslik + " (Renk Filtresi · " + gorunen.size() + ")");
@@ -1361,7 +1401,6 @@ public class GirisProfilFragment extends Fragment {
         };
         butonlariYenile.run();
 
-        // Kök panel: üstte kaydırılabilir kart + yorum listesi, altta sabit yanıt önizleme + yazma kutusu
         LinearLayout kokPanel = new LinearLayout(ctx);
         kokPanel.setOrientation(LinearLayout.VERTICAL);
         kokPanel.setBackgroundColor(TemaYoneticisi.zeminRengi(ctx));
@@ -1395,7 +1434,6 @@ public class GirisProfilFragment extends Fragment {
         kokPanel.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        // Sabit alt çubuk (klavyenin hemen üstünde durur)
         LinearLayout altGirisAlani = new LinearLayout(ctx);
         altGirisAlani.setOrientation(LinearLayout.VERTICAL);
         altGirisAlani.setBackgroundColor(TemaYoneticisi.kartZemini(ctx));
@@ -1413,7 +1451,6 @@ public class GirisProfilFragment extends Fragment {
         final String[] aktifUstYorumId = {null};
         final String[] aktifYanitlananAd = {null};
 
-        // Yanıtlanan yorumun önizleme bandı (kim + ne yazmış)
         LinearLayout yanitBilgiSatir = new LinearLayout(ctx);
         yanitBilgiSatir.setOrientation(LinearLayout.HORIZONTAL);
         yanitBilgiSatir.setGravity(Gravity.CENTER_VERTICAL);
