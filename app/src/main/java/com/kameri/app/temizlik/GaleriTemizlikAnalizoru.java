@@ -7,13 +7,21 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.net.Uri;
 
+import com.google.android.gms.tasks.Tasks;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.face.Face;
+import com.google.mlkit.vision.face.FaceDetection;
+import com.google.mlkit.vision.face.FaceDetector;
+import com.google.mlkit.vision.face.FaceDetectorOptions;
+
 import java.io.InputStream;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 /**
  * Kameri - O6: Cihaz uzerinde (offline) ekran goruntusu, indirilen gorsel,
- * 3x3 Crete algisal bulaniklik ve benzer kare tespit sinifi.
+ * 3x3 Crete algisal bulaniklik, benzer kare ve ML Kit yuz tespit sinifi.
  */
 public class GaleriTemizlikAnalizoru {
 
@@ -35,6 +43,29 @@ public class GaleriTemizlikAnalizoru {
             this.tur = tur;
             this.skor = skor;
             this.silmeOnerisi = silmeOnerisi;
+        }
+    }
+
+    /** Cihaz ici (offline) hizli yuz algilayici olusturur. */
+    public static FaceDetector yuzAlgilayiciOlustur() {
+        FaceDetectorOptions options = new FaceDetectorOptions.Builder()
+                .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+                .setMinFaceSize(0.1f)
+                .build();
+        return FaceDetection.getClient(options);
+    }
+
+    /** Gorselde insan yuzu olup olmadigini cihaz icinde (internetsiz) kontrol eder. */
+    public static boolean yuzVarMi(FaceDetector detector, Bitmap bitmap) {
+        if (detector == null || bitmap == null) {
+            return false;
+        }
+        try {
+            InputImage image = InputImage.fromBitmap(bitmap, 0);
+            List<Face> faces = Tasks.await(detector.process(image));
+            return faces != null && !faces.isEmpty();
+        } catch (Exception e) {
+            return false;
         }
     }
 
@@ -157,11 +188,6 @@ public class GaleriTemizlikAnalizoru {
         }
     }
 
-    /**
-     * 3x3 Crete Algisal Netlik Metrigi (0-100):
-     * - Yumusak/bulanik bokeh gecisleri 3x3 filtreden neredeyse etkilenmez -> dusuk netlik (<42).
-     * - Keskin yildiz ve kenarlar 3x3 filtrede yuksek detay kaybeder -> yuksek netlik (>=42).
-     */
     public static double bulaniklikSkoruHesapla(Bitmap orijinalBitmap) {
         if (orijinalBitmap == null) {
             return 0.0;
@@ -192,7 +218,6 @@ public class GaleriTemizlikAnalizoru {
             gri[i] = 0.299f * r + 0.587f * g + 0.114f * b;
         }
 
-        // 3x3 (yaricap=1) yumusatilmis kopya
         float[] bulanik = boxBlur(gri, w, h, 1);
 
         int satirSayisi = Math.max(1, Math.min(4, h / 32));
@@ -222,7 +247,6 @@ public class GaleriTemizlikAnalizoru {
                         double dFh = Math.abs(gri[idx] - gri[idx - 1]);
                         double dBh = Math.abs(bulanik[idx] - bulanik[idx - 1]);
 
-                        // Kucuk JPEG gurultusunu (< 2.5) olcume katma
                         if (dFv >= 2.5) {
                             sFv += dFv;
                             sVv += Math.max(0.0, dFv - dBv);
@@ -247,7 +271,6 @@ public class GaleriTemizlikAnalizoru {
             return 1.0;
         }
 
-        // En keskin %35 odak bolgesinin ortalamasini al
         Arrays.sort(blokPuanlari, 0, gecerliBlokSayisi);
         int enIyiAdet = Math.max(1, (int) Math.ceil(gecerliBlokSayisi * 0.35));
         double toplamEnIyi = 0.0;
