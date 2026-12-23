@@ -1,15 +1,20 @@
 package com.kameri.app.ui;
 
+import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -18,16 +23,15 @@ import androidx.core.graphics.ColorUtils;
 import androidx.palette.graphics.Palette;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.kameri.app.R;
 import com.kameri.app.databinding.ItemAkisPaylasimBinding;
+import com.kameri.app.util.TemaYoneticisi;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHolder> {
-
-    private static final int RENK_ANA_YAZI = Color.parseColor("#09090B");
-    private static final int RENK_IKINCIL_YAZI = Color.parseColor("#52525B");
 
     public static class Paylasim {
         public String id;
@@ -47,15 +51,23 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
 
     public interface EtkilesimDinleyici {
         void onKartTiklandi(Paylasim paylasim);
+
         void onSilTiklandi(Paylasim paylasim);
-        default void onYazarTiklandi(Paylasim paylasim) {}
+
+        default void onYazarTiklandi(Paylasim paylasim) {
+        }
     }
 
     private final List<Paylasim> liste = new ArrayList<>();
     private final EtkilesimDinleyici dinleyici;
+    private boolean profilSilButonuGoster = false;
 
     public AkisAdapter(EtkilesimDinleyici dinleyici) {
         this.dinleyici = dinleyici;
+    }
+
+    public void setProfilSilButonuGoster(boolean goster) {
+        this.profilSilButonuGoster = goster;
     }
 
     public void listeyiGuncelle(List<Paylasim> yeniListe) {
@@ -75,6 +87,7 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
     @Override
     public void onBindViewHolder(@NonNull PaylasimViewHolder holder, int position) {
         Paylasim p = liste.get(position);
+        Context ctx = holder.itemView.getContext();
         float yogunluk = holder.itemView.getResources().getDisplayMetrics().density;
         holder.binding.getRoot().setTag(p.id);
         holder.binding.tvYazar.setText(!TextUtils.isEmpty(p.yazarAd) ? p.yazarAd : "@kullanici");
@@ -132,13 +145,21 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
             holder.binding.tvKonum.setVisibility(View.GONE);
         }
 
+        boolean silButonuAktif = profilSilButonuGoster && p.benimPaylasimim;
+
         // Açıklama varsa kartta en fazla 2 satır olarak göster
         if (!TextUtils.isEmpty(p.notMetni)) {
             holder.binding.tvNot.setText(p.notMetni.trim());
             holder.binding.tvNot.setMaxLines(2);
             holder.binding.tvNot.setEllipsize(TextUtils.TruncateAt.END);
-            holder.binding.tvNot.setTextColor(RENK_ANA_YAZI);
+            holder.binding.tvNot.setTextColor(TemaYoneticisi.anaMetinRengi(ctx));
             holder.binding.tvNot.setTextSize(12.5f);
+            holder.binding.tvNot.setPadding(
+                    holder.binding.tvNot.getPaddingLeft(),
+                    holder.binding.tvNot.getPaddingTop(),
+                    silButonuAktif ? Math.round(34 * yogunluk) : 0,
+                    holder.binding.tvNot.getPaddingBottom()
+            );
             holder.binding.tvNot.setVisibility(View.VISIBLE);
         } else {
             holder.binding.tvNot.setVisibility(View.GONE);
@@ -146,6 +167,25 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
 
         if (holder.binding.btnBegen.getParent() instanceof View) {
             ((View) holder.binding.btnBegen.getParent()).setVisibility(View.GONE);
+        }
+
+        // Profilde sağ alt köşede silme butonu
+        if (silButonuAktif) {
+            boolean karanlik = TemaYoneticisi.karanlikModMu(ctx);
+            GradientDrawable silBg = new GradientDrawable();
+            silBg.setShape(GradientDrawable.OVAL);
+            silBg.setColor(karanlik ? Color.parseColor("#CC18181C") : Color.parseColor("#E6FFFFFF"));
+            silBg.setStroke(Math.round(1f * yogunluk), TemaYoneticisi.kenarlikRengi(ctx));
+            holder.btnKartSil.setBackground(silBg);
+            holder.btnKartSil.setImageTintList(ColorStateList.valueOf(
+                    karanlik ? Color.parseColor("#F87171") : Color.parseColor("#DC2626")));
+            holder.btnKartSil.setVisibility(View.VISIBLE);
+            holder.btnKartSil.setOnClickListener(v -> {
+                if (dinleyici != null) dinleyici.onSilTiklandi(p);
+            });
+        } else {
+            holder.btnKartSil.setVisibility(View.GONE);
+            holder.btnKartSil.setOnClickListener(null);
         }
 
         // Yazar adı veya mini avatara tek tıkla profiline git
@@ -171,21 +211,24 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
     }
 
     private void renkTemasiniUygula(PaylasimViewHolder holder, Paylasim p, String renkHex) {
+        Context ctx = holder.itemView.getContext();
         float yogunluk = holder.itemView.getResources().getDisplayMetrics().density;
         int baskinRenk = Color.parseColor("#18181B");
         try {
             baskinRenk = Color.parseColor(renkHex);
-            int canliZemin = ColorUtils.blendARGB(baskinRenk, Color.WHITE, 0.89f);
-            int inceRenkliCerceve = ColorUtils.blendARGB(baskinRenk, Color.WHITE, 0.42f);
+            int canliZemin = TemaYoneticisi.tonlaHarmanla(ctx, baskinRenk, 0.89f, 0.82f);
+            int inceRenkliCerceve = TemaYoneticisi.cerceveHarmanla(ctx, baskinRenk);
 
             holder.binding.getRoot().setCardBackgroundColor(canliZemin);
             holder.binding.getRoot().setStrokeColor(inceRenkliCerceve);
             holder.binding.getRoot().setStrokeWidth(Math.round(1.2f * yogunluk));
 
-            holder.binding.tvYazar.setTextColor(RENK_ANA_YAZI);
-            holder.binding.tvKonum.setTextColor(RENK_IKINCIL_YAZI);
+            holder.binding.tvYazar.setTextColor(TemaYoneticisi.anaMetinRengi(ctx));
+            holder.binding.tvKonum.setTextColor(TemaYoneticisi.ikincilMetinRengi(ctx));
         } catch (Exception e) {
-            holder.binding.getRoot().setCardBackgroundColor(Color.WHITE);
+            holder.binding.getRoot().setCardBackgroundColor(TemaYoneticisi.kartZemini(ctx));
+            holder.binding.tvYazar.setTextColor(TemaYoneticisi.anaMetinRengi(ctx));
+            holder.binding.tvKonum.setTextColor(TemaYoneticisi.ikincilMetinRengi(ctx));
         }
 
         int boyut = Math.round(22 * yogunluk);
@@ -197,20 +240,23 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
         }
         holder.binding.cardRenkRozeti.setRadius(boyut / 2f);
         holder.binding.cardRenkRozeti.setStrokeWidth(Math.round(1f * yogunluk));
-        holder.binding.cardRenkRozeti.setStrokeColor(ColorUtils.blendARGB(baskinRenk, Color.WHITE, 0.35f));
+        holder.binding.cardRenkRozeti.setStrokeColor(TemaYoneticisi.cerceveHarmanla(ctx, baskinRenk));
         holder.binding.cardRenkRozeti.removeAllViews();
         holder.binding.cardRenkRozeti.setVisibility(View.VISIBLE);
 
         if (p.yazarAvatar != null) {
-            holder.binding.cardRenkRozeti.setCardBackgroundColor(Color.WHITE);
-            ImageView iv = new ImageView(holder.itemView.getContext());
+            holder.binding.cardRenkRozeti.setCardBackgroundColor(TemaYoneticisi.kartZemini(ctx));
+            ImageView iv = new ImageView(ctx);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             iv.setImageBitmap(p.yazarAvatar);
             holder.binding.cardRenkRozeti.addView(iv, new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         } else {
-            holder.binding.cardRenkRozeti.setCardBackgroundColor(baskinRenk);
-            TextView tvHarf = new TextView(holder.itemView.getContext());
+            int rozetZemin = (TemaYoneticisi.karanlikModMu(ctx) && ColorUtils.calculateLuminance(baskinRenk) < 0.08)
+                    ? Color.parseColor("#3F3F46")
+                    : baskinRenk;
+            holder.binding.cardRenkRozeti.setCardBackgroundColor(rozetZemin);
+            TextView tvHarf = new TextView(ctx);
             String temiz = !TextUtils.isEmpty(p.yazarAd) ? p.yazarAd.trim() : "@kullanici";
             String harfKaynak = temiz.startsWith("@") && temiz.length() > 1 ? temiz.substring(1) : temiz;
             String harf = !TextUtils.isEmpty(harfKaynak)
@@ -233,10 +279,29 @@ public class AkisAdapter extends RecyclerView.Adapter<AkisAdapter.PaylasimViewHo
 
     static class PaylasimViewHolder extends RecyclerView.ViewHolder {
         final ItemAkisPaylasimBinding binding;
+        final ImageButton btnKartSil;
 
         PaylasimViewHolder(ItemAkisPaylasimBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
+
+            Context ctx = binding.getRoot().getContext();
+            float d = ctx.getResources().getDisplayMetrics().density;
+            int boyut = Math.round(30 * d);
+            int pad = Math.round(7 * d);
+            int kenarBosluk = Math.round(8 * d);
+
+            btnKartSil = new ImageButton(ctx);
+            btnKartSil.setImageResource(R.drawable.ic_sil);
+            btnKartSil.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            btnKartSil.setPadding(pad, pad, pad, pad);
+            btnKartSil.setContentDescription("Paylaşımı Sil");
+            btnKartSil.setVisibility(View.GONE);
+            btnKartSil.setElevation(4 * d);
+
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(boyut, boyut, Gravity.BOTTOM | Gravity.END);
+            lp.setMargins(0, 0, kenarBosluk, kenarBosluk);
+            binding.getRoot().addView(btnKartSil, lp);
         }
     }
 }
