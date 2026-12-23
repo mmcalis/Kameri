@@ -64,8 +64,26 @@ public class TemizlikActivity extends AppCompatActivity {
     private String aktifFiltre = FILTRE_TUMU;
     private boolean taramaDevamEdiyor = false;
 
+    private long izinIstemeZamaniMs = 0L;
+    private boolean yenidenSecimIstendi = false;
+    private boolean ayarlardanDonusBekleniyor = false;
+
     private final ActivityResultLauncher<String[]> izinBaslatici =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), sonuclar -> {
+                long gecenSure = System.currentTimeMillis() - izinIstemeZamaniMs;
+                boolean tekrarSecimDenendi = yenidenSecimIstendi;
+                yenidenSecimIstendi = false;
+
+                if (tekrarSecimDenendi && kismiGaleriIzniMi() && gecenSure < 350L) {
+                    new AlertDialog.Builder(this)
+                            .setTitle("Yeni Fotoğraf Ekle")
+                            .setMessage("Android seçim penceresini tekrar açmadı. Ayarlar > İzinler > Fotoğraflar ve videolar bölümünden yeni fotoğraflar seçebilir veya tüm galeriye izin verebilirsin.")
+                            .setPositiveButton("İzin Ayarlarını Aç", (d, w) -> uygulamaIzinAyarlariniAc())
+                            .setNegativeButton("Mevcut Seçimle Tara", (d, w) -> taramayiBaslat())
+                            .show();
+                    return;
+                }
+
                 if (galeriIzniVarMi()) {
                     taramayiBaslat();
                 } else {
@@ -144,6 +162,17 @@ public class TemizlikActivity extends AppCompatActivity {
         onerileriYukle();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (ayarlardanDonusBekleniyor) {
+            ayarlardanDonusBekleniyor = false;
+            if (galeriIzniVarMi() && !taramaDevamEdiyor) {
+                taramayiBaslat();
+            }
+        }
+    }
+
     private boolean galeriIzniVarMi() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             boolean tamIzin = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES)
@@ -182,6 +211,7 @@ public class TemizlikActivity extends AppCompatActivity {
     }
 
     private void uygulamaIzinAyarlariniAc() {
+        ayarlardanDonusBekleniyor = true;
         Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
         intent.setData(Uri.fromParts("package", getPackageName(), null));
         startActivity(intent);
@@ -194,14 +224,20 @@ public class TemizlikActivity extends AppCompatActivity {
         if (kismiGaleriIzniMi()) {
             new AlertDialog.Builder(this)
                     .setTitle("Kısıtlı Fotoğraf Erişimi")
-                    .setMessage("Şu an yalnızca seçili fotoğraflara erişim izni var. Yeni fotoğraf seçebilir veya izin ayarlarından tüm galeriye izin verebilirsin.")
-                    .setPositiveButton("Fotoğrafları Yeniden Seç", (d, w) -> izinBaslatici.launch(istenecekGaleriIzinleri()))
+                    .setMessage("Şu an yalnızca seçili fotoğraflara erişim izni var. Yeni fotoğraf ekleyebilir veya izin ayarlarından tüm galeriye erişim verebilirsin.")
+                    .setPositiveButton("Fotoğrafları Yeniden Seç", (d, w) -> {
+                        yenidenSecimIstendi = true;
+                        izinIstemeZamaniMs = System.currentTimeMillis();
+                        izinBaslatici.launch(istenecekGaleriIzinleri());
+                    })
                     .setNeutralButton("İzin Ayarlarını Aç", (d, w) -> uygulamaIzinAyarlariniAc())
                     .setNegativeButton("Mevcut Seçimle Tara", (d, w) -> taramayiBaslat())
                     .show();
         } else if (galeriIzniVarMi()) {
             taramayiBaslat();
         } else {
+            yenidenSecimIstendi = false;
+            izinIstemeZamaniMs = System.currentTimeMillis();
             izinBaslatici.launch(istenecekGaleriIzinleri());
         }
     }

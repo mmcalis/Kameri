@@ -881,9 +881,21 @@ public class GirisProfilFragment extends Fragment {
         }
     }
 
-    /** Kullanıcının paylaşım paletine göre nefes alan degrade tema animasyonu. */
+    /** Önce kullanıcının profil fotoğrafındaki baskın renge, yoksa paylaşım paletine göre tema animasyonu başlatır. */
     private void profilTemaAnimasyonunuBaslat() {
         if (binding == null) return;
+        if (profilSahibiAvatar != null) {
+            Palette.from(profilSahibiAvatar).generate(palette -> {
+                if (palette != null && isAdded()) {
+                    int varsayilan = Color.parseColor("#3F3F46");
+                    int c1 = palette.getVibrantColor(palette.getDominantColor(varsayilan));
+                    int c2 = palette.getMutedColor(palette.getLightVibrantColor(
+                            ColorUtils.blendARGB(c1, Color.WHITE, 0.35f)));
+                    nefesAlanTemaAnimasyonuCalistir(c1, c2);
+                }
+            });
+            return;
+        }
         List<Integer> renkler = new ArrayList<>();
         for (String hex : profilRenkPaleti) {
             try {
@@ -891,18 +903,7 @@ public class GirisProfilFragment extends Fragment {
             } catch (Exception ignored) {
             }
         }
-        if (renkler.isEmpty()) {
-            if (profilSahibiAvatar != null) {
-                Palette.from(profilSahibiAvatar).generate(palette -> {
-                    if (palette != null && isAdded()) {
-                        int c1 = palette.getVibrantColor(palette.getDominantColor(Color.parseColor("#3F3F46")));
-                        int c2 = palette.getMutedColor(ColorUtils.blendARGB(c1, Color.WHITE, 0.35f));
-                        nefesAlanTemaAnimasyonuCalistir(c1, c2);
-                    }
-                });
-            }
-            return;
-        }
+        if (renkler.isEmpty()) return;
         int renk1 = renkler.get(0);
         int renk2 = renkler.size() > 1 ? renkler.get(1) : ColorUtils.blendARGB(renk1, Color.WHITE, 0.45f);
         nefesAlanTemaAnimasyonuCalistir(renk1, renk2);
@@ -969,7 +970,6 @@ public class GirisProfilFragment extends Fragment {
         dBinding.btnIndir.setIconTint(ColorStateList.valueOf(renkIkonKoyu));
         dBinding.btnIndir.setOnClickListener(v -> fotografiGaleriyeIndir(p));
 
-        // Kendi paylaşımı ise önizlemede silme butonu da göster
         if (p.benimPaylasimim && dBinding.btnIndir.getParent() instanceof LinearLayout) {
             LinearLayout satir = (LinearLayout) dBinding.btnIndir.getParent();
             int boyut = Math.round(36 * yogunluk);
