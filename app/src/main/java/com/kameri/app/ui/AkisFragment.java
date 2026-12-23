@@ -29,6 +29,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
@@ -99,7 +100,6 @@ public class AkisFragment extends Fragment {
 
     private final List<AkisAdapter.Paylasim> tumListe = new ArrayList<>();
     private final Set<String> favoriIdleri = new HashSet<>();
-    private boolean sadeceFavoriler = false;
     private AkisTakipYoneticisi takip;
     private String aramaSorgusu = "";
 
@@ -172,7 +172,6 @@ public class AkisFragment extends Fragment {
         filtreSatiriGizli = false;
         filtreSatiriYukseklik = 0;
 
-        // Kaydırma dinleyicisi: aşağıda filtreleri gizle, yukarıda geri getir; kaydırınca paleti kapat
         binding.rvAkis.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
@@ -194,7 +193,6 @@ public class AkisFragment extends Fragment {
             }
         });
 
-        // Liste ekrana sığsa bile parmağı aşağı çekince filtre satırı geri gelsin
         final float[] dokunmaBaslangicY = {0f};
         binding.rvAkis.setOnTouchListener((v, event) -> {
             if (event.getAction() == MotionEvent.ACTION_DOWN) {
@@ -213,13 +211,11 @@ public class AkisFragment extends Fragment {
             return false;
         });
 
-        // Avatara tek tıkla doğrudan profil ekranını aç
         binding.cardProfilAvatar.setOnClickListener(v -> {
             renkCubugunuKapat();
             NavHostFragment.findNavController(this).navigate(R.id.giris_profil_ekrani);
         });
 
-        // Arama satırına renk çarkı, altına renk çubuğu ve kullanıcı arama şeridi ekle
         renkFiltresiButonunuEkle();
         renkCubugunuOlustur();
         kullaniciAramaSeridiniOlustur();
@@ -269,6 +265,10 @@ public class AkisFragment extends Fragment {
                             Toast.makeText(requireContext(), "Profil kontrol edilemedi: " + e.getLocalizedMessage(), Toast.LENGTH_SHORT).show());
         });
 
+        // Favorilerim artık Profil ekranında; Akışta Tümü ve Takip Edilenler yer alır
+        binding.btnFiltreFavoriler.setVisibility(View.GONE);
+        binding.btnFiltreTakip.setText("Takip Edilenler");
+
         takip = new AkisTakipYoneticisi(requireContext(), () -> {
             filtreButonlariniGuncelle();
             listeyiFiltreleVeGoster();
@@ -276,27 +276,12 @@ public class AkisFragment extends Fragment {
         binding.btnFiltreTakip.setOnClickListener(v -> {
             renkCubugunuKapat();
             if (!takip.filtreyiAc()) return;
-            sadeceFavoriler = false;
             filtreButonlariniGuncelle();
             listeyiFiltreleVeGoster();
         });
 
         binding.btnFiltreTumu.setOnClickListener(v -> {
             renkCubugunuKapat();
-            sadeceFavoriler = false;
-            takip.filtreyiKapat();
-            filtreButonlariniGuncelle();
-            listeyiFiltreleVeGoster();
-        });
-
-        binding.btnFiltreFavoriler.setOnClickListener(v -> {
-            renkCubugunuKapat();
-            if (auth.getCurrentUser() == null) {
-                Toast.makeText(requireContext(), "Favorilerini görmek için giriş yapmalısın.", Toast.LENGTH_SHORT).show();
-                NavHostFragment.findNavController(this).navigate(R.id.giris_profil_ekrani);
-                return;
-            }
-            sadeceFavoriler = true;
             takip.filtreyiKapat();
             filtreButonlariniGuncelle();
             listeyiFiltreleVeGoster();
@@ -1081,6 +1066,11 @@ public class AkisFragment extends Fragment {
         butonlariYenile.run();
         takip.detayButonunuBagla(dBinding.btnTakip, p);
 
+        // Kök panel: üstte kaydırılabilir kart + yorumlar, altta sabit yanıt önizleme + yazma kutusu
+        LinearLayout kokPanel = new LinearLayout(ctx);
+        kokPanel.setOrientation(LinearLayout.VERTICAL);
+        kokPanel.setBackgroundColor(TemaYoneticisi.zeminRengi(ctx));
+
         LinearLayout kapsayici = new LinearLayout(ctx);
         kapsayici.setOrientation(LinearLayout.VERTICAL);
         kapsayici.addView(dBinding.getRoot());
@@ -1112,32 +1102,72 @@ public class AkisFragment extends Fragment {
         yorumListesiAlani.setOrientation(LinearLayout.VERTICAL);
         yorumListesiAlani.setPadding(0, Math.round(8 * yogunluk), 0, Math.round(8 * yogunluk));
         inlineYorumAlani.addView(yorumListesiAlani);
+        kapsayici.addView(inlineYorumAlani);
+
+        ScrollView scroll = new ScrollView(ctx);
+        int pad = Math.round(14 * yogunluk);
+        scroll.setPadding(pad, pad, pad, Math.round(8 * yogunluk));
+        scroll.addView(kapsayici);
+        kokPanel.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        // Sabit alt çubuk (klavyenin hemen üstünde durur)
+        LinearLayout altGirisAlani = new LinearLayout(ctx);
+        altGirisAlani.setOrientation(LinearLayout.VERTICAL);
+        altGirisAlani.setBackgroundColor(TemaYoneticisi.kartZemini(ctx));
+        altGirisAlani.setVisibility(yorumlariAcikBaslat ? View.VISIBLE : View.GONE);
+
+        View ayirici = new View(ctx);
+        ayirici.setBackgroundColor(renkCerceve);
+        altGirisAlani.addView(ayirici, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(yogunluk))));
+
+        LinearLayout altIcerik = new LinearLayout(ctx);
+        altIcerik.setOrientation(LinearLayout.VERTICAL);
+        altIcerik.setPadding(pad, Math.round(8 * yogunluk), pad, Math.round(10 * yogunluk));
+        altGirisAlani.addView(altIcerik);
 
         final String[] aktifUstYorumId = {null};
         final String[] aktifYanitlananAd = {null};
 
+        // Yanıtlanan yorumun önizleme bandı (kim + ne yazmış)
         LinearLayout yanitBilgiSatir = new LinearLayout(ctx);
         yanitBilgiSatir.setOrientation(LinearLayout.HORIZONTAL);
         yanitBilgiSatir.setGravity(Gravity.CENTER_VERTICAL);
         GradientDrawable yanitBg = new GradientDrawable();
         yanitBg.setColor(renkChipZemin);
         yanitBg.setCornerRadius(10 * yogunluk);
+        yanitBg.setStroke(Math.round(1 * yogunluk), renkCerceve);
         yanitBilgiSatir.setBackground(yanitBg);
         yanitBilgiSatir.setPadding(Math.round(12 * yogunluk), Math.round(8 * yogunluk),
-                Math.round(12 * yogunluk), Math.round(8 * yogunluk));
+                Math.round(8 * yogunluk), Math.round(8 * yogunluk));
         yanitBilgiSatir.setVisibility(View.GONE);
 
+        LinearLayout yanitMetinSutun = new LinearLayout(ctx);
+        yanitMetinSutun.setOrientation(LinearLayout.VERTICAL);
+
         TextView tvYanitBilgi = new TextView(ctx);
-        tvYanitBilgi.setTextSize(12.5f);
+        tvYanitBilgi.setTextSize(12f);
+        tvYanitBilgi.setTypeface(null, Typeface.BOLD);
         tvYanitBilgi.setTextColor(renkAnaYazi);
-        yanitBilgiSatir.addView(tvYanitBilgi, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        yanitMetinSutun.addView(tvYanitBilgi);
+
+        TextView tvYanitOnizleme = new TextView(ctx);
+        tvYanitOnizleme.setTextSize(12.5f);
+        tvYanitOnizleme.setTextColor(renkIkincilYazi);
+        tvYanitOnizleme.setMaxLines(2);
+        tvYanitOnizleme.setEllipsize(TextUtils.TruncateAt.END);
+        yanitMetinSutun.addView(tvYanitOnizleme);
+
+        yanitBilgiSatir.addView(yanitMetinSutun, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView btnYanitIptal = new TextView(ctx);
         btnYanitIptal.setText("✕");
         btnYanitIptal.setTextSize(15f);
         btnYanitIptal.setTextColor(renkAnaYazi);
         btnYanitIptal.setPadding(Math.round(12 * yogunluk), Math.round(4 * yogunluk),
-                Math.round(4 * yogunluk), Math.round(4 * yogunluk));
+                Math.round(6 * yogunluk), Math.round(4 * yogunluk));
         btnYanitIptal.setOnClickListener(v -> {
             aktifUstYorumId[0] = null;
             aktifYanitlananAd[0] = null;
@@ -1147,7 +1177,7 @@ public class AkisFragment extends Fragment {
         LinearLayout.LayoutParams yanitBilgiLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         yanitBilgiLp.bottomMargin = Math.round(8 * yogunluk);
-        inlineYorumAlani.addView(yanitBilgiSatir, yanitBilgiLp);
+        altIcerik.addView(yanitBilgiSatir, yanitBilgiLp);
 
         LinearLayout hizliYorumSatir = new LinearLayout(ctx);
         hizliYorumSatir.setOrientation(LinearLayout.HORIZONTAL);
@@ -1158,6 +1188,8 @@ public class AkisFragment extends Fragment {
         etHizliYorum.setTextColor(renkAnaYazi);
         etHizliYorum.setHintTextColor(renkIkincilYazi);
         etHizliYorum.setTextSize(14f);
+        etHizliYorum.setMaxLines(4);
+        etHizliYorum.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         hizliYorumSatir.addView(etHizliYorum, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         MaterialButton btnHizliGonder = new MaterialButton(ctx);
@@ -1170,27 +1202,19 @@ public class AkisFragment extends Fragment {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         gonderLp.setMarginStart(Math.round(8 * yogunluk));
         hizliYorumSatir.addView(btnHizliGonder, gonderLp);
-        inlineYorumAlani.addView(hizliYorumSatir);
-        kapsayici.addView(inlineYorumAlani);
+        altIcerik.addView(hizliYorumSatir);
+        kokPanel.addView(altGirisAlani, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        ScrollView scroll = new ScrollView(ctx);
-        int pad = Math.round(14 * yogunluk);
-        scroll.setPadding(pad, pad, pad, pad);
-        scroll.addView(kapsayici);
-
-        ViewCompat.setOnApplyWindowInsetsListener(scroll, (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(kokPanel, (v, insets) -> {
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime() | WindowInsetsCompat.Type.systemBars());
-            v.setPadding(pad, pad, pad, pad + ime.bottom);
-            if (ime.bottom > 0 && etHizliYorum.hasFocus()) {
-                scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
-            }
+            v.setPadding(0, 0, 0, ime.bottom);
             return insets;
         });
 
         etHizliYorum.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
                 sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
-                scroll.postDelayed(() -> scroll.fullScroll(View.FOCUS_DOWN), 200);
             }
         });
 
@@ -1359,10 +1383,11 @@ public class AkisFragment extends Fragment {
                             aktifUstYorumId[0] = yanitMi ? y.ustYorumId : y.id;
                             aktifYanitlananAd[0] = ad;
                             tvYanitBilgi.setText(ad + " kişisine yanıt veriliyor");
+                            tvYanitOnizleme.setText(y.metin != null ? y.metin : "");
                             yanitBilgiSatir.setVisibility(View.VISIBLE);
+                            altGirisAlani.setVisibility(View.VISIBLE);
                             sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
                             etHizliYorum.requestFocus();
-                            scroll.postDelayed(() -> scroll.fullScroll(View.FOCUS_DOWN), 200);
                         });
                         LinearLayout.LayoutParams yanitLp = new LinearLayout.LayoutParams(
                                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -1414,6 +1439,7 @@ public class AkisFragment extends Fragment {
         dBinding.btnBegen.setOnClickListener(v -> begeniyiDegistir(p, butonlariYenile));
         dBinding.btnYorum.setOnClickListener(v -> {
             boolean acik = inlineYorumAlani.getVisibility() == View.VISIBLE;
+            altGirisAlani.setVisibility(acik ? View.GONE : View.VISIBLE);
             yorumAlaniniAnimasyonlaAcKapa(inlineYorumAlani, kapsayici, scroll, !acik);
         });
         dBinding.btnFavori.setOnClickListener(v -> {
@@ -1440,7 +1466,7 @@ public class AkisFragment extends Fragment {
             silBtn.setOnClickListener(v -> paylasimiSilOnayla(p, sheet));
         }
 
-        sheet.setContentView(scroll);
+        sheet.setContentView(kokPanel);
         sheet.getBehavior().setSkipCollapsed(true);
         if (yorumlariAcikBaslat) {
             sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
@@ -1672,12 +1698,7 @@ public class AkisFragment extends Fragment {
             binding.ivAkisProfilFoto.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
             binding.ivAkisProfilFoto.setVisibility(View.VISIBLE);
             binding.tvAkisProfilHarf.setVisibility(View.GONE);
-            if (sadeceFavoriler) {
-                sadeceFavoriler = false;
-                favoriIdleri.clear();
-                filtreButonlariniGuncelle();
-                listeyiFiltreleVeGoster();
-            }
+            favoriIdleri.clear();
             return;
         }
 
@@ -1740,11 +1761,9 @@ public class AkisFragment extends Fragment {
         int kalinlik = Math.round(getResources().getDisplayMetrics().density);
 
         boolean takipSecili = takip != null && takip.filtreAcikMi();
-        boolean tumuSecili = !sadeceFavoriler && !takipSecili;
+        boolean tumuSecili = !takipSecili;
 
         filtreButonunuBoya(binding.btnFiltreTumu, tumuSecili,
-                seciliArkaPlan, seciliYazi, normalArkaPlan, normalYazi, cerceve, kalinlik);
-        filtreButonunuBoya(binding.btnFiltreFavoriler, sadeceFavoriler,
                 seciliArkaPlan, seciliYazi, normalArkaPlan, normalYazi, cerceve, kalinlik);
         filtreButonunuBoya(binding.btnFiltreTakip, takipSecili,
                 seciliArkaPlan, seciliYazi, normalArkaPlan, normalYazi, cerceve, kalinlik);
@@ -1886,7 +1905,6 @@ public class AkisFragment extends Fragment {
         Locale tr = Locale.forLanguageTag("tr");
         List<AkisAdapter.Paylasim> gorunen = new ArrayList<>();
         for (AkisAdapter.Paylasim p : tumListe) {
-            if (sadeceFavoriler && !p.favoriMi) continue;
             if (!takip.gosterilsinMi(p)) continue;
 
             if (seciliRenkGrubu != null) {
@@ -1920,9 +1938,7 @@ public class AkisFragment extends Fragment {
             } else if (seciliRenkGrubu != null) {
                 binding.tvAkisBos.setText(seciliRenkGrubu + " renginde paylaşım bulunamadı.");
             } else {
-                binding.tvAkisBos.setText(sadeceFavoriler
-                        ? "Henüz favori anın yok. Fotoğrafa dokunup yer imi ikonuyla ekleyebilirsin."
-                        : "Henüz paylaşım yok. İlk anıyı sen paylaş!");
+                binding.tvAkisBos.setText("Henüz paylaşım yok. İlk anıyı sen paylaş!");
             }
             if (takip.filtreAcikMi() && TextUtils.isEmpty(aramaSorgusu) && seciliRenkGrubu == null) {
                 binding.tvAkisBos.setText(R.string.takip_akis_bos);
@@ -2082,7 +2098,7 @@ public class AkisFragment extends Fragment {
             Map<String, Object> veri = new HashMap<>();
             veri.put("tarih", System.currentTimeMillis());
             favRef.set(veri);
-            Toast.makeText(requireContext(), "Favorilere eklendi.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), "Favorilere eklendi (Profilinden görebilirsin).", Toast.LENGTH_SHORT).show();
         }
     }
 
